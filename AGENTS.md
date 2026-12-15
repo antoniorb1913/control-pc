@@ -41,7 +41,7 @@ El MVP cubre monitorización en tiempo real (temperaturas, cargas, frecuencias, 
 
 | Capa | Tecnología | Versión |
 |---|---|---|
-| Servicio de sensores (PC) | C#/.NET + LibreHardwareMonitor + PawnIO | .NET SDK 10.0.405 (`global.json`); LHM y PawnIO se fijan en T03/T04 |
+| Servicio de sensores (PC) | C#/.NET + LibreHardwareMonitor + PawnIO | .NET SDK 10.0.405 (`global.json`); LHM 0.9.6; PawnIO 2.2.0.0 |
 | Agente de escritorio | C#/.NET + WPF + ASP.NET Core/Kestrel | .NET SDK 10.0.405 |
 | Herramientas Android | JDK + Android SDK | JDK 21.0.13.1; plataforma Android 37.2; build-tools 36.0.0 |
 | Cliente móvil | Kotlin + Jetpack Compose + Material 3 | Kotlin 2.5.0; AGP 9.5.3; Gradle 9.9.4; Compose BOM 2026.12.00; compileSdk 37.2 |
@@ -85,6 +85,7 @@ Agente de escritorio (WPF + Kestrel, usuario normal)
 - **API y autenticación.** TLS obligatorio. El emparejamiento se hace con un QR generado en el PC: huella del certificado, dirección, puerto y código temporal de un solo uso. Cada móvil recibe una credencial propia, revocable y con permisos separados de monitorización, archivos y limpieza. El móvil fija la huella del certificado y guarda su credencial en Android Keystore.
 - **Contrato.** REST/JSON y WebSocket se versionan bajo `/api/v1`. Los mensajes de telemetría usan Protobuf y el contrato de `/protocol` es la fuente de verdad para PC y Android.
 - **Datos y operaciones.** La telemetría se lee a 1 Hz por defecto; las alertas se evalúan con valores en bruto y el historial guarda agregados con mínimo, máximo y media. Las operaciones de archivos y borrado usan el token de Windows del usuario. Los detalles de seguridad están en el apartado 4.
+- **Diagnóstico de sensores.** `SensorProbe` es una herramienta de consola para desarrolladores; enumera hardware y sensores reales con LHM y sirve para validar cobertura. No forma parte del servicio en ejecución. Los resultados y limitaciones están en `docs/validacion-sensores.md`.
 
 ### Estructura objetivo del repositorio
 
@@ -99,6 +100,7 @@ control-pc/
 │   ├── tareas.md
 │   ├── HISTORIAL.md
 │   ├── entorno.md
+│   ├── validacion-sensores.md
 │   ├── architecture.md          # se completa en T19
 │   ├── protocol.md              # se completa en T07/T19
 │   ├── security.md              # se completa en T19
@@ -110,7 +112,8 @@ control-pc/
 │   │   ├── ControlPc.sln
 │   │   ├── Core/
 │   │   ├── SensorService/
-│   │   └── DesktopAgent/
+│   │   ├── DesktopAgent/
+│   │   └── SensorProbe/
 │   └── android/
 │       ├── settings.gradle.kts
 │       ├── build.gradle.kts
@@ -124,7 +127,8 @@ control-pc/
 │       └── app/
 ├── tests/
 │   └── pc/
-│       └── Core.Tests/
+│       ├── Core.Tests/
+│       └── SensorProbe.Tests/
 ├── scripts/
 │   └── use-toolchain.ps1
 ├── installer/                   # se crea al llegar a T18
@@ -135,7 +139,7 @@ control-pc/
 └── .gitignore
 ```
 
-Las pruebas Android viven en las rutas estándar de Gradle dentro de `src/android/app` (`src/test` y `src/androidTest`). En `tests/pc/Core.Tests` están las pruebas actuales; los proyectos de prueba de SensorService, DesktopAgent e integración se añadirán en T04–T06 cuando exista lógica que probar. El código generado a partir de los `.proto` no se edita a mano. No se crean directorios nuevos fuera de este árbol sin actualizar este archivo.
+Las pruebas Android viven en las rutas estándar de Gradle dentro de `src/android/app` (`src/test` y `src/androidTest`). En `tests/pc` están `Core.Tests` y `SensorProbe.Tests`; los proyectos de prueba de SensorService, DesktopAgent e integración se añadirán en T04–T06 cuando exista lógica que probar. El código generado a partir de los `.proto` no se edita a mano. No se crean directorios nuevos fuera de este árbol sin actualizar este archivo.
 
 ---
 
@@ -376,7 +380,7 @@ En tareas exclusivamente de documentación, los checks de código se sustituyen 
 11. **Git y GitHub:** el usuario crea ramas, commits, push, PRs y merges; el agente solo indica y comprueba. Una tarea es una rama y una PR.
 12. **Nombre "Control PC" provisional.** El repositorio ya se llama `control-pc`; el nombre definitivo de la app se confirmará más adelante.
 13. **Repositorio público:** por decisión del usuario, el repositorio de GitHub es visible públicamente. Si se detecta exposición de datos sensibles, se revisará la visibilidad antes de continuar.
-14. **Toolchain fijado:** .NET SDK 10.0.405, JDK 21, Gradle 9.9.4, AGP 9.5.3, Kotlin 2.5.0 y Compose BOM 2026.12.00. El detalle, las rutas locales y los comandos de carga están en `docs/entorno.md`.
+14. **Toolchain fijado:** .NET SDK 10.0.405, JDK 21, Gradle 9.9.4, AGP 9.5.3, Kotlin 2.5.0, Compose BOM 2026.12.00, LibreHardwareMonitorLib 0.9.6 y PawnIO 2.2.0.0. El detalle, las rutas locales y los comandos de carga están en `docs/entorno.md` y `docs/validacion-sensores.md`.
 
 ---
 

@@ -35,6 +35,7 @@ El servicio de sensores usa LibreHardwareMonitor y PawnIO. El móvil se empareja
 - [Tareas](docs/tareas.md)
 - [Historial de tareas confirmadas](docs/HISTORIAL.md)
 - [Entorno de desarrollo](docs/entorno.md)
+- [Validación de sensores](docs/validacion-sensores.md)
 - [Plantilla de ADR](docs/adr/0000-plantilla.md)
 - [ADR-0001: arquitectura y stack](docs/adr/0001-arquitectura-y-stack.md)
 - [ADR-0002: seguridad y red local](docs/adr/0002-seguridad-y-red-local.md)
@@ -69,6 +70,13 @@ Pop-Location
 ```
 
 El [workflow de CI](.github/workflows/ci.yml) ejecuta estas comprobaciones y la compilación de la prueba instrumentada de Android en cada push a `main` y en cada PR.
+
+Para consultar el inventario real de sensores con la sonda de diagnóstico, abre una terminal de PowerShell como administrador (cobertura completa), carga la toolchain y ejecuta:
+
+```powershell
+. .\scripts\use-toolchain.ps1
+dotnet run --project .\src\pc\SensorProbe\ControlPc.SensorProbe.csproj -c Release -- --json .tmp\sensor-inventory.json
+```
 
 ## Seguridad y privacidad
 

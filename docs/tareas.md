@@ -6,7 +6,7 @@ Listado ordenado de tareas del MVP. El flujo y los estados están definidos en `
 |---|---|---|---|---|
 | T01 | Fundaciones y documentación base | README, tareas, historial, ADR iniciales, requisitos de entorno, estructura y configuración base de calidad. | `✅ confirmada` | `chore/T01-fundaciones` |
 | T02 | Entorno, esqueleto y CI base | Instalar y fijar .NET SDK, JDK y Android SDK; crear solución .NET y proyecto Android; configurar dotnet format, ktlint, detekt, Android Lint, pruebas base y CI. | `✅ confirmada` | `chore/T02-entorno-y-esqueleto` |
-| T03 | Validación de sensores | Prototipo con LHM y PawnIO; inventario de sensores del PC real y documentar cobertura, estados y limitaciones. | `pendiente` | `feat/T03-validacion-sensores` |
+| T03 | Validación de sensores | Prototipo con LHM y PawnIO; inventario de sensores del PC real y documentar cobertura, estados y limitaciones. | `✅ confirmada` | `feat/T03-validacion-sensores` |
 | T04 | Servicio de sensores e IPC | Windows Service, catálogo con IDs estables, lectura a 1 Hz, estados, named pipe con ACL y pruebas con fuente simulada. | `pendiente` | `feat/T04-servicio-sensores` |
 | T05 | API segura y emparejamiento | TLS local, API base, QR temporal, tokens por dispositivo con permisos y revocación, límite de intentos, mDNS, firewall/red privada y SQLite base de emparejamientos y auditoría. | `pendiente` | `feat/T05-api-segura` |
 | T06 | App de escritorio WPF | Bandeja del sistema, estado del servicio, pantalla de emparejamiento con QR, dispositivos emparejados, revocación y configuración de red. | `pendiente` | `feat/T06-app-escritorio` |
