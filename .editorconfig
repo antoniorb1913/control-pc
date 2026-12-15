@@ -16,6 +16,11 @@ trim_trailing_whitespace = false
 
 [*.{kt,kts}]
 max_line_length = 120
+# Las funciones @Composable usan PascalCase por convención de Compose.
+ktlint_function_naming_ignore_when_annotated_with = Composable
+
+[*.ps1]
+charset = utf-8-bom
 
 [*.cs]
 csharp_style_namespace_declarations = file_scoped:suggestion
