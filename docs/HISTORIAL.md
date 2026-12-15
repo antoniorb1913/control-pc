@@ -143,7 +143,7 @@
     Deberías ver el formato sin cambios, la compilación con 0 avisos y 0 errores y **143 pruebas correctas** (50 de SensorService, 12 de SensorProbe, 11 de Core y 70 de DesktopAgent). En la validación del usuario salieron 143 pruebas correctas y 0 errores. T07 no tiene pantalla nueva que abrir porque la app Android llega en T08; la parte de hardware real se comprobó a mano y las pruebas automáticas usan datos simulados. Los checks Android (`ktlint`, `detekt`, `lintDebug`, `testDebugUnitTest` y ensamblados) también pasaron.
 5. **Fecha de creación:** 2026-12-15
 
-## T08 — Android base y emparejamiento · PR pendiente
+## T08 — Android base y emparejamiento · PR #8
 
 1. **Nombre:** Android base y emparejamiento
 2. **¿Qué hace y por qué?:** Crea la base de la app Android en Kotlin/Compose para emparejar el móvil con el agente y recibir su telemetría. Descubre el PC por mDNS con la etiqueta `Tu PC`, lee el QR con CameraX y ZXing, valida y canjea el código de emparejamiento, fija la huella TLS del certificado, guarda el token cifrado con Android Keystore y mantiene el WebSocket de telemetría con reconexión. La pantalla muestra permisos, descubrimiento, emparejamiento, estado de la conexión y recuento de sensores; no incluye dashboard ni servicio en segundo plano, que corresponden a tareas posteriores.
