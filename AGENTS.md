@@ -1,0 +1,385 @@
+# AGENTS.md — Reglas del proyecto
+
+> **Este documento se lee al principio de cada sesión, antes de tocar una sola línea de código.**
+> Si una instrucción puntual del usuario entra en conflicto con lo que hay aquí, gana el usuario,
+> pero se avisa y se propone actualizar este archivo en el mismo momento.
+
+---
+
+## 1. Qué es este proyecto
+
+**Control PC**: aplicación personal para monitorizar el hardware de un PC Windows y gestionar sus archivos y limpieza desde un móvil Android fijo en el escritorio, conectado a la misma red local.
+
+| Dato | Valor |
+|---|---|
+| Nombre | **Control PC** (provisional) |
+| Usuarios reales | El propietario del PC, programador web junior. Un solo usuario y un solo PC. |
+| Uso | Privado / personal |
+| Plataformas | PC con Windows 11 (servicio de sensores + agente WPF) y móvil Android (app Kotlin/Compose). |
+| Acceso | Solo red local del hogar. Sin acceso desde Internet. |
+| Idioma de la interfaz | **Español**, sin excepciones |
+| Idioma del código | Inglés para identificadores; comentarios y textos de UI en español |
+
+El MVP cubre monitorización en tiempo real (temperaturas, cargas, frecuencias, voltajes, RPM, memoria, discos, red y salud), historial y gráficas, alertas locales, explorador de carpetas autorizadas, transferencias reanudables y limpieza segura de papelera y temporales del usuario. Quedan fuera: Internet, control de ventiladores, shell remoto, iOS, multiusuario y limpieza del sistema que requiera administrador.
+
+### 1.1. La regla que manda sobre todas las demás
+
+> **Si una decisión técnica mejora la elegancia pero empeora la simplicidad para quien lo va a usar,
+> se descarta. Primero que funcione y se entienda; después que sea bonito por dentro.**
+
+### 1.2. Regla fija: el repositorio se revisa siempre
+
+> **Cada vez que el usuario dice que ha subido algo, el repositorio se revisa antes de empezar
+> nada más.** No se pregunta "¿lo has subido?" ni se da por hecho: se ejecutan las comprobaciones
+> del apartado 6.8 y se cuenta el resultado. Esta regla no se olvida ni se salta por prisa.
+
+---
+
+## 2. Stack tecnológico
+
+### 2.1. Decisión
+
+| Capa | Tecnología | Versión |
+|---|---|---|
+| Servicio de sensores (PC) | C#/.NET + LibreHardwareMonitor + PawnIO | .NET 10 LTS; LHM y PawnIO fijados en la tarea de fundaciones |
+| Agente de escritorio | C#/.NET + WPF + ASP.NET Core/Kestrel | .NET 10 LTS |
+| Cliente móvil | Kotlin + Jetpack Compose + Material 3 | Versiones estables fijadas en `gradle/libs.versions.toml` |
+| Datos | SQLite en modo WAL | SQLite 3; paquete fijado en la tarea de fundaciones |
+| Contrato y transporte | REST/JSON + WebSocket binario con Protobuf sobre TLS | API `/api/v1`; Proto3; TLS 1.2 o superior |
+| Tests PC | **xUnit** + `HttpClient` / `WebApplicationFactory` | Según .NET 10 LTS |
+| Tests Android | JUnit + Compose UI Test | Según versiones fijadas en Gradle |
+| Calidad | `dotnet format`, analizadores .NET, `ktlint`, `detekt`, Android Lint | Configurados en la tarea de fundaciones |
+| CI | GitHub Actions (Windows y Ubuntu) | Configurada en la tarea de fundaciones |
+| Instalador | Inno Setup o WiX | Decisión pendiente en ADR |
+
+### 2.2. Por qué este stack y no otro
+
+- **C#/.NET en el PC y no Python, Node o Rust.** LibreHardwareMonitor está hecho en .NET. Un único ecosistema cubre la lectura de sensores, el servicio de Windows, WPF, Kestrel y xUnit. Rust/Tauri o Python obligarían a puentear o reescribir la parte más delicada.
+- **WPF y no WinUI 3 o Electron.** WPF es maduro, ligero y tiene integración sencilla con la bandeja del sistema. La UI de escritorio es principalmente configuración, estado y emparejamiento; el panel principal está en el móvil. WinUI 3 solo se reconsideraría si WPF se queda corto. Electron se descarta por peso.
+- **Dos procesos y no uno elevado.** El servicio de sensores es el único que necesita administrador; el agente que atiende la red, los archivos y la interfaz corre con permisos normales. Así se reduce el daño posible de un fallo.
+- **Kotlin + Compose y no Flutter en el MVP.** El cliente es Android por ahora. Kotlin/Compose da integración directa con servicio en primer plano, notificaciones locales, Keystore, TLS, widgets y el sistema de archivos. El protocolo y la API son independientes del cliente, así que un futuro cliente iOS no obliga a rehacer el servidor.
+- **LibreHardwareMonitor + PawnIO y no un driver propio ni WinRing0.** LHM es la base mantenida para leer hardware y PawnIO sustituye a WinRing0. No se escribe un driver de kernel propio.
+- **SQLite y no un servidor de base de datos.** Todo es local, de un solo usuario y un solo PC. No hay que administrar un servicio extra.
+- **REST/JSON + WebSocket con Protobuf y no solo JSON para todo.** La telemetría en vivo viaja en binario y por delta; la configuración, el emparejamiento, los archivos y las operaciones administrativas quedan en REST, más fácil de depurar y de versionar.
+- **Sin nube, relay ni VPN.** El usuario está delante del PC cuando lo usa y lo apaga cuando se va. Añadir infraestructura remota solo aumentaría el riesgo y el trabajo sin aportar valor.
+
+---
+
+## 3. Arquitectura y estructura de carpetas
+
+```text
+Android (Kotlin/Compose)
+   │  HTTPS + WSS sobre TLS · red local privada
+   ▼
+Agente de escritorio (WPF + Kestrel, usuario normal)
+   ├── named pipe local (solo lectura) ──► Servicio de sensores (elevado, sin red ni archivos)
+   ├── SQLite: historial, alertas y auditoría
+   └── archivos y limpieza con el token del usuario
+```
+
+- **Servicio de sensores.** Se instala como servicio de Windows, arranca con el sistema y es el único componente elevado. Lee con LibreHardwareMonitor y PawnIO. Expone catálogo y lecturas por named pipe local con ACL. No abre puertos, no accede a archivos del usuario y no acepta comandos de escritura.
+- **Agente de escritorio.** Se inicia al abrir sesión el usuario. Incluye la API local, el emparejamiento, el motor de alertas, SQLite, el explorador de archivos, la limpieza y la interfaz WPF. Es el único componente que escucha en la red. Con la sesión bloqueada sigue funcionando; con el PC apagado, suspendido o la sesión cerrada no hay servicio.
+- **API y autenticación.** TLS obligatorio. El emparejamiento se hace con un QR generado en el PC: huella del certificado, dirección, puerto y código temporal de un solo uso. Cada móvil recibe una credencial propia, revocable y con permisos separados de monitorización, archivos y limpieza. El móvil fija la huella del certificado y guarda su credencial en Android Keystore.
+- **Contrato.** REST/JSON y WebSocket se versionan bajo `/api/v1`. Los mensajes de telemetría usan Protobuf y el contrato de `/protocol` es la fuente de verdad para PC y Android.
+- **Datos y operaciones.** La telemetría se lee a 1 Hz por defecto; las alertas se evalúan con valores en bruto y el historial guarda agregados con mínimo, máximo y media. Las operaciones de archivos y borrado usan el token de Windows del usuario. Los detalles de seguridad están en el apartado 4.
+
+### Estructura objetivo del repositorio
+
+```text
+control-pc/
+├── AGENTS.md
+├── README.md
+├── docs/
+│   ├── tareas.md
+│   ├── HISTORIAL.md
+│   ├── architecture.md
+│   ├── protocol.md
+│   ├── security.md
+│   └── adr/
+├── protocol/
+│   └── controlpc/v1/
+├── src/
+│   ├── pc/
+│   │   ├── ControlPc.sln
+│   │   ├── Directory.Build.props
+│   │   ├── Directory.Packages.props
+│   │   ├── SensorService/
+│   │   ├── DesktopAgent/
+│   │   └── Shared/
+│   └── android/
+│       ├── settings.gradle.kts
+│       ├── gradle/libs.versions.toml
+│       └── app/
+├── tests/
+│   └── pc/
+│       ├── SensorService.Tests/
+│       ├── DesktopAgent.Tests/
+│       └── IntegrationTests/
+├── scripts/
+├── installer/              # se crea al llegar a la tarea del instalador
+├── .github/
+│   └── workflows/
+├── .editorconfig
+└── .gitignore
+```
+
+Las pruebas Android viven en las rutas estándar de Gradle dentro de `src/android/app` (`src/test` y `src/androidTest`). El código generado a partir de los `.proto` no se edita a mano. No se crean directorios nuevos fuera de este árbol sin actualizar este archivo.
+
+---
+
+## 4. Seguridad — el proyecto tiene que ser robusto
+
+Aunque sea de uso personal y solo se use en la red local, se trata como si fuese público: cualquier dispositivo de la red podría intentar llegar a él y un fallo no debe permitir leer o borrar archivos, ejecutar comandos ni salir de la LAN. La seguridad es una restricción de diseño, no una tarea del final.
+
+### Superficie de red
+
+- El agente escucha solo en la interfaz de una red privada local. En una red pública no se expone la API y se muestra un aviso claro.
+- La regla del firewall de Windows limita el acceso al perfil privado y a la subred local.
+- Prohibidos el port forwarding, UPnP, NAT-PMP, VPN, relay, cuentas en la nube y cualquier petición saliente a Internet.
+- mDNS publica solo nombre e identificador no sensibles. El descubrimiento sirve para encontrar el PC, nunca para autenticarlo.
+- Android declara el permiso `INTERNET` porque los sockets locales lo necesitan, pero la app no debe hacer tráfico fuera de la LAN. El tráfico en claro queda desactivado en Android.
+
+### Emparejamiento y autenticación
+
+- El emparejamiento solo existe mientras el usuario abre esa pantalla en el PC. El QR caduca en 2 minutos, es de un solo uso, tiene límite de intentos y no hay contraseña por defecto.
+- TLS 1.2 o superior con un certificado local. La huella se incluye en el QR y el móvil la fija; si el certificado cambia, hay que volver a emparejar.
+- Cada dispositivo recibe un token aleatorio de 256 bits. En el PC se guarda solo su hash. El token tiene permisos separados de monitorización, archivos y limpieza, se puede revocar desde el PC y viaja en la cabecera `Authorization`, nunca en la URL ni en logs.
+- Todas las rutas salvo el emparejamiento exigen autenticación. Las respuestas de salud no revelan datos sensibles.
+- La interfaz de escritorio lista los dispositivos emparejados y permite revocarlos.
+
+### Mínimo privilegio
+
+- El único proceso elevado es el servicio de sensores, que no tiene red ni acceso a archivos del usuario.
+- El agente de escritorio nunca solicita administrador para leer, mover, subir o borrar archivos del usuario. No puede usar el servicio de sensores para saltarse permisos.
+- Prohibido ejecutar comandos del sistema, PowerShell, scripts o binarios arbitrarios desde la API. Los archivos subidos nunca se ejecutan ni se abren automáticamente.
+- El instalador pide elevación solo para lo imprescindible: servicio de Windows, su registro y la regla de firewall. No instala componentes ocultos.
+
+### Archivos y borrado
+
+- Las raíces permitidas se eligen en el PC. Por defecto no se expone todo el disco; añadir una unidad requiere confirmación local.
+- Toda ruta se normaliza y se comprueba que queda dentro de una raíz autorizada antes de leer, escribir o borrar. Se bloquean `..`, enlaces simbólicos, junctions y cualquier ruta reparseada que pueda escapar.
+- Las subidas se escriben primero en un archivo temporal, se verifica su SHA-256 y solo entonces se mueven al destino. No se sobrescribe por defecto, se comprueba el espacio libre y se aplican límites de tamaño.
+- Borrar desde el explorador envía el archivo a la papelera de Windows. La limpieza permanente solo puede actuar dentro de módulos y categorías predefinidos, con vista previa, umbral de antigüedad, confirmación explícita, omisión de archivos bloqueados y registro de auditoría.
+- Vaciar la papelera es irreversible y exige confirmación clara. En el MVP no se tocan archivos del sistema ni temporales que requieran administrador.
+
+### Secretos, datos y dependencias
+
+- Los secretos se guardan con DPAPI en Windows y Android Keystore en el móvil. Nunca se escriben en logs, errores, capturas ni repositorios.
+- Los logs son estructurados y no incluyen tokens, contraseñas, contenido de archivos ni rutas completas innecesarias. La auditoría de operaciones destructivas es local.
+- No hay telemetría, analítica ni servicios de terceros. Las dependencias se fijan con lockfile y se revisan por licencia y procedencia. LibreHardwareMonitor es MPL 2.0: sus avisos se conservan y se cumple la licencia si se distribuye.
+- Cualquier necesidad que no pueda cumplirse sin romper estas reglas se detiene y se consulta al usuario. El modelo de amenazas se documenta en `docs/security.md`.
+
+---
+
+## 5. Calidad de código
+
+Lo que se espera de cada archivo que se escriba, como lo haría alguien con 20 años de oficio:
+
+- **Claridad antes que ingenio.** Nombres descriptivos, funciones cortas con un solo propósito y sin abstracciones prematuras. Los identificadores van en inglés; los comentarios y los textos de interfaz, en español. Un comentario explica una decisión o un motivo, no repite lo que ya dice el código.
+- **Separación de responsabilidades.** Lectura de sensores, protocolo, reglas de negocio, persistencia e interfaz viven en capas distintas. Las composables de Compose y el code-behind de WPF no hacen E/S ni contienen reglas de negocio.
+- **Concurrencia correcta.** Toda E/S es asíncrona y cancelable. Nunca se bloquea el hilo de interfaz. Las operaciones sobre archivos grandes se hacen por streaming, sin cargarlos en memoria.
+- **Errores explícitos.** No hay `catch` vacíos ni errores silenciosos. Los mensajes que ve el usuario están en español y explican qué falló y qué puede hacer. Los errores internos llevan contexto en el log, sin secretos. En seguridad se falla cerrado.
+- **Validación en el límite.** Todo dato que llega de la red, de una ruta o de un archivo se valida en el servidor. La app Android no es de fiar para decidir rutas, permisos ni límites.
+- **Recursos y datos.** Se liberan streams, conexiones y handles. Las migraciones de base de datos son versionadas y no pueden perder historial ni configuración. Las fechas se manejan en UTC y las unidades son explícitas.
+- **Pruebas de verdad.** La lógica nueva tiene pruebas unitarias. Un arreglo incluye una prueba que reproduce el fallo. La API y el protocolo tienen pruebas de contrato. Las pruebas unitarias no dependen de hardware real; lo que toca hardware o interfaz se comprueba a mano y se documenta.
+- **Dependencias justificadas.** Versionadas, con lockfile y licencia revisada. Nada de librerías para lo que ya resuelve la plataforma. Los clientes generados de Protobuf no se editan a mano.
+- **Sin restos.** No se deja código muerto, comentado, `TODO` sin tarea asociada, logs de depuración ni datos de ejemplo en producción. No se añaden microservicios, colas, brokers ni bases de datos extra sin necesidad real.
+- **Formato y análisis estático.** En el PC, `dotnet format --verify-no-changes`, compilación sin warnings y `dotnet test` deben pasar limpios; los warnings se tratan como errores. En Android, `ktlintCheck`, `detekt`, `lintDebug` y `testDebugUnitTest` deben pasar limpios. Los comandos exactos se configuran en la tarea de fundaciones y quedan documentados en el README.
+- **Calidad visible.** La interfaz está en español, tiene estados de carga, vacío, error y desconectado, y no muestra códigos de error crudos al usuario.
+- **Integración continua.** Cada PR ejecuta compilación, lint y tests de PC y Android en GitHub Actions. Una PR no se fusiona con la CI en rojo. Las pruebas de hardware real no van en CI: van documentadas como comprobación manual.
+
+En tareas exclusivamente de documentación, los checks de código se sustituyen por revisar enlaces, comandos y ejemplos.
+
+---
+
+## 6. Flujo de trabajo (obligatorio)
+
+Este es el bucle de trabajo. **No se salta ningún paso.**
+
+### 6.1. Al empezar cada sesión
+
+1. Leer `AGENTS.md` (este documento) — **siempre, antes de nada**.
+2. Leer `docs/tareas.md` para saber en qué punto estamos.
+3. Leer `docs/HISTORIAL.md` para no repetir ni contradecir decisiones ya tomadas.
+4. Proponer la siguiente tarea pendiente y esperar confirmación para empezar.
+
+La propuesta incluye el identificador de la tarea, su objetivo, la rama asociada y las dependencias si las hay. No se toca código hasta que el usuario confirme. Si falta alguno de los documentos obligatorios, se avisa y se propone crearlo como primera tarea.
+
+### 6.2. `docs/tareas.md` — el listado
+
+Se crea al principio del proyecto con **todas las tareas**, ordenadas y con identificador (`T01`, `T02`...). Cada tarea tiene: id, nombre corto, descripción, estado y rama asociada. El formato es una tabla como esta:
+
+```markdown
+| ID | Nombre corto | Descripción | Estado | Rama |
+|---|---|---|---|---|
+| T03 | Pantalla principal | Dashboard inicial con sensores en vivo | pendiente | feat/T03-pantalla-principal |
+```
+
+Estados posibles: `pendiente` · `en curso` · `esperando validación` · `✅ confirmada` · `❌ bloqueada`.
+
+El agente solo puede pasar una tarea a `en curso` cuando el usuario confirme que se empieza, a `esperando validación` cuando termine la implementación, a `❌ bloqueada` cuando exista un impedimento y a `✅ confirmada` cuando el usuario lo diga explícitamente según el apartado 6.4. La rama se asigna al crear la tarea y no se cambia.
+
+### 6.3. Terminar una tarea
+
+Cuando una tarea está implementada, **no se marca como terminada por mi cuenta**. Se dice así:
+
+```text
+✅ Tarea T03 terminada: <nombre>
+
+Cómo comprobarlo:
+1. <paso exacto>
+2. <paso exacto>
+3. <paso exacto>
+
+Deberías ver: <resultado esperado, con detalle>
+Si no aparece: <qué podría fallar y qué mirar>
+
+¿Todo Ok?
+```
+
+La comprobación tiene que estar pensada para **alguien que no es técnico**: pasos numerados, qué botón pulsar, qué texto exacto debe aparecer. Se adapta al PC o al móvil según la tarea. Antes de enviar el mensaje, el agente ejecuta los checks locales que correspondan y deja constancia de que pasan. La tarea queda en estado `esperando validación`, nunca en `✅ confirmada`.
+
+### 6.4. La confirmación
+
+- Si el usuario responde **"si"**, **"sí"** o **"todo bien"** → la tarea está confirmada:
+  1. Se marca `✅ confirmada` en `docs/tareas.md`.
+  2. Se añade la entrada completa en `docs/HISTORIAL.md` (ver 6.5).
+  3. Se entrega el bloque de git (ver 6.6).
+- Si responde **cualquier otra cosa** → la tarea **no** se confirma. Se corrige sobre la misma rama y se vuelve a pedir la comprobación. No se abre tarea nueva para un arreglo de la misma tarea.
+- **Nunca se da una tarea por buena sin que el usuario lo haya dicho explícitamente.**
+
+El agente no crea ramas, no hace commit, no hace push y no abre ni fusiona PRs. El usuario es quien sube todo a GitHub; el agente solo indica los comandos y comprueba el repositorio cuando el usuario avisa (ver 6.8).
+
+### 6.5. `docs/HISTORIAL.md` — el registro detallado
+
+Una entrada por tarea confirmada, con **exactamente estos cinco campos**:
+
+```markdown
+## T03 — <Nombre de la tarea> · PR pendiente
+
+1. **Nombre:** <nombre de la tarea>
+2. **¿Qué hace y por qué?:** <qué se ha construido y qué problema resuelve>
+3. **Dónde verlo (archivo y líneas):** `src/pc/DesktopAgent/Pairing/PairingService.cs` (líneas 42–78), `src/android/app/src/main/java/.../PairingScreen.kt` (líneas 10–35)
+4. **Cómo comprobar que funciona:** <los mismos pasos que se dieron al usuario>
+5. **Fecha de creación:** 2026-12-09
+```
+
+Las líneas de código se indican **de verdad**: se comprueban al escribir la entrada, no se estiman. El número de PR no es un campo adicional: se anota en el encabezado de la entrada. Al crearla se pone `PR pendiente` y, cuando GitHub asigne el número real, se sustituye por `PR #N`. La fecha usa el formato `AAAA-MM-DD`.
+
+### 6.6. Git, ramas y PR (lo hace el usuario; yo solo indico)
+
+**Una tarea = una rama = una PR.** Convención de nombres:
+
+| Tipo | Formato | Ejemplo |
+|---|---|---|
+| Funcionalidad | `feat/T03-nombre-corto` | `feat/T03-pantalla-principal` |
+| Arreglo | `fix/T07-error-mp3` | `fix/T07-error-mp3` |
+
+Para tareas que no sean funcionalidad ni arreglo se usa el prefijo de Conventional Commits que corresponda (`docs/T01-...`, `chore/T02-...`, `refactor/T03-...`), manteniendo siempre el `Txx`.
+
+**Orden recomendado:** crear la rama **antes** de empezar la tarea. Al proponer la tarea, el agente indica el nombre de rama; el usuario decide si la crea en ese momento. Si al terminar todavía no existe, el bloque final incluye el comando para crearla.
+
+Al terminar y confirmar una tarea, se entrega un bloque listo para copiar y pegar:
+
+1. **Nombre de la rama** a crear o usar.
+2. **Comandos exactos** para actualizar `main`, crear la rama si todavía no existe, añadir los archivos, hacer commit y push.
+3. **Mensaje de commit** en formato Conventional Commits (`feat: ...`, `fix: ...`, `docs: ...`). El tipo va en inglés y la descripción, en español.
+4. **Título y descripción de la PR**, con el identificador de la tarea en el título. El número `#N` lo asigna GitHub al crearla; no se elige ni se inventa.
+
+Esos comandos están pensados para que los ejecute el usuario. El agente no ejecuta comandos de escritura de Git.
+
+> **Nota sobre la numeración:** el `#número` de una PR **lo asigna GitHub automáticamente**, no se elige. Por eso se usan dos numeraciones distintas y no se mezclan: **`T03`** es la tarea (nuestra) y **`#12`** es la PR (de GitHub). En `HISTORIAL.md` se anota el número real cuando exista; hasta entonces se pone `PR pendiente`.
+
+### 6.7. Tags y releases
+
+- **Etiquetas ligeras** (`git tag v0.1.0`) en hitos, no en cada tarea.
+- **Releases en GitHub:** basta con crear el tag desde la interfaz y GitHub genera la release. También lo hace el usuario.
+- No se usan para nada más. No es un producto con versionado semántico estricto.
+
+### 6.8. Cuando el usuario dice que ya está subido
+
+Después de que el usuario avise de que ha subido, mergeado y borrado la rama, **no se da por supuesto: se comprueba**. El agente revisa el repositorio de verdad y reporta el resultado antes de empezar la siguiente tarea. Estas comprobaciones son de solo lectura; el agente no modifica ramas ni hace push.
+
+Primero `git fetch --all --prune`. Después, estas comprobaciones:
+
+| Comprobación | Comando | Debe dar |
+|---|---|---|
+| `main` al día | `git status -sb` | `## main...origin/main`, sin `ahead` ni `behind` |
+| El trabajo está en `main` | `git log --oneline -5` | aparece el commit (o el merge de la PR) |
+| La rama se borró | `git branch -a` | no queda ninguna `feat/Txx-...` |
+| Sin cambios sin subir | `git diff --stat HEAD origin/main` | vacío |
+| Nada que debiera estar ignorado | `git ls-tree -r --name-only origin/main` | sin `bin/`, `obj/`, `.gradle/`, `build/`, `local.properties`, `*.db`, `.tmp`, `data/`, `.env`, certificados privados ni cachés |
+| Archivos esperados | ídem | están `README.md`, `AGENTS.md`, `docs/` y los directorios del proyecto |
+
+Después:
+
+1. Se anota el **número real de PR** en `docs/HISTORIAL.md`. Sale del mensaje del merge commit: `Merge pull request #N from usuario/rama`. Se cambia `PR pendiente` por `PR #N` en el encabezado de la entrada. Ese cambio queda en local para que el usuario lo suba como considere; el agente no hace commit.
+2. Se reporta al usuario en una tabla corta: comprobación y resultado.
+3. Si algo no cuadra, se avisa y **no se empieza la tarea siguiente** hasta resolverlo.
+
+---
+
+## 7. Cómo se comunica el agente con el usuario
+
+- **En español**, siempre, aunque el código esté en inglés.
+- **El usuario es programador web junior.** No hace falta explicar qué es una consola, un puerto o una petición HTTP; sí explicar las decisiones de arquitectura y el porqué de cada una.
+- **Explicar qué se ha hecho y por qué**, en ese orden.
+- **Sin jerga innecesaria.** Si hay que usar un término técnico, se explica entre paréntesis.
+- **Nada de muros de texto.** Resumen primero, detalle después.
+- **Honestidad por delante.** Si algo no funciona, no está probado o tiene un riesgo, se dice claramente. Nunca se afirma que algo funciona sin haberlo comprobado.
+- **No se amplía el alcance sin preguntar.** Si se ve una mejora evidente, se propone como tarea nueva, no se cuela en la actual.
+- **Antes de tocar algo que ya funciona**, se avisa.
+
+---
+
+## 8. Definición de "terminado"
+
+Una tarea solo está terminada cuando se cumple **todo** esto:
+
+- [ ] Funciona en los entornos que se usan: PC Windows 11 y móvil Android reales.
+- [ ] El usuario lo ha comprobado y ha dicho "sí" o "todo bien".
+- [ ] No hay errores en consola, en los logs del servicio/agente ni en la app Android.
+- [ ] Los mensajes de error que puede ver el usuario están en español y se entienden.
+- [ ] PC: `dotnet format --verify-no-changes`, compilación sin warnings y `dotnet test` pasan limpios. Android: `ktlintCheck`, `detekt`, `lintDebug` y `testDebugUnitTest` pasan limpios.
+- [ ] Está marcada en `docs/tareas.md` y registrada en `docs/HISTORIAL.md`.
+- [ ] Está en su rama, con commit y PR indicados.
+
+En tareas exclusivamente de documentación, los checks de código se sustituyen por revisar enlaces, comandos y contenido.
+
+---
+
+## 9. Decisiones cerradas
+
+1. **Uso personal y alcance cerrado:** un PC Windows 11, un móvil Android y un solo usuario. No hay multiusuario ni varios PC en el MVP.
+2. **Solo red local:** sin Internet, VPN, relay, port forwarding, cuentas, nube, telemetría ni push externo. El PC se apaga cuando el usuario sale; no hay acceso remoto.
+3. **Dos procesos en el PC:** servicio de sensores elevado sin red ni archivos, y agente WPF/Kestrel con permisos de usuario que concentra API, archivos, limpieza, SQLite y UI. La monitorización empieza al iniciar sesión; con la sesión bloqueada sigue funcionando, con el PC apagado no.
+4. **Android nativo con Kotlin + Compose**; iOS queda fuera del MVP y la API debe permitir un cliente futuro.
+5. **Sensores con LibreHardwareMonitor + PawnIO**, sin driver propio ni WinRing0. Los ventiladores son solo de lectura; no hay control de curvas.
+6. **Funciones del MVP:** monitorización, historial y gráficas, alertas locales, explorador de raíces autorizadas, transferencias reanudables y limpieza segura. Sin shell remoto ni ejecución de comandos.
+7. **Limpieza limitada al usuario:** papelera y temporales del usuario. Nada del sistema que requiera administrador. Borrar desde el explorador va a la papelera; la limpieza permanente solo ocurre en categorías definidas, con vista previa y confirmación.
+8. **Seguridad:** TLS con certificado local fijado por huella, emparejamiento por QR temporal, token propio por dispositivo, revocable y con permisos separados, raíces de archivos autorizadas y control de rutas, secretos con DPAPI/Keystore. Sin contraseña compartida.
+9. **Datos locales:** SQLite, historial con agregados de mínimo, máximo y media, retención configurable y nada de servicios externos.
+10. **Idioma y estilo:** interfaz y documentación de usuario en español; identificadores de código en inglés; comentarios en español. La regla 1.1 manda sobre la elegancia técnica.
+11. **Git y GitHub:** el usuario crea ramas, commits, push, PRs y merges; el agente solo indica y comprueba. Una tarea es una rama y una PR.
+12. **Nombre "Control PC" provisional.** Se confirmará antes de crear el repositorio.
+
+---
+
+## 10. Riesgos conocidos y cómo se mitigan
+
+| Riesgo | Mitigación |
+|---|---|
+| Sensores ausentes o incorrectos en este hardware | Validar la cobertura con LHM y PawnIO al principio; mostrar `no_disponible` u `obsoleto`; no inventar valores; añadir fuentes solo si se prueban. |
+| Actualización de LHM/PawnIO incompatible o bloqueada por antivirus | Fijar versiones, usar distribución oficial, probar antes de actualizar y documentar instalación y reversión. |
+| Acceso no autorizado desde la LAN | Emparejamiento temporal con límite de intentos, TLS con fijado de certificado, token por dispositivo, permisos separados, revocación y firewall local. |
+| Escape de una raíz autorizada por `..`, enlace simbólico o junction | Normalizar y canonicalizar rutas, bloquear rutas reparseadas y comprobar la contención antes de leer, escribir o borrar. |
+| Borrado accidental o pérdida de archivos | Papelera al borrar desde el explorador; limpieza por categorías con vista previa, confirmación, antigüedad, omisión de bloqueados y auditoría; sistema fuera del MVP. |
+| Fuga de tokens, certificados o secretos | DPAPI/Keystore, hash de tokens, `.gitignore`, revisión antes de cada commit y prohibición de escribir secretos en logs. |
+| Restricciones de Android en segundo plano | Modo vigilancia explícito con servicio en primer plano y notificación; no hay push; documentar sus límites y no prometer alertas con la app cerrada. |
+| Deriva entre la API del PC y la app Android | `.proto` como fuente de verdad, clientes generados, pruebas de contrato y versionado `/api/v1`. |
+| Historial que crece y ralentiza la app | Muestreo a 1 Hz, agregados min/max/media, retención configurable y reducción de series en el servidor. |
+| Adquisición de sensores que bloquea la interfaz | Lectura en workers separados, E/S asíncrona, envío por delta y control de contrapresión. |
+| Aislamiento de clientes Wi-Fi (AP isolation) o cambio de IP | QR con dirección y puerto, mDNS como mejor esfuerzo, opción de conexión manual y mensajes de error claros. |
+| Scope creep | Regla 1.1, decisiones cerradas y cualquier idea nueva como tarea independiente que el usuario aprueba. |
+| Licencias de terceros (LHM MPL 2.0) | Mantener avisos de licencia y revisar obligaciones antes de distribuir; repositorio privado. |
+| Móvil fijo cargando con pantalla encendida | Modo tablero opcional, no activado por defecto, y aviso de desgaste de batería y pantalla. |

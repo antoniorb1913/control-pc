@@ -1,2 +1,59 @@
-# control-pc
-Control y gestión del PC
+# Control PC
+
+Aplicación personal para monitorizar el hardware de un PC Windows y gestionar sus archivos y limpieza desde un móvil Android fijo en el escritorio, conectado a la misma red local.
+
+> **Estado:** fase de fundaciones. Todavía no hay aplicación funcional. "Control PC" es el nombre provisional.
+
+## Alcance del MVP
+
+- Monitorización en tiempo real: temperaturas, cargas, frecuencias, voltajes, ventiladores (solo lectura de RPM), memoria, discos, red y salud.
+- Historial y gráficas.
+- Alertas locales por umbrales.
+- Explorador de carpetas autorizadas, descarga y subida de archivos.
+- Limpieza segura de papelera y temporales del usuario.
+- Todo por red local, sin cuentas ni nube.
+
+Fuera de alcance: acceso desde Internet, control de ventiladores, shell remoto, cliente iOS, multiusuario y limpieza de archivos del sistema que requiera administrador.
+
+## Arquitectura
+
+```text
+Android (Kotlin/Compose)
+   │ HTTPS + WSS sobre TLS · red local privada
+   ▼
+Agente de escritorio (WPF + Kestrel, usuario normal)
+   ├── named pipe local (solo lectura) ──► Servicio de sensores (elevado, sin red ni archivos)
+   ├── SQLite: historial, alertas y auditoría
+   └── archivos y limpieza con el token del usuario
+```
+
+El servicio de sensores usa LibreHardwareMonitor y PawnIO. El móvil se empareja con el PC mediante un QR temporal, fija el certificado y guarda su credencial en Android Keystore.
+
+## Documentación
+
+- [Reglas del proyecto y flujo de trabajo](AGENTS.md)
+- [Tareas](docs/tareas.md)
+- [Historial de tareas confirmadas](docs/HISTORIAL.md)
+- [Entorno de desarrollo](docs/entorno.md)
+- [Plantilla de ADR](docs/adr/0000-plantilla.md)
+- [ADR-0001: arquitectura y stack](docs/adr/0001-arquitectura-y-stack.md)
+- [ADR-0002: seguridad y red local](docs/adr/0002-seguridad-y-red-local.md)
+
+## Requisitos
+
+- PC con Windows 11.
+- .NET 10 LTS SDK.
+- Android Studio con Android SDK y un móvil Android real para las pruebas.
+- Git.
+
+El estado actual y los pasos de instalación están en [docs/entorno.md](docs/entorno.md). La instalación de las herramientas se hará y verificará en la tarea T02.
+
+## Seguridad y privacidad
+
+El proyecto se trata como si fuera público aunque solo se use en la red local. La API no se expone a Internet, usa TLS con certificado fijado y tokens por dispositivo; el agente que atiende la red y los archivos corre con permisos de usuario; las operaciones de borrado tienen papelera, vista previa y auditoría. No hay telemetría ni servicios de terceros.
+
+## Repositorio
+
+Repositorio privado y de uso personal. Todos los derechos reservados; no tiene licencia pública.
+
+Las ramas, commits, push y PRs los hace el usuario. El flujo completo está en [AGENTS.md](AGENTS.md), apartado 6.
