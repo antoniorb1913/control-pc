@@ -41,7 +41,7 @@ El host usa `Microsoft.Extensions.Hosting.WindowsServices` con el nombre de serv
 - **Tamaño máximo:** 4096 bytes por petición y 2 MiB por respuesta.
 - **Solo lectura funcional:** las únicas órdenes disponibles consultan catálogo, instantánea y estado. No hay comandos de escritura, de ventiladores ni de archivos.
 
-El servicio no abre puertos y la ACL está pensada para sesiones interactivas locales, no para clientes de red. El agente de escritorio abre una conexión local desde T06 para consultar el estado del servicio.
+El servicio no abre puertos y la ACL está pensada para sesiones interactivas locales, no para clientes de red. El agente de escritorio abre una conexión local desde T06 para consultar el estado del servicio y otra desde T07 para el hub de telemetría, que consume catálogo y lecturas.
 
 ### Formato
 
@@ -68,7 +68,7 @@ Comandos disponibles:
 
 La respuesta siempre incluye `protocolVersion` y `kind`. Si algo falla devuelve `kind: "error"` con un objeto `error` de dos campos: `code` y `message`. Los códigos propios son `unsupported_protocol`, `invalid_request` y `unknown_command`.
 
-Este es un contrato interno del PC; el contrato de la app Android se definirá en T07.
+Este es un contrato interno del PC; el contrato con la app Android se define en [protocol.md](protocol.md) (T07).
 
 El cliente tipado está en `ControlPc.Core.Ipc.SensorPipeClient`:
 
@@ -80,7 +80,7 @@ var catalog = await client.GetCatalogAsync(cancellationToken);
 var snapshot = await client.GetSnapshotAsync(cancellationToken);
 ```
 
-`SensorPipeClient` no es seguro para llamadas concurrentes; el agente deberá usarlo desde un único coordinador. Tampoco reconecta automáticamente: quien lo use decide cuándo volver a conectar.
+`SensorPipeClient` no es seguro para llamadas concurrentes. El hub de telemetría lo usa desde un único coordinador y reconecta al recuperarse el servicio. El propio cliente de bajo nivel no reconecta automáticamente.
 
 ## Catálogo e identificadores
 
@@ -117,7 +117,7 @@ El catálogo se ordena por grupo, nombre de hardware, ID de hardware, tipo de se
 
 Las lecturas `obsoleto` y `error` conservan el último valor y su marca de tiempo. El consumidor debe mirar el estado y no tratar ese valor como actual. La instantánea incluye la última lectura correcta y cada lectura incluye su `observedAtUtc`.
 
-Un sensor que desaparece de la muestra de la fuente (por ejemplo, un adaptador de red que ya no está activo) se elimina del catálogo y de la instantánea. El catálogo es dinámico; T07 debe tolerar altas y bajas de IDs.
+Un sensor que desaparece de la muestra de la fuente (por ejemplo, un adaptador de red que ya no está activo) se elimina del catálogo y de la instantánea. El catálogo es dinámico; T07 notifica las altas y bajas de IDs a sus clientes.
 
 Estado del servicio:
 
@@ -169,8 +169,8 @@ La sonda de T03 veía 511 sensores sin filtrar; la diferencia principal son los 
 ## Limitaciones y tareas siguientes
 
 - No hay instalador ni arranque automático permanente; T18.
-- No hay historial ni suscripciones; T10 y T07.
-- El agente de escritorio ya consulta el estado del pipe para la pestaña Estado desde T06; las lecturas y el historial se consumirán en T07/T10.
+- No hay historial ni suscripciones en el servicio; las suscripciones de telemetría viven en el agente (T07) y el historial se añadirá en T10.
+- El agente de escritorio consulta el estado del pipe desde T06 y consume catálogo y lecturas desde T07; el historial se consumirá en T10.
 - La fuente es solo LibreHardwareMonitor; no hay proveedores adicionales.
 - Sin pasarela IPv4 no se publican sensores de red.
 - El ACL permite a cualquier usuario de una sesión interactiva local; el PC es de un solo usuario. La frontera real frente a la red será el agente y el firewall de T05/T18.

@@ -45,6 +45,14 @@ internal static class AgentApiResponses
             "El nombre del dispositivo no es válido. Debe tener entre 1 y 80 caracteres visibles.");
     }
 
+    public static IResult WebSocketRequired()
+    {
+        return Error(
+            StatusCodes.Status400BadRequest,
+            "websocket_required",
+            "Esta ruta requiere una conexión WebSocket.");
+    }
+
     public static async Task WriteUnauthorizedAsync(HttpContext context)
     {
         context.Response.Headers["WWW-Authenticate"] = "Bearer";

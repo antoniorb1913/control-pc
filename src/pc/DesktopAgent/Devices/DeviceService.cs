@@ -9,6 +9,8 @@ internal sealed class DeviceService
     private readonly AgentStorage _storage;
     private readonly TimeProvider _timeProvider;
 
+    public event EventHandler<string>? DeviceRevoked;
+
     public DeviceService(AgentStorage storage, TimeProvider? timeProvider = null)
     {
         ArgumentNullException.ThrowIfNull(storage);
@@ -77,7 +79,16 @@ internal sealed class DeviceService
 
         if (revoked)
         {
-            await RecordAuditAsync("device_revoked", deviceId, detail: null, cancellationToken).ConfigureAwait(false);
+            try
+            {
+                await RecordAuditAsync("device_revoked", deviceId, detail: null, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+            finally
+            {
+                // Aunque falle la auditoría, la revocación ya está aplicada y las conexiones deben cerrarse.
+                DeviceRevoked?.Invoke(this, deviceId);
+            }
         }
 
         return revoked;

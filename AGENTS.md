@@ -20,7 +20,7 @@
 | Idioma de la interfaz | **Español**, sin excepciones |
 | Idioma del código | Inglés para identificadores; comentarios y textos de UI en español |
 
-El MVP cubre monitorización en tiempo real (temperaturas, cargas, frecuencias, voltajes, RPM, memoria, discos, red y salud), historial y gráficas, alertas locales, explorador de carpetas autorizadas, transferencias reanudables y limpieza segura de papelera y temporales del usuario. Quedan fuera: Internet, control de ventiladores, shell remoto, iOS, multiusuario y limpieza del sistema que requiera administrador.
+El MVP cubre monitorización en tiempo real (temperaturas, cargas, frecuencias, voltajes, RPM, memoria, discos, red y salud), historial y gráficas, alertas locales, explorador de carpetas autorizadas, transferencias reanudables y limpieza segura de papelera y temporales del usuario. El dashboard de Android es personalizable: permite añadir, quitar, reordenar y redimensionar tarjetas, y mostrar los volúmenes lógicos C:/D: con su temperatura y espacio. Quedan fuera: Internet, control de ventiladores, shell remoto, iOS, multiusuario, limpieza del sistema que requiera administrador, la descripción de la BIOS y la velocidad instantánea de lectura/escritura NVMe.
 
 ### 1.1. La regla que manda sobre todas las demás
 
@@ -85,6 +85,7 @@ Agente de escritorio (WPF + Kestrel, usuario normal)
 - **API y autenticación.** TLS obligatorio. El emparejamiento se hace con un QR generado en el PC: huella del certificado, dirección, puerto y código temporal de un solo uso. Cada móvil recibe una credencial propia, revocable y con permisos separados de monitorización, archivos y limpieza. El móvil fija la huella del certificado y guarda su credencial en Android Keystore.
 - **Contrato.** REST/JSON y WebSocket se versionan bajo `/api/v1`. Los mensajes de telemetría usan Protobuf y el contrato de `/protocol` es la fuente de verdad para PC y Android.
 - **Datos y operaciones.** La telemetría se lee a 1 Hz por defecto; las alertas se evalúan con valores en bruto y el historial guarda agregados con mínimo, máximo y media. Las operaciones de archivos y borrado usan el token de Windows del usuario. Los detalles de seguridad están en el apartado 4.
+- **Telemetría en vivo.** Desde T07 el agente consulta el catálogo y las lecturas del pipe a 1 Hz desde la primera conexión WebSocket autenticada, añade los volúmenes lógicos de Windows y publica instantáneas y deltas por WebSocket binario en `/api/v1/telemetry`. El hub y los clientes generados se apoyan en `protocol/controlpc/v1/telemetry.proto`; las clases C# se generan en Core y no se editan a mano. El contrato está en `docs/protocol.md`.
 - **Diagnóstico de sensores.** `SensorProbe` es una herramienta de consola para desarrolladores; enumera hardware y sensores reales con LHM y permite consultar el named pipe del servicio (`--pipe status|catalog|snapshot`). No forma parte del servicio en ejecución. Los resultados y limitaciones están en `docs/validacion-sensores.md` y `docs/servicio-sensores.md`.
 
 ### Estructura objetivo del repositorio
@@ -105,7 +106,7 @@ control-pc/
 │   ├── api-emparejamiento.md
 │   ├── app-escritorio.md
 │   ├── architecture.md          # se completa en T19
-│   ├── protocol.md              # se completa en T07/T19
+│   ├── protocol.md              # contrato de telemetría (T07)
 │   ├── security.md              # se completa en T19
 │   └── adr/
 ├── protocol/
@@ -166,7 +167,7 @@ Aunque sea de uso personal y solo se use en la red local, se trata como si fuese
 - TLS 1.2 o superior con un certificado local. La huella se incluye en el QR y el móvil la fija; si el certificado cambia, hay que volver a emparejar.
 - Cada dispositivo recibe un token aleatorio de 256 bits. En el PC se guarda solo su hash. El token tiene permisos separados de monitorización, archivos y limpieza, se puede revocar desde el PC y viaja en la cabecera `Authorization`, nunca en la URL ni en logs.
 - Todas las rutas salvo el emparejamiento exigen autenticación. Las respuestas de salud no revelan datos sensibles.
-- La interfaz de escritorio lista los dispositivos emparejados y permite revocarlos.
+- La interfaz de escritorio lista los dispositivos emparejados y permite revocarlos. La revocación cierra también las conexiones WebSocket activas del dispositivo.
 
 ### Mínimo privilegio
 
@@ -187,7 +188,7 @@ Aunque sea de uso personal y solo se use en la red local, se trata como si fuese
 
 - Los secretos se guardan con DPAPI en Windows y Android Keystore en el móvil. Nunca se escriben en logs, errores, capturas ni repositorios.
 - Los logs son estructurados y no incluyen tokens, contraseñas, contenido de archivos ni rutas completas innecesarias. La auditoría de operaciones destructivas es local.
-- No hay telemetría, analítica ni servicios de terceros. Las dependencias se fijan con lockfile y se revisan por licencia y procedencia. LibreHardwareMonitor y DiskInfoToolkit son MPL 2.0: sus avisos se conservan y se cumple la licencia si se distribuye. Microsoft.Data.Sqlite y System.Management son MIT; SQLitePCLRaw 2.1.14 y Common.Logging 3.4.1 son Apache-2.0; Makaretu.Dns.Multicast.New 0.38.0 y Makaretu.Dns.New 3.1.2 son MIT; Net.Codecrete.QrCodeGenerator 3.2.1 es MIT. La bandeja usa NotifyIcon de WinForms, incluido en el runtime Windows Desktop.
+- No hay telemetría, analítica ni servicios de terceros. Las dependencias se fijan con lockfile y se revisan por licencia y procedencia. LibreHardwareMonitor y DiskInfoToolkit son MPL 2.0: sus avisos se conservan y se cumple la licencia si se distribuye. Microsoft.Data.Sqlite y System.Management son MIT; Google.Protobuf 3.37.0 es BSD-3-Clause; SQLitePCLRaw 2.1.14 y Common.Logging 3.4.1 son Apache-2.0; Grpc.Tools 2.86.0 es Apache-2.0 y solo se usa en compilación; Makaretu.Dns.Multicast.New 0.38.0 y Makaretu.Dns.New 3.1.2 son MIT; Net.Codecrete.QrCodeGenerator 3.2.1 es MIT. La bandeja usa NotifyIcon de WinForms, incluido en el runtime Windows Desktop.
 - El repositorio de GitHub es público por decisión del usuario. Ningún secreto, IP privada, nombre de equipo, ruta personal ni captura con datos reales puede entrar en código, documentación, tests o ejemplos.
 - Cualquier necesidad que no pueda cumplirse sin romper estas reglas se detiene y se consulta al usuario. El modelo de amenazas se documenta en `docs/security.md`.
 
@@ -385,7 +386,7 @@ En tareas exclusivamente de documentación, los checks de código se sustituyen 
 11. **Git y GitHub:** el usuario crea ramas, commits, push, PRs y merges; el agente solo indica y comprueba. Una tarea es una rama y una PR.
 12. **Nombre "Control PC" provisional.** El repositorio ya se llama `control-pc`; el nombre definitivo de la app se confirmará más adelante.
 13. **Repositorio público:** por decisión del usuario, el repositorio de GitHub es visible públicamente. Si se detecta exposición de datos sensibles, se revisará la visibilidad antes de continuar.
-14. **Toolchain fijado:** .NET SDK 10.0.405, JDK 21, Gradle 9.9.4, AGP 9.5.3, Kotlin 2.5.0, Compose BOM 2026.12.00, LibreHardwareMonitorLib 0.9.6, DiskInfoToolkit 1.1.2, PawnIO 2.2.0.0, Microsoft.Extensions.Hosting.WindowsServices 10.0.16, Microsoft.Data.Sqlite 10.0.16, System.Management 10.0.16 y Makaretu.Dns.Multicast.New 0.38.0. El detalle, las rutas locales y los comandos de carga están en `docs/entorno.md`, `docs/validacion-sensores.md`, `docs/servicio-sensores.md` y `docs/api-emparejamiento.md`.
+14. **Toolchain fijado:** .NET SDK 10.0.405, JDK 21, Gradle 9.9.4, AGP 9.5.3, Kotlin 2.5.0, Compose BOM 2026.12.00, LibreHardwareMonitorLib 0.9.6, DiskInfoToolkit 1.1.2, PawnIO 2.2.0.0, Microsoft.Extensions.Hosting.WindowsServices 10.0.16, Microsoft.Data.Sqlite 10.0.16, System.Management 10.0.16, Makaretu.Dns.Multicast.New 0.38.0, Google.Protobuf 3.37.0 y Grpc.Tools 2.86.0. El detalle, las rutas locales y los comandos de carga están en `docs/entorno.md`, `docs/validacion-sensores.md`, `docs/servicio-sensores.md` y `docs/api-emparejamiento.md`.
 
 ---
 

@@ -100,7 +100,7 @@
    Si no aparece: si `dotnet` no reconoce el SDK, falta `. .\scripts\use-toolchain.ps1`; si falla la compilación porque `ControlPc.Core.dll` está bloqueado, queda un servicio de sensores abierto. Si es otro error, pásame el texto exacto.
 5. **Fecha de creación:** 2026-12-15
 
-## T06 — App de escritorio WPF · PR pendiente
+## T06 — App de escritorio WPF · PR #6
 
 1. **Nombre:** App de escritorio WPF
 2. **¿Qué hace y por qué?:** Convierte el runtime de T05 en una aplicación WPF completa con bandeja del sistema, estado de la API y del servicio de sensores, emparejamiento con QR, lista de dispositivos con revocación y pestaña de red. Añade vigilancia de red cada cinco segundos que detiene o reinicia la API y mDNS según el perfil y el firewall, falla cerrado si la sonda no responde y permite regenerar el certificado revocando todos los dispositivos. El QR se genera al pulsar el botón para elegir antes los permisos; la sesión se cancela al salir de la pestaña, minimizar u ocultar la ventana. Cerrar la ventana deja el agente en la bandeja y Salir detiene la API y mDNS. El emparejamiento completo desde el móvil queda para T08.
@@ -121,4 +121,24 @@
 
    Deberías ver: la ventana en español con las cuatro pestañas, la API activa en red privada, el QR y su cuenta atrás, la cancelación al minimizar, el estado de sensores y los avisos de red. En la validación se comprobó que, con el servicio de sensores arrancado manualmente, la tarjeta muestra `Conectado` con 221 sensores, `Administrador: sí`, `PawnIO: 2.2.0.0` y lectura correcta.
    Si no aparece: si la API sale `Detenida`, revisa que la red de Windows sea `Privada` y el firewall esté activado, y pulsa `Comprobar red`; si el servicio de sensores sale `No disponible`, arranca `ControlPcSensorService` o comprueba que está instalado; si no se ve el icono de la bandeja, mira en la flecha de iconos ocultos. Si es otro error, pásame el paso y el texto exacto.
+5. **Fecha de creación:** 2026-12-15
+
+## T07 — Telemetría en el PC · PR pendiente
+
+1. **Nombre:** Telemetría en el PC
+2. **¿Qué hace y por qué?:** Añade el contrato Protobuf v1 y el WebSocket binario de telemetría en `/api/v1/telemetry`, autenticado con el token del dispositivo y el permiso `monitor`. El hub consulta el catálogo y las lecturas del servicio de sensores, tolera altas y bajas de catálogo, envía instantáneas y deltas, admite suscripciones por grupo o sensor y conserva los últimos datos mientras el servicio está caído; al recuperarse envía una instantánea completa. Además, lee los volúmenes lógicos de Windows, calcula su espacio usado y libre y los enlaza con la temperatura del NVMe asociado. La revocación de un dispositivo cierra sus conexiones WebSocket activas. Las clases C# de Protobuf se generan en Core desde el `.proto`; las pruebas usan orígenes simulados y la comprobación con hardware real se hizo a mano.
+3. **Dónde verlo (archivo y líneas):**
+   - Contrato: `protocol/controlpc/v1/telemetry.proto` (líneas 1–143), `src/pc/Core/ControlPc.Core.csproj` (líneas 1–16) y `docs/protocol.md` (líneas 1–186).
+   - Agente: `src/pc/DesktopAgent/Telemetry/TelemetryHub.cs` (líneas 1–517), `TelemetrySession.cs` (líneas 1–72), `SensorPipeTelemetrySource.cs` (líneas 1–51), `LogicalVolumes.cs` (líneas 1–142), `WindowsLogicalVolumeSource.cs` (líneas 1–146), `TelemetryProtocolMapper.cs` (líneas 1–206) y `TelemetrySubscription.cs` (líneas 1–137).
+   - API y runtime: `src/pc/DesktopAgent/Api/TelemetryWebSocketEndpoint.cs` (líneas 1–34), `TelemetryWebSocketConnection.cs` (líneas 1–239), `AgentApiServer.cs` (líneas 1–298), `AgentRuntime.cs` (líneas 1–675) y `Devices/DeviceService.cs` (líneas 1–153).
+   - Pruebas: `tests/pc/DesktopAgent.Tests/TelemetryHubTests.cs` (líneas 1–399), `TelemetryMappingTests.cs` (líneas 1–123), `TelemetrySubscriptionTests.cs` (líneas 1–73), `TelemetryWebSocketTests.cs` (líneas 1–243), `TelemetryTestSupport.cs` (líneas 1–415) y `AgentApiFixture.cs` (líneas 1–166).
+4. **Cómo comprobar que funciona:** Con la toolchain cargada en PowerShell y el servicio de sensores detenido, ejecuta:
+
+   ```powershell
+   dotnet format .\src\pc\ControlPc.sln --verify-no-changes --no-restore
+   dotnet build .\src\pc\ControlPc.sln -c Release --no-restore -warnaserror
+   dotnet test .\src\pc\ControlPc.sln -c Release --no-build --no-restore
+   ```
+
+   Deberías ver el formato sin cambios, la compilación con 0 avisos y 0 errores y **143 pruebas correctas** (50 de SensorService, 12 de SensorProbe, 11 de Core y 70 de DesktopAgent). En la validación del usuario salieron 143 pruebas correctas y 0 errores. T07 no tiene pantalla nueva que abrir porque la app Android llega en T08; la parte de hardware real se comprobó a mano y las pruebas automáticas usan datos simulados. Los checks Android (`ktlint`, `detekt`, `lintDebug`, `testDebugUnitTest` y ensamblados) también pasaron.
 5. **Fecha de creación:** 2026-12-15

@@ -1,0 +1,143 @@
+syntax = "proto3";
+
+package controlpc.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "ControlPc.Protocol.V1";
+option java_multiple_files = true;
+option java_outer_classname = "TelemetryProto";
+option java_package = "io.github.antoniorb1913.controlpc.protocol.v1";
+
+// Estado de una lectura. Los valores siguen el contrato del servicio de sensores.
+enum SensorState {
+  SENSOR_STATE_UNSPECIFIED = 0;
+  SENSOR_STATE_OK = 1;
+  SENSOR_STATE_NO_DISPONIBLE = 2;
+  SENSOR_STATE_OBSOLETO = 3;
+  SENSOR_STATE_ERROR = 4;
+}
+
+// Disponibilidad del origen de datos de telemetría en el PC.
+enum TelemetryAvailability {
+  TELEMETRY_AVAILABILITY_UNSPECIFIED = 0;
+  TELEMETRY_AVAILABILITY_STARTING = 1;
+  TELEMETRY_AVAILABILITY_AVAILABLE = 2;
+  TELEMETRY_AVAILABILITY_UNAVAILABLE = 3;
+}
+
+// Primer mensaje del servidor. El cliente debe comprobar protocol_version.
+message Hello {
+  string protocol_version = 1;
+  string api_version = 2;
+  string server_name = 3;
+  int32 sample_interval_ms = 4;
+}
+
+// Metadatos estables de un sensor del servicio de sensores.
+message SensorDescriptor {
+  string id = 1;
+  string name = 2;
+  string sensor_type = 3;
+  string hardware_id = 4;
+  string hardware_name = 5;
+  string hardware_type = 6;
+  string hardware_group = 7;
+  string unit = 8;
+}
+
+// Lectura actual o cambio de un sensor.
+message SensorReading {
+  string id = 1;
+  optional double value = 2;
+  SensorState state = 3;
+  google.protobuf.Timestamp observed_at = 4;
+}
+
+// Unidad lógica con letra (por ejemplo C: o D:).
+message LogicalVolume {
+  string id = 1;
+  string drive_letter = 2;
+  string label = 3;
+  string file_system = 4;
+  uint64 used_bytes = 5;
+  uint64 free_bytes = 6;
+  uint64 total_bytes = 7;
+  double used_percent = 8;
+  string temperature_sensor_id = 9;
+  string disk_model = 10;
+}
+
+message TelemetryStatus {
+  TelemetryAvailability availability = 1;
+  string message = 2;
+  bool volumes_available = 3;
+  string volumes_message = 4;
+  google.protobuf.Timestamp last_success_at = 5;
+}
+
+// Estado completo para una nueva conexión, una suscripción o una resincronización.
+// El catálogo de sensores es siempre completo; las lecturas y los volúmenes dependen
+// de la suscripción activa.
+message Snapshot {
+  uint64 sequence = 1;
+  google.protobuf.Timestamp generated_at = 2;
+  repeated SensorDescriptor sensors = 3;
+  repeated SensorReading readings = 4;
+  repeated LogicalVolume volumes = 5;
+  TelemetryStatus status = 6;
+}
+
+// Se envía después de cada muestreo correcto. Contiene solo los cambios, salvo
+// generated_at, sequence y status, que están siempre presentes.
+message Delta {
+  uint64 sequence = 1;
+  google.protobuf.Timestamp generated_at = 2;
+  repeated SensorReading readings = 3;
+  repeated SensorDescriptor updated_sensors = 4;
+  repeated string removed_sensor_ids = 5;
+  repeated LogicalVolume changed_volumes = 6;
+  repeated string removed_volume_ids = 7;
+  TelemetryStatus status = 8;
+}
+
+message Subscription {
+  bool all_sensors = 1;
+  repeated string hardware_groups = 2;
+  repeated string sensor_ids = 3;
+  bool include_volumes = 4;
+}
+
+message Subscribe {
+  Subscription subscription = 1;
+}
+
+message Subscribed {
+  Subscription subscription = 1;
+}
+
+message RequestSnapshot {
+}
+
+message Error {
+  string code = 1;
+  string message = 2;
+}
+
+message ServerMessage {
+  oneof payload {
+    Hello hello = 1;
+    Snapshot snapshot = 2;
+    Delta delta = 3;
+    TelemetryStatus status = 4;
+    Subscribed subscribed = 5;
+    Error error = 6;
+  }
+}
+
+message ClientMessage {
+  oneof payload {
+    Subscribe subscribe = 1;
+    RequestSnapshot request_snapshot = 2;
+  }
+}
