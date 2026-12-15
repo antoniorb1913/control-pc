@@ -6,6 +6,7 @@ using ControlPc.DesktopAgent.Network;
 using ControlPc.DesktopAgent.Pairing;
 using ControlPc.DesktopAgent.Security;
 using ControlPc.DesktopAgent.Storage;
+using ControlPc.DesktopAgent.Telemetry;
 
 namespace ControlPc.DesktopAgent;
 
@@ -24,6 +25,7 @@ internal sealed class AgentRuntime : IAsyncDisposable
     private PairingManager? _pairing;
     private AgentCertificate? _certificate;
     private AgentApiServer? _api;
+    private TelemetryHub? _telemetry;
     private AgentMdnsAdvertiser? _mdns;
     private AgentNetworkEvaluation? _network;
     private AgentEndpoint? _endpoint;
@@ -281,6 +283,19 @@ internal sealed class AgentRuntime : IAsyncDisposable
         {
             before = CaptureState();
             await StopExposureCoreAsync(cancellationToken).ConfigureAwait(false);
+            var telemetry = _telemetry;
+            _telemetry = null;
+
+            if (telemetry is not null)
+            {
+                await telemetry.DisposeAsync().ConfigureAwait(false);
+            }
+
+            if (_devices is not null)
+            {
+                _devices.DeviceRevoked -= HandleDeviceRevoked;
+            }
+
             _pairing?.Dispose();
             _pairing = null;
             _certificate?.Dispose();
@@ -307,8 +322,13 @@ internal sealed class AgentRuntime : IAsyncDisposable
         var storage = new AgentStorage(_paths.DatabasePath);
         await storage.InitializeAsync(cancellationToken).ConfigureAwait(false);
         _devices = new DeviceService(storage, _timeProvider);
+        _devices.DeviceRevoked += HandleDeviceRevoked;
         _pairing = new PairingManager(_devices, _timeProvider);
         _certificateStore = new AgentCertificateStore(_paths.CertificatePath);
+        _telemetry = new TelemetryHub(
+            new SensorPipeTelemetrySource(),
+            new WindowsLogicalVolumeSource(_timeProvider),
+            _timeProvider);
     }
 
     private async Task ApplyNetworkEvaluationCoreAsync(
@@ -368,6 +388,8 @@ internal sealed class AgentRuntime : IAsyncDisposable
         _mdnsWarning = null;
 
         AgentApiServer? api = null;
+        var telemetry = _telemetry
+            ?? throw new InvalidOperationException("La telemetría no está inicializada.");
 
         try
         {
@@ -376,7 +398,8 @@ internal sealed class AgentRuntime : IAsyncDisposable
                 _apiPort,
                 certificate.Certificate,
                 _pairing!,
-                _devices!);
+                _devices!,
+                telemetry);
             var baseAddress = await api.StartAsync(cancellationToken).ConfigureAwait(false);
             _api = api;
             _endpoint = new AgentEndpoint(listenAddress, baseAddress.Port, certificate.FingerprintSha256);
@@ -634,6 +657,11 @@ internal sealed class AgentRuntime : IAsyncDisposable
     private void RaiseStatusChanged()
     {
         StatusChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void HandleDeviceRevoked(object? sender, string deviceId)
+    {
+        _telemetry?.DisconnectDevice(deviceId);
     }
 
     private sealed record RuntimeState(

@@ -14,6 +14,8 @@ internal static class AgentDefaults
     public const int PairingIdBytes = 16;
     public const int PairingCodeBytes = 16;
     public const string QrPayloadVersion = "1";
+    public const int TelemetrySampleIntervalMilliseconds = 1000;
+    public const string TelemetryProtocolVersion = "1";
 
     public static string ApiBasePath => $"/api/{ProductInfo.ApiVersion}";
 
@@ -22,4 +24,6 @@ internal static class AgentDefaults
     public static string MePath => $"{ApiBasePath}/me";
 
     public static string PairingCompletePath => $"{ApiBasePath}/pairing/complete";
+
+    public static string TelemetryPath => $"{ApiBasePath}/telemetry";
 }

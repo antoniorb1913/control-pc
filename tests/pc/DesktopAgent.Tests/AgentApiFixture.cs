@@ -4,6 +4,7 @@ using ControlPc.DesktopAgent.Api;
 using ControlPc.DesktopAgent.Devices;
 using ControlPc.DesktopAgent.Pairing;
 using ControlPc.DesktopAgent.Security;
+using ControlPc.DesktopAgent.Telemetry;
 using AgentStorage = ControlPc.DesktopAgent.Storage.AgentStorage;
 
 namespace ControlPc.DesktopAgent.Tests;
@@ -20,6 +21,9 @@ internal sealed class AgentApiFixture : IAsyncDisposable
         FakeTimeProvider time,
         DeviceService devices,
         PairingManager pairing,
+        FakeTelemetrySource telemetrySource,
+        FakeLogicalVolumeSource telemetryVolumes,
+        TelemetryHub telemetryHub,
         AgentCertificate certificate,
         AgentApiServer server,
         HttpClientHandler handler,
@@ -31,6 +35,9 @@ internal sealed class AgentApiFixture : IAsyncDisposable
         Time = time;
         Devices = devices;
         Pairing = pairing;
+        TelemetrySource = telemetrySource;
+        TelemetryVolumes = telemetryVolumes;
+        TelemetryHub = telemetryHub;
         _certificate = certificate;
         Server = server;
         _handler = handler;
@@ -43,6 +50,12 @@ internal sealed class AgentApiFixture : IAsyncDisposable
     public DeviceService Devices { get; }
 
     public PairingManager Pairing { get; }
+
+    public FakeTelemetrySource TelemetrySource { get; }
+
+    public FakeLogicalVolumeSource TelemetryVolumes { get; }
+
+    public TelemetryHub TelemetryHub { get; }
 
     public FakeTimeProvider Time { get; }
 
@@ -59,6 +72,7 @@ internal sealed class AgentApiFixture : IAsyncDisposable
         HttpClient? client = null;
         AgentCertificate? certificate = null;
         PairingManager? pairing = null;
+        TelemetryHub? telemetryHub = null;
         AgentApiServer? server = null;
 
         try
@@ -68,6 +82,15 @@ internal sealed class AgentApiFixture : IAsyncDisposable
             var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 15, 12, 0, 0, TimeSpan.Zero));
             var devices = new DeviceService(storage, time);
             pairing = new PairingManager(devices, time);
+            var telemetrySource = new FakeTelemetrySource();
+            var telemetryVolumes = new FakeLogicalVolumeSource();
+            var hub = new TelemetryHub(
+                telemetrySource,
+                telemetryVolumes,
+                time,
+                TimeSpan.FromMilliseconds(100));
+            telemetryHub = hub;
+            devices.DeviceRevoked += (_, deviceId) => hub.DisconnectDevice(deviceId);
             var certificateStore = new AgentCertificateStore(Path.Combine(directory.Path, "agent.pfx.dpapi"));
             certificate = await certificateStore.LoadOrCreateAsync(CancellationToken.None).ConfigureAwait(false);
             server = new AgentApiServer(
@@ -75,7 +98,8 @@ internal sealed class AgentApiFixture : IAsyncDisposable
                 port: 0,
                 certificate.Certificate,
                 pairing,
-                devices);
+                devices,
+                telemetryHub);
             var baseAddress = await server.StartAsync(CancellationToken.None).ConfigureAwait(false);
             var expectedFingerprint = certificate.FingerprintSha256;
 
@@ -99,6 +123,9 @@ internal sealed class AgentApiFixture : IAsyncDisposable
                 time,
                 devices,
                 pairing,
+                telemetrySource,
+                telemetryVolumes,
+                telemetryHub,
                 certificate,
                 server,
                 handler,
@@ -114,6 +141,11 @@ internal sealed class AgentApiFixture : IAsyncDisposable
                 await server.DisposeAsync().ConfigureAwait(false);
             }
 
+            if (telemetryHub is not null)
+            {
+                await telemetryHub.DisposeAsync().ConfigureAwait(false);
+            }
+
             pairing?.Dispose();
             certificate?.Dispose();
             directory.Dispose();
@@ -126,6 +158,7 @@ internal sealed class AgentApiFixture : IAsyncDisposable
         Client.Dispose();
         _handler.Dispose();
         await Server.DisposeAsync().ConfigureAwait(false);
+        await TelemetryHub.DisposeAsync().ConfigureAwait(false);
         Pairing.Dispose();
         _certificate.Dispose();
         _directory.Dispose();

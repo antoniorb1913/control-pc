@@ -1,6 +1,6 @@
 # Entorno de desarrollo
 
-Estado del PC actualizado después de T05, el **15 de diciembre de 2026**.
+Estado del PC actualizado después de T07, el **15 de diciembre de 2026**.
 
 ## Herramientas instaladas
 
@@ -36,7 +36,7 @@ Motivo: Windows antepone las entradas de `PATH` de todo el sistema a las del usu
 | Componente | Versión |
 |---|---|
 | .NET SDK | 10.0.405 en `global.json` (`rollForward: latestPatch`) |
-| Paquetes NuGet del PC | Microsoft.Extensions.Hosting 10.0.16; Microsoft.Extensions.Hosting.WindowsServices 10.0.16; Microsoft.Data.Sqlite 10.0.16; System.Management 10.0.16; Makaretu.Dns.Multicast.New 0.38.0; Net.Codecrete.QrCodeGenerator 3.2.1; DiskInfoToolkit 1.1.2; xUnit 2.9.3; Microsoft.NET.Test.Sdk 17.14.1; xunit.runner.visualstudio 3.1.4 |
+| Paquetes NuGet del PC | Microsoft.Extensions.Hosting 10.0.16; Microsoft.Extensions.Hosting.WindowsServices 10.0.16; Microsoft.Data.Sqlite 10.0.16; System.Management 10.0.16; Makaretu.Dns.Multicast.New 0.38.0; Net.Codecrete.QrCodeGenerator 3.2.1; Google.Protobuf 3.37.0; Grpc.Tools 2.86.0; DiskInfoToolkit 1.1.2; xUnit 2.9.3; Microsoft.NET.Test.Sdk 17.14.1; xunit.runner.visualstudio 3.1.4 |
 | Sensores | LibreHardwareMonitorLib 0.9.6; PawnIO 2.2.0.0 ya instalado |
 | JDK | 21.0.13.1 |
 | Gradle | 9.9.4 (wrapper) |
@@ -104,7 +104,9 @@ dotnet run --project .\src\pc\DesktopAgent\ControlPc.DesktopAgent.csproj -c Rele
 
 Al arrancar crea su base SQLite y su certificado local, y solo abre la API HTTPS si encuentra una red privada con el firewall activado. Kestrel escucha en la IPv4 de esa interfaz, en el puerto `54444`, y se publica el servicio mDNS `_controlpc._tcp`. El certificado se guarda cifrado con DPAPI en `%LOCALAPPDATA%\ControlPc\Agent\agent-tls.pfx.dpapi`; no se debe copiar al repositorio. El contrato, los límites y las tareas pendientes están en [api-emparejamiento.md](api-emparejamiento.md).
 
-En T06 la ventana del agente ya tiene las pestañas de estado, emparejamiento con QR, dispositivos y red. El icono de la bandeja usa `NotifyIcon` de WinForms; cerrar la ventana la oculta sin detener la API y salir desde la bandeja o desde el pie de la ventana detiene el agente. El runtime vigila la red cada cinco segundos y se falla cerrado si no puede comprobarla. La interfaz se describe en [app-escritorio.md](app-escritorio.md), y las pruebas del PC pasan a 107 (34 de `DesktopAgent.Tests`), incluidas las de vigilancia de red, regeneración de certificado y geometría del QR. El `.exe` directo necesita el runtime .NET 10 en una ubicación que Windows encuentre; en desarrollo se usa `dotnet run` con la toolchain local y T18 deberá resolver la instalación del runtime.
+En T06 la ventana del agente ya tiene las pestañas de estado, emparejamiento con QR, dispositivos y red. El icono de la bandeja usa `NotifyIcon` de WinForms; cerrar la ventana la oculta sin detener la API y salir desde la bandeja o desde el pie de la ventana detiene el agente. El runtime vigila la red cada cinco segundos y se falla cerrado si no puede comprobarla. La interfaz se describe en [app-escritorio.md](app-escritorio.md).
+
+En T07 el agente añade el contrato Protobuf y el WebSocket de telemetría en `/api/v1/telemetry`. El hub lee el catálogo y las lecturas del servicio de sensores a 1 Hz desde la primera conexión WebSocket autenticada, añade los volúmenes lógicos de Windows con la temperatura de su disco y envía instantáneas y deltas. Las conexiones exigen el permiso `monitor` y se cierran si se revoca el dispositivo. El detalle está en [protocol.md](protocol.md). Las pruebas del PC pasan a 143 (70 de `DesktopAgent.Tests`), incluidas las de telemetría, vigilancia de red, regeneración de certificado y geometría del QR. El `.exe` directo necesita el runtime .NET 10 en una ubicación que Windows encuentre; en desarrollo se usa `dotnet run` con la toolchain local y T18 deberá resolver la instalación del runtime.
 
 ## Notas
 

@@ -2,7 +2,7 @@
 
 Aplicación personal para monitorizar el hardware de un PC Windows y gestionar sus archivos y limpieza desde un móvil Android fijo en el escritorio, conectado a la misma red local.
 
-> **Estado:** base técnica con la sonda, el servicio de sensores, la API local de emparejamiento y el agente de escritorio WPF (bandeja, emparejamiento por QR, dispositivos, revocación y red). La app Android todavía no existe. "Control PC" es el nombre provisional.
+> **Estado:** base técnica con la sonda, el servicio de sensores, la API local de emparejamiento, el agente de escritorio WPF (bandeja, emparejamiento por QR, dispositivos, revocación y red) y la telemetría WebSocket con Protobuf. La app Android todavía no existe. "Control PC" es el nombre provisional.
 
 ## Alcance del MVP
 
@@ -38,6 +38,7 @@ El servicio de sensores usa LibreHardwareMonitor y PawnIO. El móvil se empareja
 - [Validación de sensores](docs/validacion-sensores.md)
 - [Servicio de sensores e IPC](docs/servicio-sensores.md)
 - [API local y emparejamiento](docs/api-emparejamiento.md)
+- [Protocolo de telemetría](docs/protocol.md)
 - [Agente de escritorio](docs/app-escritorio.md)
 - [Plantilla de ADR](docs/adr/0000-plantilla.md)
 - [ADR-0001: arquitectura y stack](docs/adr/0001-arquitectura-y-stack.md)
@@ -93,6 +94,10 @@ con el firewall activado, abre la API HTTPS solo en la IPv4 de esa interfaz y pu
 comprobar la red; al cerrarla queda en la bandeja del sistema. La app Android se añadirá en T08. El uso de la
 ventana está en [docs/app-escritorio.md](docs/app-escritorio.md) y el contrato de TLS, rutas, QR, tokens y SQLite
 en [docs/api-emparejamiento.md](docs/api-emparejamiento.md).
+
+La telemetría en vivo viaja por `wss://<host>:54444/api/v1/telemetry` con un token de un dispositivo que
+tenga permiso `monitor`; el contrato de mensajes, suscripciones, volúmenes lógicos y reconexión está en
+[docs/protocol.md](docs/protocol.md).
 
 ## Seguridad y privacidad
 

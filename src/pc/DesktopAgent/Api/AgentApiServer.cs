@@ -5,6 +5,7 @@ using System.Text.Json;
 using ControlPc.Core;
 using ControlPc.DesktopAgent.Devices;
 using ControlPc.DesktopAgent.Pairing;
+using ControlPc.DesktopAgent.Telemetry;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
@@ -26,6 +27,7 @@ internal sealed class AgentApiServer : IAsyncDisposable
     private readonly X509Certificate2 _certificate;
     private readonly PairingManager _pairing;
     private readonly DeviceService _devices;
+    private readonly TelemetryHub _telemetry;
     private WebApplication? _application;
     private bool _disposed;
 
@@ -34,7 +36,8 @@ internal sealed class AgentApiServer : IAsyncDisposable
         int port,
         X509Certificate2 certificate,
         PairingManager pairing,
-        DeviceService devices)
+        DeviceService devices,
+        TelemetryHub telemetry)
     {
         ArgumentNullException.ThrowIfNull(address);
         ArgumentOutOfRangeException.ThrowIfLessThan(port, 0);
@@ -42,12 +45,14 @@ internal sealed class AgentApiServer : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(certificate);
         ArgumentNullException.ThrowIfNull(pairing);
         ArgumentNullException.ThrowIfNull(devices);
+        ArgumentNullException.ThrowIfNull(telemetry);
 
         _address = address;
         _port = port;
         _certificate = certificate;
         _pairing = pairing;
         _devices = devices;
+        _telemetry = telemetry;
     }
 
     public Uri? BaseAddress { get; private set; }
@@ -93,9 +98,13 @@ internal sealed class AgentApiServer : IAsyncDisposable
 
         application.UseMiddleware<AgentSecurityHeadersMiddleware>();
         application.UseMiddleware<AgentAuthenticationMiddleware>();
+        application.UseWebSockets(new WebSocketOptions
+        {
+            KeepAliveInterval = TimeSpan.FromSeconds(20)
+        });
 
         MapPairingEndpoints(application);
-        MapAuthenticatedEndpoints(application);
+        MapAuthenticatedEndpoints(application, _telemetry);
 
         try
         {
@@ -194,7 +203,7 @@ internal sealed class AgentApiServer : IAsyncDisposable
             });
     }
 
-    private static void MapAuthenticatedEndpoints(WebApplication application)
+    private static void MapAuthenticatedEndpoints(WebApplication application, TelemetryHub telemetry)
     {
         application.MapGet(AgentDefaults.HealthPath, (HttpContext context) =>
         {
@@ -227,6 +236,10 @@ internal sealed class AgentApiServer : IAsyncDisposable
                     DevicePermissionNames.ToApiNames(device.Permissions)),
                 AgentJson.Options);
         });
+
+        application.MapGet(
+            AgentDefaults.TelemetryPath,
+            (HttpContext context) => TelemetryWebSocketEndpoint.HandleAsync(context, telemetry));
     }
 
     private static async Task<PairingCompleteRequest?> ReadPairingRequestAsync(
