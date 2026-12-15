@@ -45,9 +45,9 @@ El MVP cubre monitorización en tiempo real (temperaturas, cargas, frecuencias, 
 | Agente de escritorio | C#/.NET + WPF + ASP.NET Core/Kestrel | .NET SDK 10.0.405 |
 | Herramientas Android | JDK + Android SDK | JDK 21.0.13.1; plataforma Android 37.2; build-tools 36.0.0 |
 | Cliente móvil | Kotlin + Jetpack Compose + Material 3 | Kotlin 2.5.0; AGP 9.5.3; Gradle 9.9.4; Compose BOM 2026.12.00; compileSdk 37.2 |
-| Datos | SQLite en modo WAL | SQLite 3; paquete se fija en T10 |
+| Datos | SQLite en modo WAL | SQLite 3; Microsoft.Data.Sqlite 10.0.16 (fijado en T05) |
 | Contrato y transporte | REST/JSON + WebSocket binario con Protobuf sobre TLS | API `/api/v1`; Proto3; TLS 1.2 o superior |
-| Tests PC | **xUnit** + `HttpClient` / `WebApplicationFactory` | xUnit 2.9.3; Microsoft.NET.Test.Sdk 17.14.1 |
+| Tests PC | **xUnit** + `HttpClient` sobre Kestrel en las pruebas de API | xUnit 2.9.3; Microsoft.NET.Test.Sdk 17.14.1 |
 | Tests Android | JUnit + Compose UI Test | JUnit 4.13.2; androidx.test.ext:junit 1.3.0; Compose BOM 2026.12.00 |
 | Calidad | `dotnet format`, analizadores .NET, `ktlint`, `detekt`, Android Lint | ktlint plugin 15.0.1; detekt 2.0.0-alpha.8; configurados en T02 |
 | CI | GitHub Actions (Windows y Ubuntu) | Configurada en T02 |
@@ -102,6 +102,7 @@ control-pc/
 │   ├── entorno.md
 │   ├── validacion-sensores.md
 │   ├── servicio-sensores.md
+│   ├── api-emparejamiento.md
 │   ├── architecture.md          # se completa en T19
 │   ├── protocol.md              # se completa en T07/T19
 │   ├── security.md              # se completa en T19
@@ -129,6 +130,7 @@ control-pc/
 ├── tests/
 │   └── pc/
 │       ├── Core.Tests/
+│       ├── DesktopAgent.Tests/
 │       ├── SensorProbe.Tests/
 │       └── SensorService.Tests/
 ├── scripts/
@@ -141,7 +143,7 @@ control-pc/
 └── .gitignore
 ```
 
-Las pruebas Android viven en las rutas estándar de Gradle dentro de `src/android/app` (`src/test` y `src/androidTest`). En `tests/pc` están `Core.Tests`, `SensorProbe.Tests` y `SensorService.Tests`; los proyectos de prueba de DesktopAgent e integración se añadirán en T05–T06 cuando exista lógica que probar. El código generado a partir de los `.proto` no se edita a mano. No se crean directorios nuevos fuera de este árbol sin actualizar este archivo.
+Las pruebas Android viven en las rutas estándar de Gradle dentro de `src/android/app` (`src/test` y `src/androidTest`). En `tests/pc` están `Core.Tests`, `DesktopAgent.Tests`, `SensorProbe.Tests` y `SensorService.Tests`; las pruebas de API de `DesktopAgent.Tests` usan Kestrel real en loopback. Las pruebas de interfaz de escritorio y de Android se añadirán en T06 y T08. El código generado a partir de los `.proto` no se edita a mano. No se crean directorios nuevos fuera de este árbol sin actualizar este archivo.
 
 ---
 
@@ -184,7 +186,7 @@ Aunque sea de uso personal y solo se use en la red local, se trata como si fuese
 
 - Los secretos se guardan con DPAPI en Windows y Android Keystore en el móvil. Nunca se escriben en logs, errores, capturas ni repositorios.
 - Los logs son estructurados y no incluyen tokens, contraseñas, contenido de archivos ni rutas completas innecesarias. La auditoría de operaciones destructivas es local.
-- No hay telemetría, analítica ni servicios de terceros. Las dependencias se fijan con lockfile y se revisan por licencia y procedencia. LibreHardwareMonitor y DiskInfoToolkit son MPL 2.0: sus avisos se conservan y se cumple la licencia si se distribuye.
+- No hay telemetría, analítica ni servicios de terceros. Las dependencias se fijan con lockfile y se revisan por licencia y procedencia. LibreHardwareMonitor y DiskInfoToolkit son MPL 2.0: sus avisos se conservan y se cumple la licencia si se distribuye. Microsoft.Data.Sqlite y System.Management son MIT; SQLitePCLRaw 2.1.14 y Common.Logging 3.4.1 son Apache-2.0; Makaretu.Dns.Multicast.New 0.38.0 y Makaretu.Dns.New 3.1.2 son MIT.
 - El repositorio de GitHub es público por decisión del usuario. Ningún secreto, IP privada, nombre de equipo, ruta personal ni captura con datos reales puede entrar en código, documentación, tests o ejemplos.
 - Cualquier necesidad que no pueda cumplirse sin romper estas reglas se detiene y se consulta al usuario. El modelo de amenazas se documenta en `docs/security.md`.
 
@@ -382,7 +384,7 @@ En tareas exclusivamente de documentación, los checks de código se sustituyen 
 11. **Git y GitHub:** el usuario crea ramas, commits, push, PRs y merges; el agente solo indica y comprueba. Una tarea es una rama y una PR.
 12. **Nombre "Control PC" provisional.** El repositorio ya se llama `control-pc`; el nombre definitivo de la app se confirmará más adelante.
 13. **Repositorio público:** por decisión del usuario, el repositorio de GitHub es visible públicamente. Si se detecta exposición de datos sensibles, se revisará la visibilidad antes de continuar.
-14. **Toolchain fijado:** .NET SDK 10.0.405, JDK 21, Gradle 9.9.4, AGP 9.5.3, Kotlin 2.5.0, Compose BOM 2026.12.00, LibreHardwareMonitorLib 0.9.6, DiskInfoToolkit 1.1.2, PawnIO 2.2.0.0 y Microsoft.Extensions.Hosting.WindowsServices 10.0.16. El detalle, las rutas locales y los comandos de carga están en `docs/entorno.md`, `docs/validacion-sensores.md` y `docs/servicio-sensores.md`.
+14. **Toolchain fijado:** .NET SDK 10.0.405, JDK 21, Gradle 9.9.4, AGP 9.5.3, Kotlin 2.5.0, Compose BOM 2026.12.00, LibreHardwareMonitorLib 0.9.6, DiskInfoToolkit 1.1.2, PawnIO 2.2.0.0, Microsoft.Extensions.Hosting.WindowsServices 10.0.16, Microsoft.Data.Sqlite 10.0.16, System.Management 10.0.16 y Makaretu.Dns.Multicast.New 0.38.0. El detalle, las rutas locales y los comandos de carga están en `docs/entorno.md`, `docs/validacion-sensores.md`, `docs/servicio-sensores.md` y `docs/api-emparejamiento.md`.
 
 ---
 

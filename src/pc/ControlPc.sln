@@ -25,6 +25,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ControlPc.SensorProbe.Tests
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ControlPc.SensorService.Tests", "..\..\tests\pc\SensorService.Tests\ControlPc.SensorService.Tests.csproj", "{A9354A63-753D-4C6F-A7F5-39D4CD0DB262}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ControlPc.DesktopAgent.Tests", "..\..\tests\pc\DesktopAgent.Tests\ControlPc.DesktopAgent.Tests.csproj", "{0F54430F-D86B-46BE-B115-B9275DEE2D57}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -119,6 +123,18 @@ Global
 		{A9354A63-753D-4C6F-A7F5-39D4CD0DB262}.Release|x64.Build.0 = Release|Any CPU
 		{A9354A63-753D-4C6F-A7F5-39D4CD0DB262}.Release|x86.ActiveCfg = Release|Any CPU
 		{A9354A63-753D-4C6F-A7F5-39D4CD0DB262}.Release|x86.Build.0 = Release|Any CPU
+		{0F54430F-D86B-46BE-B115-B9275DEE2D57}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0F54430F-D86B-46BE-B115-B9275DEE2D57}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0F54430F-D86B-46BE-B115-B9275DEE2D57}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{0F54430F-D86B-46BE-B115-B9275DEE2D57}.Debug|x64.Build.0 = Debug|Any CPU
+		{0F54430F-D86B-46BE-B115-B9275DEE2D57}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{0F54430F-D86B-46BE-B115-B9275DEE2D57}.Debug|x86.Build.0 = Debug|Any CPU
+		{0F54430F-D86B-46BE-B115-B9275DEE2D57}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0F54430F-D86B-46BE-B115-B9275DEE2D57}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0F54430F-D86B-46BE-B115-B9275DEE2D57}.Release|x64.ActiveCfg = Release|Any CPU
+		{0F54430F-D86B-46BE-B115-B9275DEE2D57}.Release|x64.Build.0 = Release|Any CPU
+		{0F54430F-D86B-46BE-B115-B9275DEE2D57}.Release|x86.ActiveCfg = Release|Any CPU
+		{0F54430F-D86B-46BE-B115-B9275DEE2D57}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -128,5 +144,6 @@ Global
 		{9EC09CA7-1FEE-48B5-9578-4B7FB1858358} = {7528122B-7260-8E08-78A2-A60D74939B58}
 		{E8427A46-CBA1-40B4-80E4-2304125B1B91} = {FBF56CC3-7AE6-AD2D-3F14-7F97FD322CD6}
 		{D1199D4E-0993-4CB6-A000-102E83BFE064} = {DCF8D044-D1A0-B559-7826-CE23ADA1D6AE}
+		{0F54430F-D86B-46BE-B115-B9275DEE2D57} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal

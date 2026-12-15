@@ -1,0 +1,127 @@
+using System.IO;
+using System.Net;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+using ControlPc.DesktopAgent.Devices;
+using ControlPc.DesktopAgent.Pairing;
+using ControlPc.DesktopAgent.Storage;
+
+namespace ControlPc.DesktopAgent.Tests;
+
+internal sealed class FakeTimeProvider : TimeProvider
+{
+    private DateTimeOffset _utcNow;
+
+    public FakeTimeProvider(DateTimeOffset utcNow)
+    {
+        _utcNow = utcNow.ToUniversalTime();
+    }
+
+    public override DateTimeOffset GetUtcNow()
+    {
+        return _utcNow;
+    }
+
+    public void Advance(TimeSpan duration)
+    {
+        _utcNow += duration;
+    }
+}
+
+internal sealed class TemporaryDirectory : IDisposable
+{
+    public TemporaryDirectory()
+    {
+        Path = System.IO.Path.Combine(
+            System.IO.Path.GetTempPath(),
+            "ControlPc.Tests",
+            Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Path);
+    }
+
+    public string Path { get; }
+
+    public void Dispose()
+    {
+        try
+        {
+            Directory.Delete(Path, recursive: true);
+        }
+        catch (IOException)
+        {
+            // Un archivo todavía puede estar abierto por el sistema; el directorio temporal lo limpiará.
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // Igual que en el caso anterior, no se oculta como un fallo funcional del test.
+        }
+    }
+}
+
+internal static class TestCertificate
+{
+    public static string Fingerprint(X509Certificate2 certificate)
+    {
+        ArgumentNullException.ThrowIfNull(certificate);
+        return Convert.ToHexStringLower(SHA256.HashData(certificate.RawData));
+    }
+}
+
+internal sealed class PairingTestContext : IDisposable
+{
+    private readonly TemporaryDirectory _directory;
+
+    private PairingTestContext(
+        TemporaryDirectory directory,
+        AgentStorage storage,
+        DeviceService devices,
+        PairingManager pairing,
+        FakeTimeProvider time,
+        AgentEndpoint endpoint)
+    {
+        _directory = directory;
+        Storage = storage;
+        Devices = devices;
+        Pairing = pairing;
+        Time = time;
+        Endpoint = endpoint;
+    }
+
+    public AgentStorage Storage { get; }
+
+    public DeviceService Devices { get; }
+
+    public PairingManager Pairing { get; }
+
+    public FakeTimeProvider Time { get; }
+
+    public AgentEndpoint Endpoint { get; }
+
+    public static async Task<PairingTestContext> CreateAsync()
+    {
+        var directory = new TemporaryDirectory();
+
+        try
+        {
+            var storage = new AgentStorage(Path.Combine(directory.Path, "agent.db"));
+            await storage.InitializeAsync(CancellationToken.None).ConfigureAwait(false);
+            var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 15, 12, 0, 0, TimeSpan.Zero));
+            var devices = new DeviceService(storage, time);
+            var pairing = new PairingManager(devices, time);
+            var endpoint = new AgentEndpoint(IPAddress.Loopback, 54444, new string('a', 64));
+
+            return new PairingTestContext(directory, storage, devices, pairing, time, endpoint);
+        }
+        catch
+        {
+            directory.Dispose();
+            throw;
+        }
+    }
+
+    public void Dispose()
+    {
+        Pairing.Dispose();
+        _directory.Dispose();
+    }
+}

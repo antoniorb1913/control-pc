@@ -1,6 +1,6 @@
 # Entorno de desarrollo
 
-Estado del PC actualizado después de T04, el **15 de diciembre de 2026**.
+Estado del PC actualizado después de T05, el **15 de diciembre de 2026**.
 
 ## Herramientas instaladas
 
@@ -36,7 +36,7 @@ Motivo: Windows antepone las entradas de `PATH` de todo el sistema a las del usu
 | Componente | Versión |
 |---|---|
 | .NET SDK | 10.0.405 en `global.json` (`rollForward: latestPatch`) |
-| Paquetes NuGet del PC | Microsoft.Extensions.Hosting 10.0.16; Microsoft.Extensions.Hosting.WindowsServices 10.0.16; DiskInfoToolkit 1.1.2; xUnit 2.9.3; Microsoft.NET.Test.Sdk 17.14.1; xunit.runner.visualstudio 3.1.4 |
+| Paquetes NuGet del PC | Microsoft.Extensions.Hosting 10.0.16; Microsoft.Extensions.Hosting.WindowsServices 10.0.16; Microsoft.Data.Sqlite 10.0.16; System.Management 10.0.16; Makaretu.Dns.Multicast.New 0.38.0; DiskInfoToolkit 1.1.2; xUnit 2.9.3; Microsoft.NET.Test.Sdk 17.14.1; xunit.runner.visualstudio 3.1.4 |
 | Sensores | LibreHardwareMonitorLib 0.9.6; PawnIO 2.2.0.0 ya instalado |
 | JDK | 21.0.13.1 |
 | Gradle | 9.9.4 (wrapper) |
@@ -92,6 +92,19 @@ Los enlaces oficiales de descarga son [descargas de .NET](https://dotnet.microso
 La sonda `SensorProbe` enumera el hardware y los sensores reales. En este PC la ejecución elevada vio 511 sensores (499 con valor); sin administrador solo vio 388 y con lecturas incompletas. El detalle, las limitaciones y el comando de ejecución están en [validacion-sensores.md](validacion-sensores.md).
 
 El servicio de sensores usa LHM + PawnIO, filtra los sensores que no son de medida y expone catálogo y lecturas por un named pipe local con ACL. Su contrato, las pruebas y las limitaciones están en [servicio-sensores.md](servicio-sensores.md). En la validación de T04 el catálogo del servicio quedó en 221 sensores con permisos de administrador y 112 sin ellos.
+
+## Agente de escritorio y API local
+
+El agente de escritorio se arranca con:
+
+```powershell
+. .\scripts\use-toolchain.ps1
+dotnet run --project .\src\pc\DesktopAgent\ControlPc.DesktopAgent.csproj -c Release
+```
+
+Al arrancar crea su base SQLite y su certificado local, y solo abre la API HTTPS si encuentra una red privada con el firewall activado. Kestrel escucha en la IPv4 de esa interfaz, en el puerto `54444`, y se publica el servicio mDNS `_controlpc._tcp`. El certificado se guarda cifrado con DPAPI en `%LOCALAPPDATA%\ControlPc\Agent\agent-tls.pfx.dpapi`; no se debe copiar al repositorio. El contrato, los límites y las tareas pendientes están en [api-emparejamiento.md](api-emparejamiento.md).
+
+En T05 la ventana del agente sigue siendo el esqueleto y no tiene pantalla de emparejamiento ni QR visible. Las 29 pruebas nuevas de `DesktopAgent.Tests` cubren el flujo con Kestrel real en loopback; el total del PC pasa a 102 pruebas. El `.exe` directo necesita el runtime .NET 10 en una ubicación que Windows encuentre; en desarrollo se usa `dotnet run` con la toolchain local y T18 deberá resolver la instalación del runtime.
 
 ## Notas
 
