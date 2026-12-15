@@ -28,17 +28,37 @@ public sealed class SensorProbeTests
     [Fact]
     public void ParseArgumentsReadsJsonPath()
     {
-        var ok = Program.TryParseArguments(["--json", "inventario.json"], out var jsonPath, out var error);
+        var ok = Program.TryParseArguments(
+            ["--json", "inventario.json"],
+            out var jsonPath,
+            out var pipeCommand,
+            out var error);
 
         Assert.True(ok);
         Assert.Equal("inventario.json", jsonPath);
+        Assert.Null(pipeCommand);
+        Assert.Null(error);
+    }
+
+    [Fact]
+    public void ParseArgumentsReadsPipeCommand()
+    {
+        var ok = Program.TryParseArguments(
+            ["--pipe", "snapshot"],
+            out var jsonPath,
+            out var pipeCommand,
+            out var error);
+
+        Assert.True(ok);
+        Assert.Null(jsonPath);
+        Assert.Equal("snapshot", pipeCommand);
         Assert.Null(error);
     }
 
     [Fact]
     public void ParseArgumentsRejectsUnknownArgument()
     {
-        var ok = Program.TryParseArguments(["--desconocido"], out _, out var error);
+        var ok = Program.TryParseArguments(["--desconocido"], out _, out _, out var error);
 
         Assert.False(ok);
         Assert.Equal("Argumento no reconocido: --desconocido", error);
@@ -47,9 +67,40 @@ public sealed class SensorProbeTests
     [Fact]
     public void ParseArgumentsRequiresJsonPath()
     {
-        var ok = Program.TryParseArguments(["--json"], out _, out var error);
+        var ok = Program.TryParseArguments(["--json"], out _, out _, out var error);
 
         Assert.False(ok);
         Assert.Equal("Falta la ruta después de --json.", error);
+    }
+
+    [Fact]
+    public void ParseArgumentsRequiresPipeCommand()
+    {
+        var ok = Program.TryParseArguments(["--pipe"], out _, out _, out var error);
+
+        Assert.False(ok);
+        Assert.Equal("Falta el comando después de --pipe.", error);
+    }
+
+    [Fact]
+    public void ParseArgumentsRejectsUnknownPipeCommand()
+    {
+        var ok = Program.TryParseArguments(["--pipe", "dump"], out _, out _, out var error);
+
+        Assert.False(ok);
+        Assert.Equal("Comando de pipe no reconocido: dump", error);
+    }
+
+    [Fact]
+    public void ParseArgumentsRejectsCombiningJsonAndPipe()
+    {
+        var ok = Program.TryParseArguments(
+            ["--json", "inventario.json", "--pipe", "status"],
+            out _,
+            out _,
+            out var error);
+
+        Assert.False(ok);
+        Assert.Equal("No se puede combinar --json con --pipe.", error);
     }
 }

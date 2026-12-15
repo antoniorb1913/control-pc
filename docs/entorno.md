@@ -1,6 +1,6 @@
 # Entorno de desarrollo
 
-Estado del PC actualizado después de T03, el **15 de diciembre de 2026**.
+Estado del PC actualizado después de T04, el **15 de diciembre de 2026**.
 
 ## Herramientas instaladas
 
@@ -36,7 +36,7 @@ Motivo: Windows antepone las entradas de `PATH` de todo el sistema a las del usu
 | Componente | Versión |
 |---|---|
 | .NET SDK | 10.0.405 en `global.json` (`rollForward: latestPatch`) |
-| Paquetes NuGet del PC | Microsoft.Extensions.Hosting 10.0.16; xUnit 2.9.3; Microsoft.NET.Test.Sdk 17.14.1; xunit.runner.visualstudio 3.1.4 |
+| Paquetes NuGet del PC | Microsoft.Extensions.Hosting 10.0.16; Microsoft.Extensions.Hosting.WindowsServices 10.0.16; DiskInfoToolkit 1.1.2; xUnit 2.9.3; Microsoft.NET.Test.Sdk 17.14.1; xunit.runner.visualstudio 3.1.4 |
 | Sensores | LibreHardwareMonitorLib 0.9.6; PawnIO 2.2.0.0 ya instalado |
 | JDK | 21.0.13.1 |
 | Gradle | 9.9.4 (wrapper) |
@@ -91,8 +91,11 @@ Los enlaces oficiales de descarga son [descargas de .NET](https://dotnet.microso
 
 La sonda `SensorProbe` enumera el hardware y los sensores reales. En este PC la ejecución elevada vio 511 sensores (499 con valor); sin administrador solo vio 388 y con lecturas incompletas. El detalle, las limitaciones y el comando de ejecución están en [validacion-sensores.md](validacion-sensores.md).
 
+El servicio de sensores usa LHM + PawnIO, filtra los sensores que no son de medida y expone catálogo y lecturas por un named pipe local con ACL. Su contrato, las pruebas y las limitaciones están en [servicio-sensores.md](servicio-sensores.md). En la validación de T04 el catálogo del servicio quedó en 221 sensores con permisos de administrador y 112 sin ellos.
+
 ## Notas
 
 - No se instaló Android Studio; el proyecto compila con Gradle desde PowerShell. Android Studio puede instalarse más adelante si se necesita depurar o usar el emulador.
 - PawnIO 2.2.0.0 ya estaba instalado por Remote System Monitor Server; la sonda de T03 lo usó sin instalar ni modificar drivers. El instalador de T18 deberá incluir o verificar PawnIO para no depender de RSM.
+- El runtime .NET 10 está instalado solo en el perfil del usuario. La prueba temporal del servicio como LocalSystem se hizo con una publicación self-contained; T18 deberá decidir entre instalar el runtime para todos los usuarios o publicar el servicio self-contained.
 - Para el MVP no es obligatorio usar un emulador de Android; las pruebas se harán en el móvil físico.
