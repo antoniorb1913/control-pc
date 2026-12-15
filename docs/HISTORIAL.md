@@ -123,7 +123,7 @@
    Si no aparece: si la API sale `Detenida`, revisa que la red de Windows sea `Privada` y el firewall esté activado, y pulsa `Comprobar red`; si el servicio de sensores sale `No disponible`, arranca `ControlPcSensorService` o comprueba que está instalado; si no se ve el icono de la bandeja, mira en la flecha de iconos ocultos. Si es otro error, pásame el paso y el texto exacto.
 5. **Fecha de creación:** 2026-12-15
 
-## T07 — Telemetría en el PC · PR pendiente
+## T07 — Telemetría en el PC · PR #7
 
 1. **Nombre:** Telemetría en el PC
 2. **¿Qué hace y por qué?:** Añade el contrato Protobuf v1 y el WebSocket binario de telemetría en `/api/v1/telemetry`, autenticado con el token del dispositivo y el permiso `monitor`. El hub consulta el catálogo y las lecturas del servicio de sensores, tolera altas y bajas de catálogo, envía instantáneas y deltas, admite suscripciones por grupo o sensor y conserva los últimos datos mientras el servicio está caído; al recuperarse envía una instantánea completa. Además, lee los volúmenes lógicos de Windows, calcula su espacio usado y libre y los enlaza con la temperatura del NVMe asociado. La revocación de un dispositivo cierra sus conexiones WebSocket activas. Las clases C# de Protobuf se generan en Core desde el `.proto`; las pruebas usan orígenes simulados y la comprobación con hardware real se hizo a mano.
