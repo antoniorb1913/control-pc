@@ -140,5 +140,38 @@
    dotnet test .\src\pc\ControlPc.sln -c Release --no-build --no-restore
    ```
 
-   Deberías ver el formato sin cambios, la compilación con 0 avisos y 0 errores y **143 pruebas correctas** (50 de SensorService, 12 de SensorProbe, 11 de Core y 70 de DesktopAgent). En la validación del usuario salieron 143 pruebas correctas y 0 errores. T07 no tiene pantalla nueva que abrir porque la app Android llega en T08; la parte de hardware real se comprobó a mano y las pruebas automáticas usan datos simulados. Los checks Android (`ktlint`, `detekt`, `lintDebug`, `testDebugUnitTest` y ensamblados) también pasaron.
+    Deberías ver el formato sin cambios, la compilación con 0 avisos y 0 errores y **143 pruebas correctas** (50 de SensorService, 12 de SensorProbe, 11 de Core y 70 de DesktopAgent). En la validación del usuario salieron 143 pruebas correctas y 0 errores. T07 no tiene pantalla nueva que abrir porque la app Android llega en T08; la parte de hardware real se comprobó a mano y las pruebas automáticas usan datos simulados. Los checks Android (`ktlint`, `detekt`, `lintDebug`, `testDebugUnitTest` y ensamblados) también pasaron.
 5. **Fecha de creación:** 2026-12-15
+
+## T08 — Android base y emparejamiento · PR pendiente
+
+1. **Nombre:** Android base y emparejamiento
+2. **¿Qué hace y por qué?:** Crea la base de la app Android en Kotlin/Compose para emparejar el móvil con el agente y recibir su telemetría. Descubre el PC por mDNS con la etiqueta `Tu PC`, lee el QR con CameraX y ZXing, valida y canjea el código de emparejamiento, fija la huella TLS del certificado, guarda el token cifrado con Android Keystore y mantiene el WebSocket de telemetría con reconexión. La pantalla muestra permisos, descubrimiento, emparejamiento, estado de la conexión y recuento de sensores; no incluye dashboard ni servicio en segundo plano, que corresponden a tareas posteriores.
+3. **Dónde verlo (archivo y líneas):**
+   - Configuración y permisos: `src/android/build.gradle.kts` (líneas 1–8), `src/android/gradle/libs.versions.toml` (líneas 1–56), `src/android/app/build.gradle.kts` (líneas 1–118), `src/android/app/src/main/AndroidManifest.xml` (líneas 1–31), `src/android/app/src/main/res/values/strings.xml` (líneas 1–85), `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/AppContract.kt` (líneas 1–19) y `MainActivity.kt` (líneas 1–18).
+   - Descubrimiento, seguro y emparejamiento: `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/discovery/PcDiscovery.kt` (líneas 1–268), `NsdServiceMapper.kt` (líneas 1–56), `network/AgentTls.kt` (líneas 1–94), `NetworkValidation.kt` (líneas 1–58), `LocalNetworkPermission.kt` (líneas 1–29), `pairing/PairingQr.kt` (líneas 1–118), `PairingApi.kt` (líneas 1–189), `PairingStore.kt` (líneas 1–275), `PairingModels.kt` (líneas 1–30), `DeviceNameValidator.kt` (líneas 1–67), `qr/QrCodeDecoder.kt` (líneas 1–108) y `QrCodeAnalyzer.kt` (líneas 1–62).
+   - Telemetría y pantalla: `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/telemetry/TelemetryClient.kt` (líneas 1–330), `ui/ControlPcApp.kt` (líneas 1–164), `ui/ControlPcHome.kt` (líneas 1–337), `ui/ControlPcUiState.kt` (líneas 1–37), `ui/MainViewModel.kt` (líneas 1–277), `ui/DiscoveryController.kt` (líneas 1–39), `ui/DiscoveryCard.kt` (líneas 1–75), `ui/TelemetryController.kt` (líneas 1–162), `ui/PairingMessages.kt` (líneas 1–41), `ui/PermissionComponents.kt` (líneas 1–154), `ui/QrScannerScreen.kt` (líneas 1–143) y `ui/QrCameraSession.kt` (líneas 1–88).
+   - Pruebas JVM (11 suites y 57 pruebas; `TestTls.kt` es soporte): `src/android/app/src/test/java/io/github/antoniorb1913/controlpc/AppContractTest.kt` (líneas 1–11), `TestTls.kt` (líneas 1–30), `discovery/DiscoveryParsingTest.kt` (líneas 1–41), `network/AgentTlsTest.kt` (líneas 1–167), `network/NetworkValidationTest.kt` (líneas 1–64), `pairing/DeviceNameValidatorTest.kt` (líneas 1–46), `pairing/PairingApiTest.kt` (líneas 1–200), `pairing/PairingQrParserTest.kt` (líneas 1–131), `pairing/PairingRecordTest.kt` (líneas 1–57), `qr/QrCodeDecoderTest.kt` (líneas 1–86), `telemetry/ReconnectDelayTest.kt` (líneas 1–27) y `telemetry/TelemetryClientTest.kt` (líneas 1–237). Pruebas instrumentadas (3 suites, 7 pruebas): `src/android/app/src/androidTest/java/io/github/antoniorb1913/controlpc/MainActivityTest.kt` (líneas 1–21), `pairing/AndroidPairingStoreTest.kt` (líneas 1–105) y `ui/ControlPcHomeTest.kt` (líneas 1–91).
+   - Documentación: `docs/android-app.md` (líneas 1–117), `docs/entorno.md` (líneas 1–145), `docs/api-emparejamiento.md` (líneas 1–305), `docs/app-escritorio.md` (líneas 1–98), `docs/tareas.md` (líneas 1–39) y `README.md` (líneas 1–120).
+4. **Cómo comprobar que funciona:** Con la toolchain cargada en PowerShell:
+
+   ```powershell
+   dotnet format .\src\pc\ControlPc.sln --verify-no-changes --no-restore
+   dotnet build .\src\pc\ControlPc.sln -c Release --no-restore -warnaserror
+   dotnet test .\src\pc\ControlPc.sln -c Release --no-build --no-restore
+
+   Push-Location .\src\android
+   .\gradlew.bat --no-daemon :app:ktlintCheck :app:detekt :app:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
+   Pop-Location
+   ```
+
+   Deben pasar 143 pruebas .NET y 57 pruebas JVM de Android. Las 7 pruebas instrumentadas se ejecutan con un móvil real conectado, por USB o por ADB inalámbrico:
+
+   ```powershell
+   Push-Location .\src\android
+   .\gradlew.bat --no-daemon :app:connectedDebugAndroidTest
+   Pop-Location
+   ```
+
+   En esta validación se ejecutaron por ADB inalámbrico en un móvil Android 15 (API 35) y pasaron 7/7. Para la comprobación manual, arranca el agente y el servicio de sensores, pulsa `Emparejar` → `Generar código QR` en el PC, escanea el QR desde la app con `Cámara` y comprueba `PC vinculado`, `Conectado`, `221 sensores` y `Tu PC` en el descubrimiento. Después corta y restaura el Wi-Fi para ver la reconexión, revoca el dispositivo en el PC y desvincúlalo desde el móvil. El usuario confirmó que todo el flujo funcionó. El móvil usado es Android 15, así que la tarjeta de permiso de red local de Android 17 no se ha podido probar; esa ruta queda pendiente en un dispositivo Android 17.
+5. **Fecha de creación:** 2026-12-16

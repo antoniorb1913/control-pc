@@ -1,5 +1,85 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Control PC</string>
-    <string name="home_subtitle">Esqueleto inicial de la app Android</string>
+    <string name="home_subtitle">Monitorización local del PC</string>
+    <string name="loading">Cargando…</string>
+    <string name="notice_title">Aviso</string>
+    <string name="dismiss">Cerrar</string>
+    <string name="open_settings">Abrir ajustes</string>
+
+    <string name="local_network_title">Permiso de red local</string>
+    <string name="local_network_explanation">Android necesita permiso de red local para encontrar y conectar con tu PC. Control PC no usa Internet.</string>
+    <string name="local_network_allow">Permitir red local</string>
+    <string name="local_network_required">Concede el permiso de red local antes de emparejar.</string>
+    <string name="camera_permission_title">Permiso de cámara</string>
+    <string name="camera_permission_denied">Sin permiso de cámara no se puede leer el QR. Actívalo en los ajustes de la app.</string>
+    <string name="camera_unavailable">No se pudo abrir la cámara.</string>
+
+    <string name="pairing_card_title">Conecta este móvil con tu PC</string>
+    <string name="pairing_card_explanation">Abre Control PC en el ordenador, pulsa Generar código QR y escanéalo con este móvil. El código caduca en dos minutos.</string>
+    <string name="device_name_label">Nombre de este móvil</string>
+    <string name="scan_qr_button">Escanear QR</string>
+    <string name="pairing_in_progress">Emparejando con el PC…</string>
+    <string name="device_name_invalid">El nombre debe tener entre 1 y 80 caracteres visibles.</string>
+    <string name="default_device_name">Móvil Android</string>
+
+    <string name="paired_card_title">PC vinculado</string>
+    <string name="paired_mobile_format">Este móvil: %1$s</string>
+    <string name="paired_permissions_format">Permisos: %1$s</string>
+    <string name="permission_monitor">Monitorización</string>
+    <string name="permission_files">Archivos</string>
+    <string name="permission_cleanup">Limpieza</string>
+    <string name="unpair_button">Desvincular este móvil</string>
+    <string name="unpair_dialog_title">¿Desvincular este móvil?</string>
+    <string name="unpair_dialog_text">Se borrarán las credenciales guardadas en este móvil. El PC seguirá mostrando el dispositivo hasta que lo revoques allí.</string>
+    <string name="cancel">Cancelar</string>
+    <string name="unpair_confirm">Desvincular</string>
+
+    <string name="connection_title">Conexión</string>
+    <string name="connection_stopped">Sin conexión</string>
+    <string name="connection_connecting">Conectando…</string>
+    <string name="connection_connected">Conectado</string>
+    <string name="connection_reconnecting">Reconectando… (intento %1$d)</string>
+    <string name="connection_unauthorized">El PC no reconoce este emparejamiento. Vuelve a escanear el QR.</string>
+    <string name="connection_forbidden">El PC no concedió permiso de monitorización. Vuelve a emparejarte con ese permiso.</string>
+    <string name="connection_tls_failed">El certificado del PC no coincide. Si lo has regenerado, vuelve a emparejarte.</string>
+    <string name="connection_incompatible">La versión de telemetría del PC no es compatible con esta app.</string>
+    <string name="connection_waiting_data">Esperando datos del PC…</string>
+    <string name="connection_telemetry_starting">Iniciando la telemetría del PC…</string>
+    <string name="connection_telemetry_unavailable">El servicio de sensores del PC no está disponible. Se reintentará.</string>
+    <plurals name="sensor_count">
+        <item quantity="one">%1$d sensor</item>
+        <item quantity="other">%1$d sensores</item>
+    </plurals>
+
+    <string name="discovery_title">PC detectados en tu red</string>
+    <string name="discovery_searching">Buscando PCs en la red local…</string>
+    <string name="discovery_failed">No se pudo buscar el PC en la red local.</string>
+    <string name="discovery_paired_label">Tu PC</string>
+
+    <string name="scanner_title">Escanea el QR del PC</string>
+    <string name="scanner_instruction">Apunta la cámara al QR que muestra la pantalla de Control PC.</string>
+    <string name="scanner_cancel">Cancelar</string>
+    <string name="scanner_preview_description">Vista previa de la cámara para escanear el QR</string>
+
+    <string name="pairing_load_error">No se pudo leer el emparejamiento guardado en este móvil.</string>
+    <string name="unpair_error">No se pudo borrar el emparejamiento guardado. Inténtalo de nuevo.</string>
+
+    <string name="qr_error_malformed">El QR no contiene un emparejamiento de Control PC.</string>
+    <string name="qr_error_unsupported_version">El QR es de una versión de Control PC no compatible.</string>
+    <string name="qr_error_unsupported_api">El QR usa una versión de API no compatible.</string>
+    <string name="qr_error_invalid_host">El QR no apunta a una dirección de la red local.</string>
+    <string name="qr_error_invalid_port">El puerto del QR no es válido.</string>
+    <string name="qr_error_invalid_fingerprint">La huella del certificado del QR no es válida.</string>
+    <string name="qr_error_invalid_pairing_id">Faltan datos del emparejamiento en el QR.</string>
+    <string name="qr_error_invalid_pairing_code">Falta el código del emparejamiento en el QR.</string>
+    <string name="qr_error_invalid_name">El nombre del PC en el QR no es válido.</string>
+
+    <string name="pairing_error_network">No se pudo conectar con el PC. Comprueba que está abierto y en la misma red local.</string>
+    <string name="pairing_error_secure">No se pudo verificar el certificado del PC. Si lo has regenerado, vuelve a escanear el QR.</string>
+    <string name="pairing_error_rejected">El QR ha caducado o ya no es válido. Genera uno nuevo en el PC.</string>
+    <string name="pairing_error_server">El PC no pudo completar el emparejamiento. Inténtalo de nuevo.</string>
+    <string name="pairing_error_invalid_response">El PC devolvió una respuesta no válida.</string>
+    <string name="pairing_error_save">El PC creó el dispositivo, pero no se pudo guardar la credencial en este móvil. Genera un QR nuevo y vuelve a intentarlo.</string>
+    <string name="pairing_error_unexpected">Ocurrió un error inesperado al emparejar. Inténtalo de nuevo.</string>
 </resources>

@@ -44,11 +44,11 @@ El MVP cubre monitorización en tiempo real (temperaturas, cargas, frecuencias, 
 | Servicio de sensores (PC) | C#/.NET + LibreHardwareMonitor + PawnIO | .NET SDK 10.0.405 (`global.json`); LHM 0.9.6; PawnIO 2.2.0.0; Microsoft.Extensions.Hosting.WindowsServices 10.0.16 |
 | Agente de escritorio | C#/.NET + WPF + WinForms (bandeja) + ASP.NET Core/Kestrel | .NET SDK 10.0.405 |
 | Herramientas Android | JDK + Android SDK | JDK 21.0.13.1; plataforma Android 37.2; build-tools 36.0.0 |
-| Cliente móvil | Kotlin + Jetpack Compose + Material 3 | Kotlin 2.5.0; AGP 9.5.3; Gradle 9.9.4; Compose BOM 2026.12.00; compileSdk 37.2 |
+| Cliente móvil | Kotlin + Jetpack Compose + Material 3 | Kotlin 2.5.0; AGP 9.5.3; Gradle 9.9.4; Compose BOM 2026.12.00; compileSdk 37.2; CameraX 1.7.0; OkHttp 5.5.1; ZXing 3.5.4; kotlinx.serialization 1.13.0; protobuf-javalite 4.37.0 |
 | Datos | SQLite en modo WAL | SQLite 3; Microsoft.Data.Sqlite 10.0.16 (fijado en T05) |
 | Contrato y transporte | REST/JSON + WebSocket binario con Protobuf sobre TLS | API `/api/v1`; Proto3; TLS 1.2 o superior |
 | Tests PC | **xUnit** + `HttpClient` sobre Kestrel en las pruebas de API | xUnit 2.9.3; Microsoft.NET.Test.Sdk 17.14.1 |
-| Tests Android | JUnit + Compose UI Test | JUnit 4.13.2; androidx.test.ext:junit 1.3.0; Compose BOM 2026.12.00 |
+| Tests Android | JUnit + Compose UI Test + MockWebServer | JUnit 4.13.2; androidx.test.ext:junit 1.3.0; Compose BOM 2026.12.00; MockWebServer/okhttp-tls 5.5.1; kotlinx-coroutines-test 1.11.0 |
 | Calidad | `dotnet format`, analizadores .NET, `ktlint`, `detekt`, Android Lint | ktlint plugin 15.0.1; detekt 2.0.0-alpha.8; configurados en T02 |
 | CI | GitHub Actions (Windows y Ubuntu) | Configurada en T02 |
 | Instalador | Inno Setup o WiX | Decisión pendiente en ADR (T18) |
@@ -60,6 +60,7 @@ El MVP cubre monitorización en tiempo real (temperaturas, cargas, frecuencias, 
 - **Dos procesos y no uno elevado.** El servicio de sensores es el único que necesita administrador; el agente que atiende la red, los archivos y la interfaz corre con permisos normales. Así se reduce el daño posible de un fallo.
 - **Kotlin + Compose y no Flutter en el MVP.** El cliente es Android por ahora. Kotlin/Compose da integración directa con servicio en primer plano, notificaciones locales, Keystore, TLS, widgets y el sistema de archivos. El protocolo y la API son independientes del cliente, así que un futuro cliente iOS no obliga a rehacer el servidor.
 - **Kotlin 2.5.0, Gradle 9.9.4 y AGP 9.5.3.** Es la combinación actual compatible con `compileSdk` 37.2 y Compose BOM 2026.12.00. Kotlin se integra con AGP 9 (built-in Kotlin), por lo que no se aplica el antiguo plugin `kotlin-android`.
+- **OkHttp, ZXing, CameraX y Protobuf lite en Android.** OkHttp cubre HTTPS y WebSocket con un trust manager que fija la huella del certificado; ZXing lee QR sin Google Play Services; CameraX integra la cámara con el ciclo de vida y Protobuf lite usa el mismo contrato que el PC sin añadir la biblioteca completa. No se añadieron Hilt, Retrofit, Room ni ML Kit para este alcance.
 - **ktlint y detekt 2.0.0-alpha.8.** ktlint cubre el formato y detekt el análisis estático. Detekt 2.0 sigue en pre-release, pero es la línea compatible con Kotlin 2.5 y AGP 9; 1.23.8 no soporta este toolchain. La versión queda fijada y cualquier actualización se prueba antes.
 - **LibreHardwareMonitor + PawnIO y no un driver propio ni WinRing0.** LHM es la base mantenida para leer hardware y PawnIO sustituye a WinRing0. No se escribe un driver de kernel propio.
 - **SQLite y no un servidor de base de datos.** Todo es local, de un solo usuario y un solo PC. No hay que administrar un servicio extra.
@@ -86,6 +87,7 @@ Agente de escritorio (WPF + Kestrel, usuario normal)
 - **Contrato.** REST/JSON y WebSocket se versionan bajo `/api/v1`. Los mensajes de telemetría usan Protobuf y el contrato de `/protocol` es la fuente de verdad para PC y Android.
 - **Datos y operaciones.** La telemetría se lee a 1 Hz por defecto; las alertas se evalúan con valores en bruto y el historial guarda agregados con mínimo, máximo y media. Las operaciones de archivos y borrado usan el token de Windows del usuario. Los detalles de seguridad están en el apartado 4.
 - **Telemetría en vivo.** Desde T07 el agente consulta el catálogo y las lecturas del pipe a 1 Hz desde la primera conexión WebSocket autenticada, añade los volúmenes lógicos de Windows y publica instantáneas y deltas por WebSocket binario en `/api/v1/telemetry`. El hub y los clientes generados se apoyan en `protocol/controlpc/v1/telemetry.proto`; las clases C# se generan en Core y no se editan a mano. El contrato está en `docs/protocol.md`.
+- **Cliente Android.** La base de T08 descubre el PC por mDNS, empareja por QR, fija la huella del certificado, guarda el token en Android Keystore y mantiene el WebSocket de telemetría con reconexión. La pantalla muestra el estado del emparejamiento, la conexión y el recuento de sensores; el dashboard personalizable llega en T09. Los permisos de red local en Android 17 y de cámara se piden en uso. El detalle está en `docs/android-app.md`.
 - **Diagnóstico de sensores.** `SensorProbe` es una herramienta de consola para desarrolladores; enumera hardware y sensores reales con LHM y permite consultar el named pipe del servicio (`--pipe status|catalog|snapshot`). No forma parte del servicio en ejecución. Los resultados y limitaciones están en `docs/validacion-sensores.md` y `docs/servicio-sensores.md`.
 
 ### Estructura objetivo del repositorio
@@ -105,6 +107,7 @@ control-pc/
 │   ├── servicio-sensores.md
 │   ├── api-emparejamiento.md
 │   ├── app-escritorio.md
+│   ├── android-app.md
 │   ├── architecture.md          # se completa en T19
 │   ├── protocol.md              # contrato de telemetría (T07)
 │   ├── security.md              # se completa en T19
@@ -145,7 +148,7 @@ control-pc/
 └── .gitignore
 ```
 
-Las pruebas Android viven en las rutas estándar de Gradle dentro de `src/android/app` (`src/test` y `src/androidTest`). En `tests/pc` están `Core.Tests`, `DesktopAgent.Tests`, `SensorProbe.Tests` y `SensorService.Tests`; las pruebas de API de `DesktopAgent.Tests` usan Kestrel real en loopback. La interfaz WPF de escritorio se comprueba a mano y sus servicios (runtime, QR y red) se cubren con pruebas unitarias en T06; las pruebas de interfaz Android se añadirán en T08. El código generado a partir de los `.proto` no se edita a mano. No se crean directorios nuevos fuera de este árbol sin actualizar este archivo.
+Las pruebas Android viven en las rutas estándar de Gradle dentro de `src/android/app` (`src/test` y `src/androidTest`). En `tests/pc` están `Core.Tests`, `DesktopAgent.Tests`, `SensorProbe.Tests` y `SensorService.Tests`; las pruebas de API de `DesktopAgent.Tests` usan Kestrel real en loopback. La interfaz WPF de escritorio se comprueba a mano y sus servicios (runtime, QR y red) se cubren con pruebas unitarias en T06; las pruebas de interfaz y Keystore de Android se añadieron en T08 y se ejecutan en un móvil real cuando está disponible. El código generado a partir de los `.proto` no se edita a mano. No se crean directorios nuevos fuera de este árbol sin actualizar este archivo.
 
 ---
 
@@ -159,7 +162,7 @@ Aunque sea de uso personal y solo se use en la red local, se trata como si fuese
 - La regla del firewall de Windows limita el acceso al perfil privado y a la subred local.
 - Prohibidos el port forwarding, UPnP, NAT-PMP, VPN, relay, cuentas en la nube y cualquier petición saliente a Internet.
 - mDNS publica solo nombre e identificador no sensibles. El descubrimiento sirve para encontrar el PC, nunca para autenticarlo.
-- Android declara el permiso `INTERNET` porque los sockets locales lo necesitan, pero la app no debe hacer tráfico fuera de la LAN. El tráfico en claro queda desactivado en Android.
+- Android declara el permiso `INTERNET` porque los sockets locales lo necesitan, pero la app no debe hacer tráfico fuera de la LAN. El tráfico en claro queda desactivado en Android. En Android 17 declara y pide `ACCESS_LOCAL_NETWORK` en tiempo de ejecución; `CAMERA` solo se usa para leer el QR.
 
 ### Emparejamiento y autenticación
 
@@ -188,7 +191,7 @@ Aunque sea de uso personal y solo se use en la red local, se trata como si fuese
 
 - Los secretos se guardan con DPAPI en Windows y Android Keystore en el móvil. Nunca se escriben en logs, errores, capturas ni repositorios.
 - Los logs son estructurados y no incluyen tokens, contraseñas, contenido de archivos ni rutas completas innecesarias. La auditoría de operaciones destructivas es local.
-- No hay telemetría, analítica ni servicios de terceros. Las dependencias se fijan con lockfile y se revisan por licencia y procedencia. LibreHardwareMonitor y DiskInfoToolkit son MPL 2.0: sus avisos se conservan y se cumple la licencia si se distribuye. Microsoft.Data.Sqlite y System.Management son MIT; Google.Protobuf 3.37.0 es BSD-3-Clause; SQLitePCLRaw 2.1.14 y Common.Logging 3.4.1 son Apache-2.0; Grpc.Tools 2.86.0 es Apache-2.0 y solo se usa en compilación; Makaretu.Dns.Multicast.New 0.38.0 y Makaretu.Dns.New 3.1.2 son MIT; Net.Codecrete.QrCodeGenerator 3.2.1 es MIT. La bandeja usa NotifyIcon de WinForms, incluido en el runtime Windows Desktop.
+- No hay telemetría, analítica ni servicios de terceros. Las dependencias se fijan con lockfile y se revisan por licencia y procedencia. LibreHardwareMonitor y DiskInfoToolkit son MPL 2.0: sus avisos se conservan y se cumple la licencia si se distribuye. Microsoft.Data.Sqlite y System.Management son MIT; Google.Protobuf 3.37.0 es BSD-3-Clause; SQLitePCLRaw 2.1.14 y Common.Logging 3.4.1 son Apache-2.0; Grpc.Tools 2.86.0 es Apache-2.0 y solo se usa en compilación; Makaretu.Dns.Multicast.New 0.38.0 y Makaretu.Dns.New 3.1.2 son MIT; Net.Codecrete.QrCodeGenerator 3.2.1 es MIT. La bandeja usa NotifyIcon de WinForms, incluido en el runtime Windows Desktop. En Android, AndroidX (Core, Activity, Lifecycle y CameraX), Kotlinx Coroutines, Kotlinx Serialization, OkHttp (incluidos MockWebServer y okhttp-tls en pruebas), ZXing, AndroidX Test/Espresso y Compose UI Test son Apache-2.0; JUnit 4.13.2, solo en pruebas, es EPL-1.0; protobuf-javalite, protoc y el plugin de Gradle de Protobuf son BSD-3-Clause, y `protoc` y el plugin solo se usan en compilación.
 - El repositorio de GitHub es público por decisión del usuario. Ningún secreto, IP privada, nombre de equipo, ruta personal ni captura con datos reales puede entrar en código, documentación, tests o ejemplos.
 - Cualquier necesidad que no pueda cumplirse sin romper estas reglas se detiene y se consulta al usuario. El modelo de amenazas se documenta en `docs/security.md`.
 
@@ -386,7 +389,7 @@ En tareas exclusivamente de documentación, los checks de código se sustituyen 
 11. **Git y GitHub:** el usuario crea ramas, commits, push, PRs y merges; el agente solo indica y comprueba. Una tarea es una rama y una PR.
 12. **Nombre "Control PC" provisional.** El repositorio ya se llama `control-pc`; el nombre definitivo de la app se confirmará más adelante.
 13. **Repositorio público:** por decisión del usuario, el repositorio de GitHub es visible públicamente. Si se detecta exposición de datos sensibles, se revisará la visibilidad antes de continuar.
-14. **Toolchain fijado:** .NET SDK 10.0.405, JDK 21, Gradle 9.9.4, AGP 9.5.3, Kotlin 2.5.0, Compose BOM 2026.12.00, LibreHardwareMonitorLib 0.9.6, DiskInfoToolkit 1.1.2, PawnIO 2.2.0.0, Microsoft.Extensions.Hosting.WindowsServices 10.0.16, Microsoft.Data.Sqlite 10.0.16, System.Management 10.0.16, Makaretu.Dns.Multicast.New 0.38.0, Google.Protobuf 3.37.0 y Grpc.Tools 2.86.0. El detalle, las rutas locales y los comandos de carga están en `docs/entorno.md`, `docs/validacion-sensores.md`, `docs/servicio-sensores.md` y `docs/api-emparejamiento.md`.
+14. **Toolchain fijado:** .NET SDK 10.0.405, JDK 21, Gradle 9.9.4, AGP 9.5.3, Kotlin 2.5.0, Compose BOM 2026.12.00, CameraX 1.7.0, OkHttp 5.5.1, ZXing 3.5.4, kotlinx.serialization 1.13.0, kotlinx-coroutines 1.11.0, protobuf-javalite/protoc/plugin de Gradle 4.37.0/4.37.0/0.10.1, LibreHardwareMonitorLib 0.9.6, DiskInfoToolkit 1.1.2, PawnIO 2.2.0.0, Microsoft.Extensions.Hosting.WindowsServices 10.0.16, Microsoft.Data.Sqlite 10.0.16, System.Management 10.0.16, Makaretu.Dns.Multicast.New 0.38.0, Google.Protobuf 3.37.0 y Grpc.Tools 2.86.0. El detalle, las rutas locales y los comandos de carga están en `docs/entorno.md`, `docs/validacion-sensores.md`, `docs/servicio-sensores.md`, `docs/api-emparejamiento.md` y `docs/android-app.md`.
 
 ---
 
@@ -404,7 +407,7 @@ En tareas exclusivamente de documentación, los checks de código se sustituyen 
 | Deriva entre la API del PC y la app Android | `.proto` como fuente de verdad, clientes generados, pruebas de contrato y versionado `/api/v1`. |
 | Historial que crece y ralentiza la app | Muestreo a 1 Hz, agregados min/max/media, retención configurable y reducción de series en el servidor. |
 | Adquisición de sensores que bloquea la interfaz | Lectura en workers separados, E/S asíncrona, envío por delta y control de contrapresión. |
-| Aislamiento de clientes Wi-Fi (AP isolation) o cambio de IP | QR con dirección y puerto, mDNS como mejor esfuerzo, opción de conexión manual y mensajes de error claros. |
+| Aislamiento de clientes Wi-Fi (AP isolation) o cambio de IP | QR con dirección y puerto, mDNS como mejor esfuerzo y mensajes de error claros; si cambia la IP hay que volver a escanear el QR en T08. Actualizar la dirección automáticamente con mDNS queda como mejora futura. |
 | Scope creep | Regla 1.1, decisiones cerradas y cualquier idea nueva como tarea independiente que el usuario aprueba. |
 | Licencias de terceros (LHM y DiskInfoToolkit MPL 2.0) | Mantener avisos de licencia y revisar obligaciones antes de distribuir; el repositorio es público. |
 | Detekt 2.0 en versión alpha | Fijar 2.0.0-alpha.8 y no actualizar sin revisar y probar; es la combinación recomendada para Kotlin 2.5/AGP 9.5, mientras 1.23.8 no soporta este toolchain. |
