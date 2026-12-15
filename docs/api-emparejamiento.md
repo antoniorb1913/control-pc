@@ -1,0 +1,272 @@
+# API local y emparejamiento
+
+Estado: base de la API local, TLS, emparejamiento y tokens implementada en T05. La pantalla WPF con el QR, la lista de dispositivos, la revocación desde la interfaz y la configuración de red se añaden en T06. El cliente Android se añade en T08. En T05 no hay todavía ningún botón para iniciar un emparejamiento.
+
+## Alcance
+
+El agente de escritorio abre una API HTTPS en la red local:
+
+- puerto TCP `54444`;
+- TLS 1.2 o superior;
+- base `/api/v1`;
+- JSON en camelCase;
+- una única interfaz IPv4 de una red privada local;
+- todas las rutas salvo el emparejamiento exigen un token de dispositivo;
+- los tokens se guardan en SQLite solo como hash.
+
+El emparejamiento lo inicia la interfaz local del PC, nunca la red. La API no tiene una ruta para crear una sesión de emparejamiento. La sesión vive solo en memoria mientras existe la pantalla que muestra el QR.
+
+## Frontera de red y firewall
+
+Al arrancar, el agente busca una interfaz de red que cumpla todo esto:
+
+1. Está activa y es de tipo Ethernet, Gigabit Ethernet o Wi-Fi.
+2. Tiene una dirección IPv4 privada (`10.0.0.0/8`, `172.16.0.0/12` o `192.168.0.0/16`).
+3. Tiene una puerta de enlace IPv4 no nula.
+4. Windows clasifica su perfil como privado o de dominio; un perfil público no se usa.
+5. El servicio de firewall de Windows está en marcha y el firewall está habilitado para ese perfil.
+
+Si se cumple, Kestrel escucha solo en esa dirección, no en `0.0.0.0` ni en IPv6. Si no se cumple, no se abre el puerto, no se publica mDNS y el agente guarda el motivo en el estado para que T06 lo muestre. El agente sigue abierto para que la pantalla de escritorio pueda explicar el problema.
+
+En este momento el perfil de red se comprueba al arrancar el agente. Si el perfil cambia mientras el agente está abierto, hay que reiniciarlo; la vigilancia en caliente y el aviso visible forman parte de la configuración de red de T06.
+
+La regla de firewall que limite el acceso al perfil privado y a la subred local se crea en el instalador de T18. T05 comprueba que el firewall esté habilitado, pero no añade reglas ni pide administrador. Para que mDNS y la API funcionen desde el móvil, el instalador también deberá permitir el tráfico local necesario.
+
+## Certificado TLS
+
+- Se genera en el primer arranque y se guarda en `%LOCALAPPDATA%\ControlPc\Agent\agent-tls.pfx.dpapi`.
+- Es un certificado autofirmado RSA de 3072 bits, con SAN para `localhost`, loopback y las direcciones locales del momento de crearlo.
+- El PFX está cifrado con DPAPI en el ámbito del usuario de Windows. Kestrel lo carga en el almacén de claves del usuario.
+- La identidad del servidor se publica como la huella SHA-256 del certificado en minúsculas, dentro del QR. El móvil debe fijar esa huella; no debe confiar en una CA del sistema.
+- Si se borra el archivo del certificado se crea uno nuevo al arrancar y la huella cambia: todos los móviles emparejados tendrán que volver a emparejarse.
+- Si el certificado caduca, el arranque de la API falla con un mensaje explícito. La regeneración desde la interfaz pendiente se resolverá en T06.
+- Kestrel no acepta HTTP, no anuncia su cabecera de servidor y responde con `Cache-Control: no-store`, `X-Content-Type-Options: nosniff` y `Referrer-Policy: no-referrer`.
+
+El certificado caduca a los cinco años. El código del QR y los tokens no se cifran con este certificado; se protegen con TLS y con sus propios hashes.
+
+## Rutas
+
+Todas las respuestas usan `Content-Type: application/json`. Las rutas de esta tabla están bajo `/api/v1`.
+
+| Método | Ruta | Autenticación | Permiso |
+|---|---|---|---|
+| `POST` | `/pairing/complete` | No; exige un código de emparejamiento activo | Ninguno |
+| `GET` | `/health` | `Authorization: Bearer <token>` | `monitor` |
+| `GET` | `/me` | `Authorization: Bearer <token>` | Ninguno; basta con que el token sea válido |
+
+### Emparejamiento
+
+Petición:
+
+```json
+{
+  "pairingId": "<22 caracteres base64url>",
+  "pairingCode": "<22 caracteres base64url>",
+  "deviceName": "Móvil de ejemplo"
+}
+```
+
+Respuesta correcta:
+
+```json
+{
+  "deviceId": "<22 caracteres base64url>",
+  "token": "<43 caracteres base64url>",
+  "permissions": ["monitor", "files", "cleanup"]
+}
+```
+
+El token en claro solo se devuelve en esta respuesta. El PC no lo guarda. El nombre del dispositivo se normaliza —se recortan los espacios y se reducen los espacios repetidos— y debe tener entre 1 y 80 caracteres visibles; se rechazan los caracteres de control, formato y sustitutos inválidos.
+
+Una sesión sin emparejamiento activo, con el código caducado, con un `pairingId` que no coincide o con el código incorrecto devuelve el mismo `401` con código `pairing_failed`. Un nombre de dispositivo inválido devuelve `400` con código `invalid_device_name`. Una petición sin los campos obligatorios devuelve `400` con código `invalid_request`. Un fallo del almacenamiento de la sesión devuelve un error del servidor.
+
+### Estado y dispositivo actual
+
+`GET /api/v1/health` responde:
+
+```json
+{
+  "status": "ok",
+  "apiVersion": "v1"
+}
+```
+
+`GET /api/v1/me` responde los datos del dispositivo dueño del token:
+
+```json
+{
+  "deviceId": "<22 caracteres base64url>",
+  "deviceName": "Móvil de ejemplo",
+  "permissions": ["monitor", "files", "cleanup"]
+}
+```
+
+La API no expone la lista de dispositivos ni la revocación por la red. La interfaz local de T06 usará `AgentRuntime.ListDevicesAsync` y `AgentRuntime.RevokeDeviceAsync`, que trabajan sobre la misma base SQLite.
+
+### Errores
+
+```json
+{
+  "error": "pairing_failed",
+  "message": "Código de emparejamiento no válido o caducado."
+}
+```
+
+Las rutas de esta versión sin token, o con un token corrupto o revocado, devuelven `401 unauthorized` con `WWW-Authenticate: Bearer`. Un token válido sin el permiso que exige la ruta devuelve `403 forbidden`. La API no usa cookies, CORS ni redirecciones.
+
+El límite de tamaño de petición de esta base es de 1 MiB. Las transferencias de archivos de T14 podrán definir límites propios.
+
+## Sesión de emparejamiento y QR
+
+La interfaz local pide una sesión e indica los permisos que recibirá el móvil:
+
+- un solo emparejamiento activo a la vez;
+- caducidad de dos minutos;
+- un solo uso;
+- cinco intentos como máximo;
+- el código y el identificador de sesión tienen 128 bits de aleatoriedad y se codifican en base64url;
+- el código no se guarda en claro; la sesión en memoria guarda su hash SHA-256;
+- los intentos fallidos se cuentan por sesión; tras el quinto la sesión se invalida;
+- un `pairingId` incorrecto no consume intentos de la sesión activa;
+- un nombre de dispositivo inválido no consume intentos y deja el QR disponible para corregirlo;
+- las sesiones no sobreviven a un reinicio del agente.
+
+La pantalla de T06 llamará a `AgentRuntime.BeginPairingAsync` al abrirse y a `AgentRuntime.CancelPairingAsync` al cerrarse. El resultado incluye `Payload`, `QrPayloadJson` y `ExpiresAtUtc`. El QR que se dibuje en T06 debe contener exactamente el JSON de `QrPayloadJson`.
+
+Contenido del QR:
+
+```json
+{
+  "v": "1",
+  "api": "v1",
+  "host": "<IPv4 de la interfaz privada>",
+  "port": 54444,
+  "fingerprint": "<huella SHA-256 del certificado>",
+  "pairingId": "<identificador de la sesión>",
+  "code": "<código temporal>",
+  "name": "Control PC"
+}
+```
+
+`host` y `port` son los datos para abrir la conexión. `fingerprint` es la huella del certificado que se fija en el móvil. `pairingId` y `code` son la sesión y su secreto. `name` es el nombre visible, tomado de `ProductInfo.DisplayName`. El QR no incluye permisos: los decide el PC al crear la sesión y se devuelven al completar el emparejamiento.
+
+El QR se muestra en la pantalla de escritorio, no en la API. En T05 el QR existe solo como cadena JSON; su representación gráfica y su pantalla son parte de T06.
+
+## Tokens, permisos y revocación
+
+- Cada dispositivo recibe un token aleatorio de 256 bits (43 caracteres base64url).
+- En SQLite se guarda solo el SHA-256 en hexadecimal; nunca el token en claro.
+- El token viaja en `Authorization: Bearer <token>`. No se acepta por query string ni por cookie.
+- Permisos separados: `monitor`, `files` y `cleanup`. El emparejamiento debe conceder al menos uno.
+- `GET /health` exige `monitor`. Las rutas de archivos y limpieza de tareas posteriores exigirán `files` y `cleanup`.
+- La revocación marca el dispositivo como revocado. Cualquier petición posterior con su token recibe `401`.
+- La lista de dispositivos y la revocación son operaciones locales del PC; no se exponen por la API.
+- Ni los tokens ni los códigos de emparejamiento se escriben en la auditoría ni en logs.
+
+## SQLite y auditoría
+
+La base está en `%LOCALAPPDATA%\ControlPc\Agent\controlpc-agent.db`, en modo WAL y con `PRAGMA user_version = 1`.
+
+Tabla `devices`:
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | `TEXT` | Clave primaria; 22 caracteres base64url |
+| `name` | `TEXT` | Nombre normalizado |
+| `token_hash` | `TEXT` | SHA-256 hexadecimal, único |
+| `permissions` | `INTEGER` | Máscara de permisos |
+| `created_at_utc` | `TEXT` | ISO 8601 en UTC |
+| `revoked_at_utc` | `TEXT NULL` | Fecha de revocación |
+
+Tabla `audit_log`:
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | `INTEGER` | Autoincremental |
+| `timestamp_utc` | `TEXT` | UTC |
+| `event_type` | `TEXT` | Evento interno |
+| `device_id` | `TEXT NULL` | Dispositivo relacionado, si existe |
+| `detail` | `TEXT NULL` | Contexto sin secretos |
+
+Eventos actuales: `pairing_started`, `pairing_failed`, `pairing_succeeded`, `pairing_cancelled` y `device_revoked`. Un fallo de código solo se audita si la sesión activa se identifica; no se audita cada intento con un `pairingId` desconocido, para no llenar la base desde la red.
+
+Las sesiones de emparejamiento no se guardan en SQLite porque no deben sobrevivir al cierre de la pantalla ni a un reinicio. El esquema se versiona con `PRAGMA user_version`; una base de una versión más nueva hace que el agente se niegue a usarla.
+
+## mDNS
+
+- Tipo de servicio: `_controlpc._tcp` (dominio `.local`).
+- Instancia: `Control PC <8 primeros caracteres de la huella>`.
+- Nombre de host mDNS: `controlpc-<8 primeros caracteres de la huella>.local`.
+- TXT: `v=1` y `api=v1`.
+- Dirección: la IPv4 de la interfaz privada seleccionada.
+- La publicación se filtra a esa interfaz y solo existe mientras la API está iniciada.
+- El descubrimiento no autentica al PC; la identidad se verifica con la huella del certificado del QR.
+
+El nombre de host no usa el nombre del equipo ni datos personales. El identificador visible deriva del certificado y no es un secreto. En T05 nadie consume todavía este anuncio; el cliente Android de T08 será el primero.
+
+## Arranque del agente
+
+`App.xaml.cs` crea un `AgentRuntime` al abrir la ventana y llama a `StartAsync`. El runtime:
+
+1. Crea o actualiza la base SQLite.
+2. Crea los servicios de dispositivos y emparejamiento.
+3. Evalúa la red y el firewall.
+4. Si la red no es válida, guarda el motivo y no inicia la API.
+5. Si es válida, carga o crea el certificado, inicia Kestrel y publica mDNS en la interfaz elegida.
+6. Deja `Network`, `ErrorMessage`, `MdnsWarning`, `Endpoint` e `IsApiRunning` disponibles para T06.
+
+El cierre de la ventana detiene la API y mDNS antes de salir. El agente no se inicia automáticamente con Windows ni se instala como servicio en T05; eso corresponde a T18.
+
+En el entorno de desarrollo, el agente se arranca con `dotnet run` usando la toolchain local. Ejecutar directamente el `.exe` generado exige que Windows encuentre el runtime .NET 10; T18 decidirá cómo instalarlo.
+
+## Dependencias añadidas
+
+| Paquete | Versión | Uso | Licencia |
+|---|---|---|---|
+| `Microsoft.Data.Sqlite` | 10.0.16 | Persistencia local | MIT |
+| `SQLitePCLRaw.*` | 2.1.14 | Nativo de SQLite, transitivo | Apache-2.0 |
+| `System.Management` | 10.0.16 | Consulta del perfil de red y del servicio de firewall | MIT |
+| `Makaretu.Dns.Multicast.New` | 0.38.0 | Anuncio mDNS | MIT |
+| `Makaretu.Dns.New` | 3.1.2 | Protocolo DNS, transitivo | MIT |
+| `Common.Logging` y `Common.Logging.Core` | 3.4.1 | Logging del anuncio mDNS, transitivo | Apache-2.0 |
+
+ASP.NET Core y Kestrel se usan desde el framework compartido `Microsoft.AspNetCore.App` del SDK, sin paquete NuGet explícito. Las versiones directas están fijadas en `Directory.Packages.props`. Los avisos de licencias de estos paquetes deben conservarse si se distribuyen binarios.
+
+## Pruebas y comprobaciones
+
+El proyecto `tests/pc/DesktopAgent.Tests` añade 29 pruebas:
+
+- almacenamiento SQLite WAL, versión de esquema y rechazo de una base más nueva;
+- certificado persistido con DPAPI, reutilización de la huella y ausencia de texto de clave privada;
+- creación de dispositivos, hash de tokens, permisos, autenticación Bearer y revocación;
+- QR, caducidad de dos minutos, límite de cinco intentos, un solo uso, nombres inválidos, cancelación y emparejamientos concurrentes;
+- API real con Kestrel y TLS en loopback: emparejamiento, `/health`, `/me`, errores, permisos, revocación y rechazo del certificado autofirmado sin fijado.
+
+Comandos de comprobación:
+
+```powershell
+. .\scripts\use-toolchain.ps1
+dotnet format .\src\pc\ControlPc.sln --verify-no-changes
+dotnet build .\src\pc\ControlPc.sln -c Release --no-restore -warnaserror
+dotnet test .\src\pc\ControlPc.sln -c Release --no-build --no-restore
+```
+
+Con T05 el total debe ser de 102 pruebas superadas. Las pruebas de API usan loopback, certificados temporales y puertos efímeros; no necesitan móvil ni la red real.
+
+Comprobación manual realizada durante T05 en el PC de desarrollo:
+
+- el runtime real seleccionó una interfaz privada con firewall activo;
+- Kestrel escuchó solo en la IPv4 de esa interfaz;
+- el anuncio mDNS se descubrió desde la misma red;
+- un cliente HTTPS con la huella fijada completó un emparejamiento y accedió a `/health`;
+- el agente se cerró limpiamente y liberó el puerto.
+
+También se comprobó en el entorno local que el `.exe` directo no encuentra el runtime .NET 10 si solo está instalado en el perfil del usuario; con `dotnet run` y la toolchain cargada sí arranca. T18 debe resolver la instalación del runtime.
+
+## Pendiente fuera de T05
+
+- T06: pantalla de emparejamiento con QR, lista de dispositivos, revocación desde la interfaz, bandeja del sistema, configuración de red, aviso visible de red pública y vigilancia de cambios de red.
+- T07: rutas de telemetría y WebSocket Protobuf sobre esta misma base.
+- T08: escáner QR, fijado de certificado, Keystore y cliente Android.
+- T18: instalador, regla de firewall limitada a perfil privado y subred local, y decisión sobre el runtime .NET.
+- T19: avisos de terceros, endurecimiento de límites y revisión final de seguridad.

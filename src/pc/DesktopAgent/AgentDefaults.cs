@@ -1,0 +1,25 @@
+using ControlPc.Core;
+
+namespace ControlPc.DesktopAgent;
+
+internal static class AgentDefaults
+{
+    public const int ApiPort = 54444;
+    public const string MdnsServiceType = "_controlpc._tcp";
+    public const int PairingLifetimeSeconds = 120;
+    public const int PairingMaxAttempts = 5;
+    public const int DeviceNameMaxLength = 80;
+    public const int DeviceIdBytes = 16;
+    public const int DeviceTokenBytes = 32;
+    public const int PairingIdBytes = 16;
+    public const int PairingCodeBytes = 16;
+    public const string QrPayloadVersion = "1";
+
+    public static string ApiBasePath => $"/api/{ProductInfo.ApiVersion}";
+
+    public static string HealthPath => $"{ApiBasePath}/health";
+
+    public static string MePath => $"{ApiBasePath}/me";
+
+    public static string PairingCompletePath => $"{ApiBasePath}/pairing/complete";
+}

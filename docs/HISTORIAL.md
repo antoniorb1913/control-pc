@@ -59,7 +59,7 @@
    Si no aparece: si `dotnet` no reconoce el SDK, falta `. .\scripts\use-toolchain.ps1` en esa terminal; si la sonda muestra cobertura parcial, se ejecutó sin administrador. Si es otro error, pásame el texto exacto.
 5. **Fecha de creación:** 2026-12-15
 
-## T04 — Servicio de sensores e IPC · PR pendiente
+## T04 — Servicio de sensores e IPC · PR #4
 
 1. **Nombre:** Servicio de sensores e IPC
 2. **¿Qué hace y por qué?:** Convierte el esqueleto en un Windows Service que lee los sensores con LibreHardwareMonitor y PawnIO, normaliza NaN e infinitos, mantiene catálogo y estados con IDs propios estables y muestrea a 1 Hz configurable. Expone catálogo, instantánea y estado por un named pipe con ACL y añade un cliente reutilizable en Core y comandos de diagnóstico en SensorProbe. Así el agente de escritorio podrá consultar el hardware sin ser elevado, sin abrir puertos y sin aceptar comandos de escritura.
@@ -77,4 +77,25 @@
 
    Deberías ver: las 73 pruebas superadas, el catálogo de 221 sensores y el pipe respondiendo con estado y lecturas reales. En la validación del usuario el snapshot devolvió 221 lecturas, todas en estado `ok`.
    Si no aparece: si `dotnet` no reconoce el SDK, falta `. .\scripts\use-toolchain.ps1`; si la sonda muestra `Administrador: no` y 112 sensores, el servicio se abrió sin administrador; si el pipe no responde, comprueba que la terminal del servicio sigue abierta. Si es otro error, pásame el texto exacto.
+5. **Fecha de creación:** 2026-12-15
+
+## T05 — API segura y emparejamiento · PR pendiente
+
+1. **Nombre:** API segura y emparejamiento
+2. **¿Qué hace y por qué?:** Añade la API HTTPS local del agente en el puerto 54444 con un certificado autofirmado protegido con DPAPI y su huella en el QR, el emparejamiento temporal (2 minutos, un solo uso y cinco intentos), tokens de 256 bits por dispositivo con permisos separados de monitorización, archivos y limpieza, hash en SQLite y revocación, además de la base SQLite WAL para dispositivos y auditoría, mDNS y la comprobación de red privada y firewall. Deja preparado el acceso seguro desde el móvil sin abrir la API a Internet ni exigir administrador al agente; la pantalla WPF de emparejamiento se completa en T06.
+3. **Dónde verlo (archivo y líneas):**
+   - Agente y arranque: `src/pc/DesktopAgent/AgentRuntime.cs` (1–225), `AgentPaths.cs` (1–24), `AgentDefaults.cs` (1–25), `App.xaml.cs` (1–68), `App.xaml` (1–8) y `ControlPc.DesktopAgent.csproj` (1–24).
+   - API y TLS: `src/pc/DesktopAgent/Api/AgentApiServer.cs` (1–285), `AgentApiResponses.cs` (1–68), `AgentAuthenticationMiddleware.cs` (1–40), `AgentSecurityHeadersMiddleware.cs` (1–22), `AgentApiModels.cs` (1–15), `AgentHttpContextKeys.cs` (1–6), `AgentJson.cs` (1–12); `src/pc/DesktopAgent/Security/AgentCertificateStore.cs` (1–200), `AgentCertificate.cs` (1–24), `SecretHash.cs` (1–22), `SecretGenerator.cs` (1–17); `src/pc/DesktopAgent/Pairing/PairingManager.cs` (1–224), `PairingQrPayload.cs` (1–13), `PairingStartResult.cs` (1–6), `PairingResult.cs` (1–14), `PairingCompleteRequest.cs` (1–6) y `AgentEndpoint.cs` (1–8).
+   - Dispositivos, SQLite, red y mDNS: `src/pc/DesktopAgent/Devices/DeviceService.cs` (1–142), `DevicePermissions.cs` (1–11), `DevicePermissionNames.cs` (1–26), `DeviceNameValidator.cs` (1–79), `DeviceRecord.cs` (1–9), `DeviceRegistration.cs` (1–6), `AuthenticatedDevice.cs` (1–12); `src/pc/DesktopAgent/Storage/AgentStorage.cs` (1–308), `AuditEntry.cs` (1–8); `src/pc/DesktopAgent/Network/AgentNetworkProbe.cs` (1–267), `AgentNetworkEvaluation.cs` (1–13), `AgentNetworkCategory.cs` (1–9) y `AgentMdnsAdvertiser.cs` (1–107).
+   - Pruebas: `tests/pc/DesktopAgent.Tests/ControlPc.DesktopAgent.Tests.csproj` (1–22), `AgentApiFixture.cs` (1–133), `TestSupport.cs` (1–127), `AgentCertificateStoreTests.cs` (1–38), `AgentStorageTests.cs` (1–61), `DeviceServiceTests.cs` (1–133), `PairingManagerTests.cs` (1–237) y `AgentApiIntegrationTests.cs` (1–245).
+   - Dependencias y solución: `Directory.Packages.props` (líneas 9, 10 y 14), `src/pc/DesktopAgent/ControlPc.DesktopAgent.csproj` (1–24) y `src/pc/ControlPc.sln` (1–149).
+   - Documentación: `docs/api-emparejamiento.md` (1–272), `docs/entorno.md` (39, 96, 105 y 107), `README.md` (5, 39–40 y 88–93), `AGENTS.md` (48, 50, 105, 133, 146, 189 y 387) y `docs/tareas.md` (1–39).
+4. **Cómo comprobar que funciona:**
+   1. Carga la toolchain con `. .\scripts\use-toolchain.ps1`.
+   2. Si el servicio de sensores de T04 sigue abierto, detenlo con `Ctrl+C` para que no bloquee la compilación.
+   3. Ejecuta `dotnet test .\src\pc\ControlPc.sln -c Release`. Deben pasar 102 pruebas: 50 de SensorService, 29 de DesktopAgent, 12 de SensorProbe y 11 de Core. Las pruebas de API levantan Kestrel real con TLS y validan emparejamiento, permisos y revocación.
+   4. Ejecuta `dotnet format .\src\pc\ControlPc.sln --verify-no-changes --no-restore`: no debe devolver cambios.
+
+   Deberías ver: las 102 pruebas superadas, 0 errores y el formato limpio. En la validación del usuario se obtuvieron 102 pruebas correctas y 0 errores. No hay todavía pantalla de emparejamiento ni botón visible; el QR y la lista de dispositivos se añaden en T06.
+   Si no aparece: si `dotnet` no reconoce el SDK, falta `. .\scripts\use-toolchain.ps1`; si falla la compilación porque `ControlPc.Core.dll` está bloqueado, queda un servicio de sensores abierto. Si es otro error, pásame el texto exacto.
 5. **Fecha de creación:** 2026-12-15
