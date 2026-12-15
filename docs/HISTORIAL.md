@@ -21,7 +21,7 @@
    Nota: T01 se confirmó el 2026-12-15; por eso ahora `docs/tareas.md` la muestra como `✅ confirmada` y esta entrada existe en el historial.
 5. **Fecha de creación:** 2026-12-15
 
-## T02 — Entorno, esqueleto y CI base · PR pendiente
+## T02 — Entorno, esqueleto y CI base · PR #2
 
 1. **Nombre:** Entorno, esqueleto y CI base
 2. **¿Qué hace y por qué?:** Instala y fija la toolchain local (.NET SDK 10.0.405, JDK 21, Android SDK 37.2 y Gradle 9.9.4), crea la solución .NET con Core, SensorService, DesktopAgent y Core.Tests, crea el proyecto Android con Kotlin/Compose y una pantalla mínima, configura formato, análisis estático, pruebas y CI, y actualiza la documentación del entorno. Deja una base reproducible para empezar T03 con compilación y checks en verde.
@@ -39,4 +39,22 @@
 
    Deberías ver: versiones correctas, las 3 pruebas de .NET superadas, el build de Android como `BUILD SUCCESSFUL` y la ventana WPF abierta.
    Si no aparece: si `dotnet` dice que no encuentra SDK o Gradle se queja de Java/Android, normalmente falta el punto inicial del script o la terminal no se abrió en la carpeta correcta; vuelve a ejecutar `. .\scripts\use-toolchain.ps1`. Si es otro error, pásame el texto exacto.
+5. **Fecha de creación:** 2026-12-15
+
+## T03 — Validación de sensores · PR pendiente
+
+1. **Nombre:** Validación de sensores
+2. **¿Qué hace y por qué?:** Añade la sonda de diagnóstico `ControlPc.SensorProbe` con LibreHardwareMonitorLib 0.9.6 y PawnIO, sus pruebas unitarias y el informe de cobertura del PC real. Deja documentados los sensores disponibles, los estados, las limitaciones y las decisiones necesarias para construir el servicio de sensores de T04 sin asumir coberturas que el hardware no ofrece.
+3. **Dónde verlo (archivo y líneas):**
+   - Sonda: `src/pc/SensorProbe/Program.cs` (líneas 1–163), `src/pc/SensorProbe/SensorInventoryCollector.cs` (líneas 1–147), `src/pc/SensorProbe/ControlPc.SensorProbe.csproj` (líneas 1–20), `Directory.Packages.props` (línea 7) y `src/pc/ControlPc.sln` (líneas 1–118).
+   - Pruebas: `tests/pc/SensorProbe.Tests/SensorProbeTests.cs` (líneas 1–55) y `tests/pc/SensorProbe.Tests/ControlPc.SensorProbe.Tests.csproj` (líneas 1–22).
+   - Documentación: `docs/validacion-sensores.md` (líneas 1–122), `docs/entorno.md` (líneas 17, 40 y 90–97), `README.md` (líneas 38 y 74–79), `AGENTS.md` (líneas 44, 88, 103–131, 142 y 383) y `docs/tareas.md` (líneas 1–39).
+4. **Cómo comprobar que funciona:**
+   1. Abre `docs/validacion-sensores.md` y revisa la tabla "Resultado general" y la de "Cobertura por grupo". Debes ver 61 hardware y 388 sensores sin administrador, y 65 hardware, 511 sensores y 499 con valor con administrador.
+   2. Opcionalmente, abre PowerShell como administrador en la carpeta `control-pc` y ejecuta `. .\scripts\use-toolchain.ps1` y `dotnet run --project .\src\pc\SensorProbe\ControlPc.SensorProbe.csproj -c Release -- --json .tmp\sensor-inventory.json`. Debes ver `Administrador: sí`, `PawnIO: instalado (2.2.0.0)` y un resumen con `65 hardware(s)` y `511 sensor(es)`. El número de sensores con valor puede variar ligeramente; en la captura fueron 499.
+   3. Si ejecutas la sonda sin administrador, debe aparecer el aviso de cobertura parcial y el resumen de 61 hardware / 388 sensores.
+   4. Ejecuta `dotnet test .\src\pc\ControlPc.sln -c Release` con la toolchain cargada. Debes ver dos resúmenes: 3 pruebas superadas de Core y 8 de SensorProbe.
+
+   Deberías ver: el informe con las cifras de cobertura, la sonda funcionando con administrador y las 11 pruebas de .NET superadas.
+   Si no aparece: si `dotnet` no reconoce el SDK, falta `. .\scripts\use-toolchain.ps1` en esa terminal; si la sonda muestra cobertura parcial, se ejecutó sin administrador. Si es otro error, pásame el texto exacto.
 5. **Fecha de creación:** 2026-12-15

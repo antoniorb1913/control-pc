@@ -1,6 +1,6 @@
 # Entorno de desarrollo
 
-Estado del PC comprobado después de T02, el **15 de diciembre de 2026**.
+Estado del PC actualizado después de T03, el **15 de diciembre de 2026**.
 
 ## Herramientas instaladas
 
@@ -14,7 +14,7 @@ Estado del PC comprobado después de T02, el **15 de diciembre de 2026**.
 | Android Studio | No instalado | Opcional: el proyecto se compila con Gradle desde PowerShell |
 | Gradle | 9.9.4 mediante wrapper | Distribución verificada con SHA-256 en `gradle-wrapper.properties` |
 | Móvil Android de pruebas | Por confirmar versión y depuración USB | Se usará el móvil real |
-| PawnIO | No instalado | Solo se instalará en T03/T04, con consentimiento explícito |
+| PawnIO | 2.2.0.0, en ejecución | Ya instalado por Remote System Monitor Server; LHM 0.9.6 lo usa para sensores de bajo nivel |
 | Inno Setup o WiX | Pendiente de decisión | Se decide en ADR dentro de T18 |
 
 ## Instalación local sin administrador
@@ -37,6 +37,7 @@ Motivo: Windows antepone las entradas de `PATH` de todo el sistema a las del usu
 |---|---|
 | .NET SDK | 10.0.405 en `global.json` (`rollForward: latestPatch`) |
 | Paquetes NuGet del PC | Microsoft.Extensions.Hosting 10.0.16; xUnit 2.9.3; Microsoft.NET.Test.Sdk 17.14.1; xunit.runner.visualstudio 3.1.4 |
+| Sensores | LibreHardwareMonitorLib 0.9.6; PawnIO 2.2.0.0 ya instalado |
 | JDK | 21.0.13.1 |
 | Gradle | 9.9.4 (wrapper) |
 | Android Gradle Plugin | 9.5.3 |
@@ -86,8 +87,12 @@ La CI del repositorio ejecuta comprobaciones equivalentes en Windows y Ubuntu.
 
 Los enlaces oficiales de descarga son [descargas de .NET](https://dotnet.microsoft.com/download), [Eclipse Temurin](https://adoptium.net/) y [Android Studio / command-line tools](https://developer.android.com/studio).
 
+## Diagnóstico de sensores
+
+La sonda `SensorProbe` enumera el hardware y los sensores reales. En este PC la ejecución elevada vio 511 sensores (499 con valor); sin administrador solo vio 388 y con lecturas incompletas. El detalle, las limitaciones y el comando de ejecución están en [validacion-sensores.md](validacion-sensores.md).
+
 ## Notas
 
 - No se instaló Android Studio; el proyecto compila con Gradle desde PowerShell. Android Studio puede instalarse más adelante si se necesita depurar o usar el emulador.
-- No se instalará PawnIO ni ningún driver de kernel hasta disponer de una tarea de sensores aprobada. La instalación pedirá permisos de administrador de forma explícita.
+- PawnIO 2.2.0.0 ya estaba instalado por Remote System Monitor Server; la sonda de T03 lo usó sin instalar ni modificar drivers. El instalador de T18 deberá incluir o verificar PawnIO para no depender de RSM.
 - Para el MVP no es obligatorio usar un emulador de Android; las pruebas se harán en el móvil físico.
