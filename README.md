@@ -2,7 +2,7 @@
 
 Aplicación personal para monitorizar el hardware de un PC Windows y gestionar sus archivos y limpieza desde un móvil Android fijo en el escritorio, conectado a la misma red local.
 
-> **Estado:** base técnica con la sonda, el servicio de sensores, la API local de emparejamiento, el agente de escritorio WPF (bandeja, emparejamiento por QR, dispositivos, revocación y red) y la telemetría WebSocket con Protobuf. La app Android todavía no existe. "Control PC" es el nombre provisional.
+> **Estado:** base técnica con la sonda, el servicio de sensores, la API local de emparejamiento, el agente de escritorio WPF (bandeja, emparejamiento por QR, dispositivos, revocación y red), la telemetría WebSocket con Protobuf y la base de la app Android (descubrimiento, QR, TLS fijado, credencial en Keystore y conexión) validada en un móvil real con Android 15. El dashboard Android y las pantallas de historial, archivos y limpieza aún no existen; la ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa versión. "Control PC" es el nombre provisional.
 
 ## Alcance del MVP
 
@@ -40,6 +40,7 @@ El servicio de sensores usa LibreHardwareMonitor y PawnIO. El móvil se empareja
 - [API local y emparejamiento](docs/api-emparejamiento.md)
 - [Protocolo de telemetría](docs/protocol.md)
 - [Agente de escritorio](docs/app-escritorio.md)
+- [App Android](docs/android-app.md)
 - [Plantilla de ADR](docs/adr/0000-plantilla.md)
 - [ADR-0001: arquitectura y stack](docs/adr/0001-arquitectura-y-stack.md)
 - [ADR-0002: seguridad y red local](docs/adr/0002-seguridad-y-red-local.md)
@@ -49,7 +50,7 @@ El servicio de sensores usa LibreHardwareMonitor y PawnIO. El móvil se empareja
 - PC con Windows 11.
 - .NET SDK 10.0.405.
 - JDK 21 y Android SDK (plataforma 37.2 y build-tools 36.0.0). Android Studio es opcional.
-- Un móvil Android real para las pruebas.
+- Un móvil Android real (Android 8.0 o superior) para las pruebas.
 - Git.
 
 El entorno ya está instalado en este PC. En cada terminal nueva de PowerShell, carga las herramientas locales con:
@@ -66,14 +67,18 @@ Con las herramientas cargadas, desde la raíz del repositorio:
 
 ```powershell
 dotnet format .\src\pc\ControlPc.sln --verify-no-changes
-dotnet test .\src\pc\ControlPc.sln -c Release
+dotnet build .\src\pc\ControlPc.sln -c Release -warnaserror
+dotnet test .\src\pc\ControlPc.sln -c Release --no-build
 
 Push-Location .\src\android
-.\gradlew.bat :app:ktlintCheck :app:detekt :app:lintDebug :app:testDebugUnitTest :app:assembleDebug
+.\gradlew.bat --no-daemon :app:ktlintCheck :app:detekt :app:lintDebug :app:testDebugUnitTest `
+    :app:assembleDebug :app:assembleDebugAndroidTest
 Pop-Location
 ```
 
-El [workflow de CI](.github/workflows/ci.yml) ejecuta estas comprobaciones y la compilación de la prueba instrumentada de Android en cada push a `main` y en cada PR.
+En el PC de desarrollo pasan las 143 pruebas .NET y las 57 pruebas JVM de Android. Las 7 pruebas
+instrumentadas de Android (Keystore y Compose) pasaron en un móvil real con Android 15 por ADB inalámbrico.
+La CI ejecuta las comprobaciones automáticas en cada push a `main` y en cada PR y compila el APK de pruebas.
 
 Para consultar el inventario real de sensores con la sonda de diagnóstico, abre una terminal de PowerShell como administrador (cobertura completa), carga la toolchain y ejecuta:
 
@@ -91,9 +96,14 @@ El agente de escritorio se inicia con
 `dotnet run --project .\src\pc\DesktopAgent\ControlPc.DesktopAgent.csproj -c Release`. Si detecta una red privada
 con el firewall activado, abre la API HTTPS solo en la IPv4 de esa interfaz y publica el servicio mDNS
 `_controlpc._tcp`. La ventana permite ver el estado, generar el QR de emparejamiento, gestionar los dispositivos y
-comprobar la red; al cerrarla queda en la bandeja del sistema. La app Android se añadirá en T08. El uso de la
-ventana está en [docs/app-escritorio.md](docs/app-escritorio.md) y el contrato de TLS, rutas, QR, tokens y SQLite
-en [docs/api-emparejamiento.md](docs/api-emparejamiento.md).
+comprobar la red; al cerrarla queda en la bandeja del sistema. El uso de la ventana está en
+[docs/app-escritorio.md](docs/app-escritorio.md) y el contrato de TLS, rutas, QR, tokens y SQLite en
+[docs/api-emparejamiento.md](docs/api-emparejamiento.md).
+
+La app Android base está en `src/android`. Se construye con `.\gradlew.bat :app:assembleDebug` y el APK
+queda en `src\android\app\build\outputs\apk\debug\app-debug.apk`. En Android 17 hay que conceder el permiso
+de red local; la cámara se pide al escanear el QR. El detalle de la pantalla, permisos, seguridad, límites
+y pruebas está en [docs/android-app.md](docs/android-app.md).
 
 La telemetría en vivo viaja por `wss://<host>:54444/api/v1/telemetry` con un token de un dispositivo que
 tenga permiso `monitor`; el contrato de mensajes, suscripciones, volúmenes lógicos y reconexión está en

@@ -1,6 +1,6 @@
 # Entorno de desarrollo
 
-Estado del PC actualizado después de T07, el **15 de diciembre de 2026**.
+Estado del PC actualizado al terminar la implementación de T08, el **16 de diciembre de 2026**.
 
 ## Herramientas instaladas
 
@@ -13,7 +13,7 @@ Estado del PC actualizado después de T07, el **15 de diciembre de 2026**.
 | Android SDK | Command-line tools 24.0; platform-tools 37.0.3; plataforma Android 37.2; build-tools 36.0.0 | `%LOCALAPPDATA%\Android\Sdk`; licencias aceptadas; `ANDROID_HOME` y `ANDROID_SDK_ROOT` definidos |
 | Android Studio | No instalado | Opcional: el proyecto se compila con Gradle desde PowerShell |
 | Gradle | 9.9.4 mediante wrapper | Distribución verificada con SHA-256 en `gradle-wrapper.properties` |
-| Móvil Android de pruebas | Por confirmar versión y depuración USB | Se usará el móvil real |
+| Móvil Android de pruebas | Android 15 (API 35) | Pruebas instrumentadas y validación manual completadas por ADB inalámbrico; queda probar el permiso de Android 17 |
 | PawnIO | 2.2.0.0, en ejecución | Ya instalado por Remote System Monitor Server; LHM 0.9.6 lo usa para sensores de bajo nivel |
 | Inno Setup o WiX | Pendiente de decisión | Se decide en ADR dentro de T18 |
 
@@ -45,7 +45,13 @@ Motivo: Windows antepone las entradas de `PATH` de todo el sistema a las del usu
 | Compose BOM | 2026.12.00 |
 | Android compileSdk / targetSdk / minSdk | 37.2 / 37 / 26 |
 | AndroidX Activity Compose | 1.13.0 |
-| Pruebas Android | JUnit 4.13.2; androidx.test.ext:junit 1.3.0; Espresso 3.7.0; Compose UI Test de la BOM |
+| AndroidX Core KTX / Lifecycle | 1.19.1 / 2.11.1 |
+| CameraX | 1.7.0 |
+| Kotlinx Coroutines / Kotlinx Serialization | 1.11.0 / 1.13.0 |
+| OkHttp (incluye `mockwebserver` y `okhttp-tls` en pruebas) | 5.5.1 |
+| ZXing core | 3.5.4 |
+| Protobuf Java lite / protoc / plugin de Gradle | 4.37.0 / 4.37.0 / 0.10.1 |
+| Pruebas Android | JUnit 4.13.2; androidx.test.ext:junit 1.3.0; Espresso 3.7.0; Compose UI Test de la BOM; MockWebServer/okhttp-tls 5.5.1; kotlinx-coroutines-test 1.11.0 |
 | ktlint Gradle Plugin | 15.0.1 |
 | detekt | 2.0.0-alpha.8 (pre-release; es la línea compatible con Kotlin 2.5 y AGP 9) |
 | Paquetes Android SDK | platform-tools 37.0.3; platforms;android-37.2; build-tools 36.0.0 |
@@ -76,7 +82,9 @@ Push-Location .\src\android
 Pop-Location
 ```
 
-La CI del repositorio ejecuta comprobaciones equivalentes en Windows y Ubuntu.
+En el PC de desarrollo pasan 143 pruebas .NET y 57 pruebas JVM de Android. Las 7 pruebas instrumentadas de
+Android se ejecutaron en un móvil real con Android 15 (API 35) por ADB inalámbrico y pasaron. La CI ejecuta
+comprobaciones equivalentes en Windows y Ubuntu y compila el APK de pruebas.
 
 ## Instalación realizada
 
@@ -107,6 +115,27 @@ Al arrancar crea su base SQLite y su certificado local, y solo abre la API HTTPS
 En T06 la ventana del agente ya tiene las pestañas de estado, emparejamiento con QR, dispositivos y red. El icono de la bandeja usa `NotifyIcon` de WinForms; cerrar la ventana la oculta sin detener la API y salir desde la bandeja o desde el pie de la ventana detiene el agente. El runtime vigila la red cada cinco segundos y se falla cerrado si no puede comprobarla. La interfaz se describe en [app-escritorio.md](app-escritorio.md).
 
 En T07 el agente añade el contrato Protobuf y el WebSocket de telemetría en `/api/v1/telemetry`. El hub lee el catálogo y las lecturas del servicio de sensores a 1 Hz desde la primera conexión WebSocket autenticada, añade los volúmenes lógicos de Windows con la temperatura de su disco y envía instantáneas y deltas. Las conexiones exigen el permiso `monitor` y se cierran si se revoca el dispositivo. El detalle está en [protocol.md](protocol.md). Las pruebas del PC pasan a 143 (70 de `DesktopAgent.Tests`), incluidas las de telemetría, vigilancia de red, regeneración de certificado y geometría del QR. El `.exe` directo necesita el runtime .NET 10 en una ubicación que Windows encuentre; en desarrollo se usa `dotnet run` con la toolchain local y T18 deberá resolver la instalación del runtime.
+
+## App Android
+
+En T08 se añadió la base de la app Android: descubrimiento mDNS con `NsdManager`, escáner QR con CameraX y
+ZXing, emparejamiento REST, fijado de la huella del certificado, token cifrado en Android Keystore y cliente
+WebSocket de telemetría con reconexión. La pantalla muestra permisos, descubrimiento, emparejamiento,
+estado de conexión y recuento de sensores; el dashboard queda para T09. El detalle está en
+[android-app.md](android-app.md).
+
+La app declara `CAMERA` y `ACCESS_LOCAL_NETWORK`; este último se solicita en tiempo de ejecución en Android
+17. El APK de desarrollo se genera con:
+
+```powershell
+Push-Location .\src\android
+.\gradlew.bat --no-daemon :app:assembleDebug
+Pop-Location
+```
+
+El archivo queda en `src/android/app/build/outputs/apk/debug/app-debug.apk`. La dirección y el puerto del PC
+se guardan del QR; T08 no los sustituye automáticamente con mDNS si cambia la IP. La validación en un móvil
+real (Android 15) se completó; la del permiso de red local de Android 17 sigue pendiente.
 
 ## Notas
 

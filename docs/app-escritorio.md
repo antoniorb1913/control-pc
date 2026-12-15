@@ -1,6 +1,7 @@
 # Agente de escritorio
 
-Estado: interfaz WPF implementada en T06. El cliente Android que escanea el QR se añade en T08.
+Estado: interfaz WPF implementada en T06. El cliente Android que escanea el QR se implementó en T08 y se
+validó en un móvil real con Android 15.
 
 El agente de escritorio es la aplicación Windows que el usuario abre para ver el estado del PC, emparejar un móvil, gestionar los dispositivos autorizados y comprobar la red. Corre con permisos normales y la API solo escucha en una interfaz local privada.
 
@@ -74,7 +75,7 @@ El runtime evalúa la red y el firewall al arrancar y cada cinco segundos mientr
 - `src/pc/DesktopAgent/Ui/Views`: interfaz XAML de Estado, Emparejar, Dispositivos y Red.
 - `src/pc/DesktopAgent/Ui/Services`: QR vectorial, estado del servicio de sensores, diálogos y bandeja.
 
-La interfaz WPF no tiene pruebas automatizadas de clics. Las pruebas unitarias cubren el runtime (incluida la vigilancia de red y el cambio de certificado) y la generación de la geometría del QR; las pestañas se comprueban a mano durante la validación de T06. El emparejamiento completo con un móvil se probará cuando exista la app Android de T08.
+La interfaz WPF no tiene pruebas automatizadas de clics. Las pruebas unitarias cubren el runtime (incluida la vigilancia de red y el cambio de certificado) y la generación de la geometría del QR; las pestañas se comprueban a mano durante la validación de T06. El emparejamiento completo con la app Android de T08 se validó en un móvil real.
 
 ## Comprobaciones
 
@@ -90,7 +91,8 @@ En T06 las pruebas del PC pasan a 107: 50 de SensorService, 12 de SensorProbe, 1
 
 ## Límites conocidos
 
-- No hay app Android que fije la huella del certificado y escanee el QR; el teléfono no puede completar el emparejamiento todavía.
+- La ruta del permiso de red local de Android 17 está pendiente de probar en un dispositivo con esa versión;
+  el detalle de la app está en [android-app.md](android-app.md).
 - La regla de firewall restringida al perfil privado y a la subred local se añade en T18. T06 sigue exigiendo que el firewall esté activado, pero no crea reglas.
 - El agente no se inicia con Windows ni se instala como servicio; eso corresponde a T18.
 - No se exportan diagnósticos ni registros desde la interfaz en esta tarea.

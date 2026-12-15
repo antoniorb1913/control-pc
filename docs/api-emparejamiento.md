@@ -1,6 +1,6 @@
 # API local y emparejamiento
 
-Estado: base de la API local, TLS, emparejamiento y tokens implementada en T05; la pantalla WPF con el QR, la lista de dispositivos, la revocación desde la interfaz y la configuración de red se añadió en T06; la telemetría WebSocket con Protobuf se añadió en T07. El cliente Android se añade en T08. El contrato de telemetría está en [protocol.md](protocol.md) y el uso de la ventana en [app-escritorio.md](app-escritorio.md).
+Estado: base de la API local, TLS, emparejamiento y tokens implementada en T05; la pantalla WPF con el QR, la lista de dispositivos, la revocación desde la interfaz y la configuración de red se añadió en T06; la telemetría WebSocket con Protobuf se añadió en T07. La base de la app Android con escáner QR, certificado fijado y Keystore está implementada en T08 y validada en un móvil real con Android 15; la ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa versión. El contrato de telemetría está en [protocol.md](protocol.md), el uso de la ventana en [app-escritorio.md](app-escritorio.md) y el cliente Android en [android-app.md](android-app.md).
 
 ## Alcance
 
@@ -222,7 +222,7 @@ Las sesiones de emparejamiento no se guardan en SQLite porque no deben sobrevivi
 - La publicación se filtra a esa interfaz y solo existe mientras la API está iniciada.
 - El descubrimiento no autentica al PC; la identidad se verifica con la huella del certificado del QR.
 
-El nombre de host no usa el nombre del equipo ni datos personales. El identificador visible deriva del certificado y no es un secreto. El agente de escritorio no consume su propio anuncio; el cliente Android de T08 será el primero.
+El nombre de host no usa el nombre del equipo ni datos personales. El identificador visible deriva del certificado y no es un secreto. El agente de escritorio no consume su propio anuncio; el cliente Android es el primero que lo hace. mDNS no autentica al PC.
 
 ## Arranque del agente
 
@@ -297,8 +297,9 @@ Comprobación manual realizada durante T05 en el PC de desarrollo:
 
 También se comprobó en el entorno local que el `.exe` directo no encuentra el runtime .NET 10 si solo está instalado en el perfil del usuario; con `dotnet run` y la toolchain cargada sí arranca. T18 debe resolver la instalación del runtime.
 
-## Tareas posteriores
+## Tareas relacionadas
 
-- T08: escáner QR, fijado de certificado, Keystore y cliente Android.
+- T08: escáner QR, fijado de certificado, Keystore y cliente Android. El detalle está en
+  [android-app.md](android-app.md).
 - T18: instalador, regla de firewall limitada a perfil privado y subred local, y decisión sobre el runtime .NET.
 - T19: avisos de terceros, endurecimiento de límites y revisión final de seguridad.

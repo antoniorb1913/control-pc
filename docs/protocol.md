@@ -2,8 +2,8 @@
 
 Estado: contrato implementado en T07. La fuente de verdad es
 [`protocol/controlpc/v1/telemetry.proto`](../protocol/controlpc/v1/telemetry.proto).
-Los mensajes C# se generan en `ControlPc.Core` con `Grpc.Tools`; no se editan a mano. El cliente Android
-generará sus propias clases desde el mismo `.proto` en T08.
+Los mensajes C# se generan en `ControlPc.Core` con `Grpc.Tools` y los de Android con el plugin de Gradle de
+Protobuf y `protobuf-javalite`; no se editan a mano y comparten el mismo `.proto`.
 
 ## Conexión
 
@@ -166,7 +166,8 @@ almacenada en caché: cada instantánea y cada delta reflejan el muestreo actual
 
 ## Relación con otras tareas
 
-- T08 implementa el cliente Android y la generación de clases desde este `.proto`.
+- T08 añade el cliente Android y la generación de clases desde este `.proto`; su contrato y sus pruebas se
+  describen en [android-app.md](android-app.md).
 - T09 consume este contrato para el dashboard personalizable.
 - T10 se encargará del historial; este protocolo solo transporta la telemetría en vivo.
 
