@@ -1,0 +1,70 @@
+# Sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDEs y editores
+.vs/
+.vscode/
+.idea/
+*.iml
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# .NET
+bin/
+obj/
+artifacts/
+TestResults/
+coverage/
+*.trx
+*.coverage
+*.nupkg
+
+# Android / Gradle
+.gradle/
+build/
+local.properties
+.kotlin/
+.cxx/
+.externalNativeBuild/
+captures/
+*.hprof
+*.apk
+*.aab
+keystore.properties
+signing.properties
+release.properties
+
+# Secretos, certificados y configuración local
+.env
+.env.*
+!.env.example
+secrets/
+*.pfx
+*.p12
+*.jks
+*.keystore
+*.key
+*.pem
+*.crt
+*.cer
+appsettings.Local.json
+appsettings.*.local.json
+
+# Datos locales y temporales
+data/
+.tmp/
+tmp/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Logs y artefactos de distribución
+logs/
+*.log
+dist/

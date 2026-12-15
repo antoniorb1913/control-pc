@@ -1,0 +1,39 @@
+# Tareas
+
+Listado ordenado de tareas del MVP. El flujo y los estados están definidos en `AGENTS.md`, apartado 6. La rama se asigna al crear la tarea y no se cambia.
+
+| ID | Nombre corto | Descripción | Estado | Rama |
+|---|---|---|---|---|
+| T01 | Fundaciones y documentación base | README, tareas, historial, ADR iniciales, requisitos de entorno, estructura y configuración base de calidad. | `✅ confirmada` | `chore/T01-fundaciones` |
+| T02 | Entorno, esqueleto y CI base | Instalar y fijar .NET SDK, JDK y Android SDK; crear solución .NET y proyecto Android; configurar dotnet format, ktlint, detekt, Android Lint, pruebas base y CI. | `pendiente` | `chore/T02-entorno-y-esqueleto` |
+| T03 | Validación de sensores | Prototipo con LHM y PawnIO; inventario de sensores del PC real y documentar cobertura, estados y limitaciones. | `pendiente` | `feat/T03-validacion-sensores` |
+| T04 | Servicio de sensores e IPC | Windows Service, catálogo con IDs estables, lectura a 1 Hz, estados, named pipe con ACL y pruebas con fuente simulada. | `pendiente` | `feat/T04-servicio-sensores` |
+| T05 | API segura y emparejamiento | TLS local, API base, QR temporal, tokens por dispositivo con permisos y revocación, límite de intentos, mDNS, firewall/red privada y SQLite base de emparejamientos y auditoría. | `pendiente` | `feat/T05-api-segura` |
+| T06 | App de escritorio WPF | Bandeja del sistema, estado del servicio, pantalla de emparejamiento con QR, dispositivos emparejados, revocación y configuración de red. | `pendiente` | `feat/T06-app-escritorio` |
+| T07 | Telemetría en el PC | Contrato Protobuf y WebSocket de telemetría: snapshot, deltas, suscripciones, estados y reconexión. | `pendiente` | `feat/T07-telemetria-pc` |
+| T08 | Android base y emparejamiento | Proyecto Android, descubrimiento, escáner QR, fijado de certificado, credencial en Keystore, conexión TLS y reconexión. | `pendiente` | `feat/T08-android-base` |
+| T09 | Dashboard Android en vivo | Tarjetas de sensores, grupos, gráficas básicas, estados offline/error y tema oscuro. | `pendiente` | `feat/T09-dashboard-android` |
+| T10 | Historial en el PC | Esquema SQLite, retención, agregados min/max/media, consultas reducidas y API de historial. | `pendiente` | `feat/T10-historial-pc` |
+| T11 | Historial en Android | Pantalla de historial por rangos, gráficas, caché Room y estados de carga y error. | `pendiente` | `feat/T11-historial-android` |
+| T12 | Motor de alertas en el PC | Reglas por umbral, duración, histéresis, cooldown, horas de silencio y eventos de alerta. | `pendiente` | `feat/T12-alertas-pc` |
+| T13 | Alertas locales en Android | Notificaciones locales y modo vigilancia con servicio en primer plano; sin push externo. | `pendiente` | `feat/T13-alertas-android` |
+| T14 | API de archivos en el PC | Raíces autorizadas configurables, listado, metadatos, descarga con Range, subida reanudable con SHA-256, borrado a papelera y auditoría. | `pendiente` | `feat/T14-archivos-pc` |
+| T15 | Explorador de archivos Android | Navegación por raíces, descarga, subida con cola y reanudación, conflictos, progreso y borrado a papelera. | `pendiente` | `feat/T15-archivos-android` |
+| T16 | Motor de limpieza en el PC | Módulos seguros de temporales de usuario y papelera, vista previa, antigüedad, omisión de bloqueados, confirmación y auditoría. | `pendiente` | `feat/T16-limpieza-pc` |
+| T17 | Limpieza en Android | Categorías, vista previa, confirmaciones, ejecución y resultado; sin temporales del sistema. | `pendiente` | `feat/T17-limpieza-android` |
+| T18 | Instalador Windows | Instalador del servicio y del agente, regla de firewall, arranque con sesión y desinstalación limpia; decisión Inno Setup/WiX en ADR. | `pendiente` | `chore/T18-instalador-windows` |
+| T19 | Endurecimiento y release interna | Revisión de seguridad y rendimiento, completar documentación técnica, pruebas finales y release interna. | `pendiente` | `chore/T19-endurecimiento-release` |
+
+## Backlog futuro
+
+Estas ideas no forman parte del MVP y no tienen tarea asignada. Si el usuario decide abordar alguna, se crea una tarea nueva y se actualiza el alcance en `AGENTS.md`:
+
+- Cliente iOS.
+- Widgets de Android.
+- Modo tablero con pantalla siempre encendida.
+- Limpieza programada.
+- Varios PC.
+- Búsqueda y miniaturas en el explorador de archivos.
+- Fuentes adicionales de sensores.
+
+El acceso por Internet y el control de ventiladores no son backlog: están fuera de alcance.
