@@ -3,20 +3,117 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:ControlPc.DesktopAgent"
+        xmlns:views="clr-namespace:ControlPc.DesktopAgent.Ui.Views"
         mc:Ignorable="d"
-        Title="Control PC" Height="420" Width="720">
+        Title="Control PC"
+        Width="1080"
+        Height="760"
+        MinWidth="920"
+        MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource PageBackgroundBrush}"
+        FontFamily="Segoe UI">
     <Grid>
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-            <TextBlock
-                HorizontalAlignment="Center"
-                FontSize="28"
-                FontWeight="SemiBold"
-                Text="Control PC" />
-            <TextBlock
-                Margin="0,12,0,0"
-                HorizontalAlignment="Center"
-                Text="Agente de escritorio — esqueleto inicial" />
-        </StackPanel>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Padding="28,18"
+                Background="{StaticResource HeaderBrush}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock FontSize="26"
+                               FontWeight="SemiBold"
+                               Foreground="White"
+                               Text="Control PC" />
+                    <TextBlock Margin="0,3,0,0"
+                               FontSize="13"
+                               Foreground="{StaticResource HeaderSubtextBrush}"
+                               Text="Agente de escritorio · red local" />
+                </StackPanel>
+                <Border Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Background="#1FFFFFFF"
+                        CornerRadius="16"
+                        Padding="13,7">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock VerticalAlignment="Center"
+                                   FontSize="12"
+                                   Foreground="{StaticResource HeaderSubtextBrush}"
+                                   Text="API local" />
+                        <TextBlock Margin="7,0,0,0"
+                                   VerticalAlignment="Center"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="White"
+                                   Text="{Binding Status.ApiStateText}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1"
+              Margin="28,20,28,12">
+            <TabControl x:Name="PageTabs"
+                        SelectedIndex="0"
+                        IsEnabled="{Binding IsReady}"
+                        SelectionChanged="PageTabsSelectionChanged">
+                <TabItem Header="Estado">
+                    <views:StatusView DataContext="{Binding Status}" />
+                </TabItem>
+                <TabItem Header="Emparejar">
+                    <views:PairingView DataContext="{Binding Pairing}" />
+                </TabItem>
+                <TabItem Header="Dispositivos">
+                    <views:DevicesView DataContext="{Binding Devices}" />
+                </TabItem>
+                <TabItem Header="Red">
+                    <views:NetworkView DataContext="{Binding Network}" />
+                </TabItem>
+            </TabControl>
+
+            <Border Background="{StaticResource SurfaceBrush}"
+                    Visibility="{Binding ShowStartupOverlay, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel Width="460"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                    <TextBlock FontSize="17"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource TextBrush}"
+                               Text="{Binding StartupMessage}"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap" />
+                    <ProgressBar Margin="0,20,0,0"
+                                 Height="4"
+                                 IsIndeterminate="True"
+                                 Visibility="{Binding IsInitializing, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2"
+                Padding="28,12"
+                Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,1,0,0">
+            <DockPanel>
+                <Button DockPanel.Dock="Right"
+                        Padding="14,6"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Click="ExitButtonClick"
+                        Content="Salir" />
+                <TextBlock Margin="0,0,18,0"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource MutedTextStyle}"
+                           Text="Al cerrar esta ventana el agente sigue en la bandeja del sistema. Desde allí puedes volver a abrirlo o salir de verdad." />
+            </DockPanel>
+        </Border>
     </Grid>
 </Window>

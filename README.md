@@ -2,7 +2,7 @@
 
 Aplicación personal para monitorizar el hardware de un PC Windows y gestionar sus archivos y limpieza desde un móvil Android fijo en el escritorio, conectado a la misma red local.
 
-> **Estado:** base técnica con la sonda, el servicio de sensores y la API local de emparejamiento. Todavía no hay pantalla de emparejamiento ni app Android. "Control PC" es el nombre provisional.
+> **Estado:** base técnica con la sonda, el servicio de sensores, la API local de emparejamiento y el agente de escritorio WPF (bandeja, emparejamiento por QR, dispositivos, revocación y red). La app Android todavía no existe. "Control PC" es el nombre provisional.
 
 ## Alcance del MVP
 
@@ -38,6 +38,7 @@ El servicio de sensores usa LibreHardwareMonitor y PawnIO. El móvil se empareja
 - [Validación de sensores](docs/validacion-sensores.md)
 - [Servicio de sensores e IPC](docs/servicio-sensores.md)
 - [API local y emparejamiento](docs/api-emparejamiento.md)
+- [Agente de escritorio](docs/app-escritorio.md)
 - [Plantilla de ADR](docs/adr/0000-plantilla.md)
 - [ADR-0001: arquitectura y stack](docs/adr/0001-arquitectura-y-stack.md)
 - [ADR-0002: seguridad y red local](docs/adr/0002-seguridad-y-red-local.md)
@@ -88,9 +89,10 @@ está en [docs/servicio-sensores.md](docs/servicio-sensores.md).
 El agente de escritorio se inicia con
 `dotnet run --project .\src\pc\DesktopAgent\ControlPc.DesktopAgent.csproj -c Release`. Si detecta una red privada
 con el firewall activado, abre la API HTTPS solo en la IPv4 de esa interfaz y publica el servicio mDNS
-`_controlpc._tcp`. En T05 todavía no hay pantalla de emparejamiento: el QR se mostrará en T06 y la app Android
-se añadirá en T08. El contrato de TLS, rutas, QR, tokens y SQLite está en
-[docs/api-emparejamiento.md](docs/api-emparejamiento.md).
+`_controlpc._tcp`. La ventana permite ver el estado, generar el QR de emparejamiento, gestionar los dispositivos y
+comprobar la red; al cerrarla queda en la bandeja del sistema. La app Android se añadirá en T08. El uso de la
+ventana está en [docs/app-escritorio.md](docs/app-escritorio.md) y el contrato de TLS, rutas, QR, tokens y SQLite
+en [docs/api-emparejamiento.md](docs/api-emparejamiento.md).
 
 ## Seguridad y privacidad
 

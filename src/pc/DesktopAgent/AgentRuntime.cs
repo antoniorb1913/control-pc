@@ -1,3 +1,4 @@
+using System.Net.Sockets;
 using ControlPc.Core;
 using ControlPc.DesktopAgent.Api;
 using ControlPc.DesktopAgent.Devices;
@@ -12,36 +13,85 @@ internal sealed class AgentRuntime : IAsyncDisposable
 {
     private readonly AgentPaths _paths;
     private readonly TimeProvider _timeProvider;
+    private readonly Func<AgentNetworkEvaluation> _networkProbe;
+    private readonly TimeSpan _networkCheckInterval;
+    private readonly int _apiPort;
+    private readonly bool _enableMdns;
     private readonly SemaphoreSlim _lifecycleGate = new(1, 1);
+
+    private AgentCertificateStore? _certificateStore;
     private DeviceService? _devices;
     private PairingManager? _pairing;
     private AgentCertificate? _certificate;
     private AgentApiServer? _api;
     private AgentMdnsAdvertiser? _mdns;
+    private AgentNetworkEvaluation? _network;
+    private AgentEndpoint? _endpoint;
+    private string? _exposureInterfaceId;
+    private string? _errorMessage;
+    private string? _mdnsWarning;
+    private CancellationTokenSource? _networkMonitorCts;
+    private Task? _networkMonitorTask;
     private bool _started;
     private bool _disposed;
 
-    public AgentRuntime(AgentPaths? paths = null, TimeProvider? timeProvider = null)
+    public AgentRuntime(
+        AgentPaths? paths = null,
+        TimeProvider? timeProvider = null,
+        Func<AgentNetworkEvaluation>? networkProbe = null,
+        TimeSpan? networkCheckInterval = null,
+        int apiPort = AgentDefaults.ApiPort,
+        bool enableMdns = true)
     {
+        if (apiPort is < 0 or > 65535)
+        {
+            throw new ArgumentOutOfRangeException(nameof(apiPort), apiPort, "El puerto de la API no es válido.");
+        }
+
+        if (networkCheckInterval is { } interval && interval <= TimeSpan.Zero)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(networkCheckInterval),
+                networkCheckInterval,
+                "El intervalo de comprobación de red debe ser positivo.");
+        }
+
         _paths = paths ?? AgentPaths.Default;
         _timeProvider = timeProvider ?? TimeProvider.System;
+        _networkProbe = networkProbe ?? AgentNetworkProbe.Evaluate;
+        _networkCheckInterval = networkCheckInterval ?? TimeSpan.FromSeconds(5);
+        _apiPort = apiPort;
+        _enableMdns = enableMdns;
     }
 
-    public AgentNetworkEvaluation? Network { get; private set; }
+    public AgentNetworkEvaluation? Network => _network;
 
-    public AgentEndpoint? Endpoint { get; private set; }
+    public AgentEndpoint? Endpoint => _endpoint;
 
     public Uri? ApiBaseAddress => _api?.BaseAddress;
 
     public bool IsApiRunning => _api?.IsRunning == true;
 
-    public string? ErrorMessage { get; private set; }
+    public bool IsMdnsRunning => _mdns is not null;
 
-    public string? MdnsWarning { get; private set; }
+    public string? ErrorMessage => _errorMessage;
+
+    public string? MdnsWarning => _mdnsWarning;
+
+    public string? CertificateFingerprint => _certificate?.FingerprintSha256;
+
+    public DateTimeOffset? CertificateNotAfterUtc => _certificate is null
+        ? null
+        : new DateTimeOffset(_certificate.Certificate.NotAfter.ToUniversalTime());
+
+    public event EventHandler? StatusChanged;
 
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
+
+        RuntimeState before;
+        RuntimeState after;
 
         await _lifecycleGate.WaitAsync(cancellationToken).ConfigureAwait(false);
 
@@ -52,45 +102,96 @@ internal sealed class AgentRuntime : IAsyncDisposable
                 return;
             }
 
-            var storage = new AgentStorage(_paths.DatabasePath);
-            await storage.InitializeAsync(cancellationToken).ConfigureAwait(false);
-            var devices = new DeviceService(storage, _timeProvider);
-            var pairing = new PairingManager(devices, _timeProvider);
-            _devices = devices;
-            _pairing = pairing;
-
-            var network = AgentNetworkProbe.Evaluate();
-            Network = network;
-
-            if (!network.CanExposeApi || network.Address is null || network.InterfaceId is null)
-            {
-                ErrorMessage = network.Message;
-                _started = true;
-                return;
-            }
-
-            var certificateStore = new AgentCertificateStore(_paths.CertificatePath);
-            _certificate = await certificateStore.LoadOrCreateAsync(cancellationToken).ConfigureAwait(false);
-
-            var api = new AgentApiServer(
-                network.Address,
-                AgentDefaults.ApiPort,
-                _certificate.Certificate,
-                pairing,
-                devices);
-            await api.StartAsync(cancellationToken).ConfigureAwait(false);
-            _api = api;
-            Endpoint = new AgentEndpoint(
-                network.Address,
-                AgentDefaults.ApiPort,
-                _certificate.FingerprintSha256);
-
-            await StartMdnsAsync(network, cancellationToken).ConfigureAwait(false);
+            await InitializeServicesAsync(cancellationToken).ConfigureAwait(false);
+            before = CaptureState();
+            await ApplyNetworkEvaluationCoreAsync(EvaluateNetworkSafely(), cancellationToken).ConfigureAwait(false);
             _started = true;
+            StartNetworkMonitor();
+            after = CaptureState();
         }
         finally
         {
             _lifecycleGate.Release();
+        }
+
+        if (before != after)
+        {
+            RaiseStatusChanged();
+        }
+    }
+
+    public async Task RefreshNetworkAsync(CancellationToken cancellationToken)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+
+        RuntimeState before;
+        RuntimeState after;
+
+        await _lifecycleGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+        try
+        {
+            if (!_started)
+            {
+                throw new InvalidOperationException("El agente todavía no está iniciado.");
+            }
+
+            before = CaptureState();
+            await ApplyNetworkEvaluationCoreAsync(EvaluateNetworkSafely(), cancellationToken).ConfigureAwait(false);
+            after = CaptureState();
+        }
+        finally
+        {
+            _lifecycleGate.Release();
+        }
+
+        if (before != after)
+        {
+            RaiseStatusChanged();
+        }
+    }
+
+    public async Task RotateCertificateAsync(CancellationToken cancellationToken)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+
+        RuntimeState before;
+        RuntimeState after;
+
+        await _lifecycleGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+        try
+        {
+            if (!_started || _devices is null || _certificateStore is null)
+            {
+                throw new InvalidOperationException("El agente todavía no está iniciado.");
+            }
+
+            before = CaptureState();
+            await StopExposureCoreAsync(cancellationToken).ConfigureAwait(false);
+
+            var devices = await _devices.ListDevicesAsync(cancellationToken).ConfigureAwait(false);
+
+            foreach (var device in devices.Where(device => device.RevokedAtUtc is null))
+            {
+                await _devices.RevokeAsync(device.Id, cancellationToken).ConfigureAwait(false);
+            }
+
+            _certificate?.Dispose();
+            _certificate = null;
+            _certificateStore.DeleteCertificate();
+
+            await ApplyNetworkEvaluationCoreAsync(EvaluateNetworkSafely(), cancellationToken).ConfigureAwait(false);
+            after = CaptureState();
+        }
+        finally
+        {
+            _lifecycleGate.Release();
+        }
+
+        if (before != after)
+        {
+            RaiseStatusChanged();
         }
     }
 
@@ -98,25 +199,39 @@ internal sealed class AgentRuntime : IAsyncDisposable
         DevicePermissions permissions,
         CancellationToken cancellationToken)
     {
-        if (!IsApiRunning || Endpoint is null || _pairing is null)
-        {
-            throw new InvalidOperationException(
-                "La API local no está activa. Comprueba que el PC esté en una red privada y que el firewall esté activado.");
-        }
+        await _lifecycleGate.WaitAsync(cancellationToken).ConfigureAwait(false);
 
-        return await _pairing.BeginPairingAsync(Endpoint, permissions, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            if (!IsApiRunning || _endpoint is null || _pairing is null)
+            {
+                throw new InvalidOperationException(
+                    "La API local no está activa. Comprueba que el PC esté en una red privada y que el firewall esté activado.");
+            }
+
+            return await _pairing.BeginPairingAsync(_endpoint, permissions, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _lifecycleGate.Release();
+        }
     }
 
     public async Task CancelPairingAsync(CancellationToken cancellationToken)
     {
-        var pairing = _pairing;
+        await _lifecycleGate.WaitAsync(cancellationToken).ConfigureAwait(false);
 
-        if (pairing is null)
+        try
         {
-            return;
+            if (_pairing is not null)
+            {
+                await _pairing.CancelPairingAsync(cancellationToken).ConfigureAwait(false);
+            }
         }
-
-        await pairing.CancelPairingAsync(cancellationToken).ConfigureAwait(false);
+        finally
+        {
+            _lifecycleGate.Release();
+        }
     }
 
     public async Task<IReadOnlyList<DeviceRecord>> ListDevicesAsync(CancellationToken cancellationToken)
@@ -137,42 +252,8 @@ internal sealed class AgentRuntime : IAsyncDisposable
 
     public async Task StopAsync(CancellationToken cancellationToken)
     {
-        await _lifecycleGate.WaitAsync(cancellationToken).ConfigureAwait(false);
-
-        try
-        {
-            if (!_started && _api is null && _mdns is null)
-            {
-                return;
-            }
-
-            var mdns = _mdns;
-            _mdns = null;
-
-            if (mdns is not null)
-            {
-                mdns.Dispose();
-            }
-
-            var api = _api;
-            _api = null;
-
-            if (api is not null)
-            {
-                await api.DisposeAsync().ConfigureAwait(false);
-            }
-
-            Endpoint = null;
-            _pairing?.Dispose();
-            _pairing = null;
-            _certificate?.Dispose();
-            _certificate = null;
-            _started = false;
-        }
-        finally
-        {
-            _lifecycleGate.Release();
-        }
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        await StopCoreAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public async ValueTask DisposeAsync()
@@ -183,15 +264,196 @@ internal sealed class AgentRuntime : IAsyncDisposable
         }
 
         _disposed = true;
-        await StopAsync(CancellationToken.None).ConfigureAwait(false);
+        await StopCoreAsync(CancellationToken.None).ConfigureAwait(false);
         _lifecycleGate.Dispose();
     }
 
-    private async Task StartMdnsAsync(
+    private async Task StopCoreAsync(CancellationToken cancellationToken)
+    {
+        RuntimeState before;
+        RuntimeState after;
+
+        await StopNetworkMonitorAsync().ConfigureAwait(false);
+
+        await _lifecycleGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+        try
+        {
+            before = CaptureState();
+            await StopExposureCoreAsync(cancellationToken).ConfigureAwait(false);
+            _pairing?.Dispose();
+            _pairing = null;
+            _certificate?.Dispose();
+            _certificate = null;
+            _network = null;
+            _errorMessage = null;
+            _mdnsWarning = null;
+            _started = false;
+            after = CaptureState();
+        }
+        finally
+        {
+            _lifecycleGate.Release();
+        }
+
+        if (before != after)
+        {
+            RaiseStatusChanged();
+        }
+    }
+
+    private async Task InitializeServicesAsync(CancellationToken cancellationToken)
+    {
+        var storage = new AgentStorage(_paths.DatabasePath);
+        await storage.InitializeAsync(cancellationToken).ConfigureAwait(false);
+        _devices = new DeviceService(storage, _timeProvider);
+        _pairing = new PairingManager(_devices, _timeProvider);
+        _certificateStore = new AgentCertificateStore(_paths.CertificatePath);
+    }
+
+    private async Task ApplyNetworkEvaluationCoreAsync(
         AgentNetworkEvaluation network,
         CancellationToken cancellationToken)
     {
-        if (network.Address is null || network.InterfaceId is null || _certificate is null)
+        var address = network.Address;
+        var interfaceId = network.InterfaceId;
+        var canExpose = network.CanExposeApi && address is not null && interfaceId is not null;
+
+        if (!canExpose)
+        {
+            await StopExposureCoreAsync(cancellationToken).ConfigureAwait(false);
+            _network = network;
+            _errorMessage = network.Message;
+            _mdnsWarning = null;
+            return;
+        }
+
+        var listenAddress = address!;
+        var selectedInterfaceId = interfaceId!;
+
+        var alreadyExposed = IsApiRunning
+            && _endpoint is not null
+            && _endpoint.Address.Equals(listenAddress)
+            && string.Equals(_exposureInterfaceId, selectedInterfaceId, StringComparison.OrdinalIgnoreCase);
+
+        if (alreadyExposed)
+        {
+            _network = network;
+            _errorMessage = null;
+            return;
+        }
+
+        await StopExposureCoreAsync(cancellationToken).ConfigureAwait(false);
+
+        AgentCertificate certificate;
+
+        try
+        {
+            certificate = await EnsureCertificateAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            _network = network;
+            _errorMessage = exception.Message;
+            _mdnsWarning = null;
+            return;
+        }
+
+        _network = network;
+        _errorMessage = null;
+        _mdnsWarning = null;
+
+        AgentApiServer? api = null;
+
+        try
+        {
+            api = new AgentApiServer(
+                listenAddress,
+                _apiPort,
+                certificate.Certificate,
+                _pairing!,
+                _devices!);
+            var baseAddress = await api.StartAsync(cancellationToken).ConfigureAwait(false);
+            _api = api;
+            _endpoint = new AgentEndpoint(listenAddress, baseAddress.Port, certificate.FingerprintSha256);
+            _exposureInterfaceId = selectedInterfaceId;
+
+            if (_enableMdns)
+            {
+                await StartMdnsAsync(listenAddress, selectedInterfaceId, baseAddress.Port, cancellationToken).ConfigureAwait(false);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            await StopExposureCoreAsync(CancellationToken.None).ConfigureAwait(false);
+            throw;
+        }
+        catch (Exception exception)
+        {
+            await StopExposureCoreAsync(CancellationToken.None).ConfigureAwait(false);
+            _errorMessage = BuildApiStartErrorMessage(exception, _apiPort);
+        }
+    }
+
+    private async Task StopExposureCoreAsync(CancellationToken cancellationToken)
+    {
+        var mdns = _mdns;
+        var api = _api;
+        _mdns = null;
+        _api = null;
+        _endpoint = null;
+        _exposureInterfaceId = null;
+
+        try
+        {
+            mdns?.Dispose();
+        }
+        finally
+        {
+            try
+            {
+                if (api is not null)
+                {
+                    await api.DisposeAsync().ConfigureAwait(false);
+                }
+            }
+            finally
+            {
+                if (_pairing is not null)
+                {
+                    await _pairing.CancelPairingAsync(cancellationToken).ConfigureAwait(false);
+                }
+            }
+        }
+    }
+
+    private async Task<AgentCertificate> EnsureCertificateAsync(CancellationToken cancellationToken)
+    {
+        if (_certificate is not null)
+        {
+            return _certificate;
+        }
+
+        if (_certificateStore is null)
+        {
+            throw new InvalidOperationException("El almacén del certificado no está inicializado.");
+        }
+
+        _certificate = await _certificateStore.LoadOrCreateAsync(cancellationToken).ConfigureAwait(false);
+        return _certificate;
+    }
+
+    private async Task StartMdnsAsync(
+        System.Net.IPAddress address,
+        string interfaceId,
+        int port,
+        CancellationToken cancellationToken)
+    {
+        if (_certificate is null)
         {
             return;
         }
@@ -200,9 +462,9 @@ internal sealed class AgentRuntime : IAsyncDisposable
         var instanceName = $"{ProductInfo.DisplayName} {shortId}";
         var hostName = $"controlpc-{shortId}.local";
         var mdns = new AgentMdnsAdvertiser(
-            network.Address,
-            network.InterfaceId,
-            AgentDefaults.ApiPort,
+            address,
+            interfaceId,
+            port,
             instanceName,
             hostName);
 
@@ -219,7 +481,167 @@ internal sealed class AgentRuntime : IAsyncDisposable
         catch (Exception)
         {
             mdns.Dispose();
-            MdnsWarning = "No se pudo publicar el servicio mDNS. El emparejamiento por QR sigue disponible.";
+            _mdnsWarning = "No se pudo publicar el servicio mDNS. El emparejamiento por QR sigue disponible.";
         }
     }
+
+    private AgentNetworkEvaluation EvaluateNetworkSafely()
+    {
+        try
+        {
+            return _networkProbe();
+        }
+        catch (Exception)
+        {
+            return NetworkUnavailable();
+        }
+    }
+
+    private static AgentNetworkEvaluation NetworkUnavailable()
+    {
+        return new AgentNetworkEvaluation(
+            CanExposeApi: false,
+            Address: null,
+            InterfaceId: null,
+            InterfaceIndex: 0,
+            InterfaceName: null,
+            AgentNetworkCategory.Unknown,
+            FirewallEnabled: false,
+            "No se pudo comprobar el perfil de red de Windows. La API local no se expone.");
+    }
+
+    private static string BuildApiStartErrorMessage(Exception exception, int port)
+    {
+        for (var current = exception; current is not null; current = current.InnerException)
+        {
+            if (current is SocketException { SocketErrorCode: SocketError.AddressAlreadyInUse })
+            {
+                return $"No se pudo iniciar la API local porque el puerto {port} está ocupado.";
+            }
+        }
+
+        return "No se pudo iniciar la API local. Comprueba que la red privada siga activa y que el puerto esté libre.";
+    }
+
+    private void StartNetworkMonitor()
+    {
+        if (_networkMonitorTask is not null)
+        {
+            return;
+        }
+
+        _networkMonitorCts = new CancellationTokenSource();
+        _networkMonitorTask = Task.Run(() => MonitorNetworkAsync(_networkMonitorCts.Token));
+    }
+
+    private async Task MonitorNetworkAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var timer = new PeriodicTimer(_networkCheckInterval);
+
+            while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false))
+            {
+                try
+                {
+                    await RefreshNetworkAsync(cancellationToken).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    break;
+                }
+                catch (Exception)
+                {
+                    await HandleNetworkMonitoringFailureAsync().ConfigureAwait(false);
+                }
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+    }
+
+    private async Task HandleNetworkMonitoringFailureAsync()
+    {
+        RuntimeState before;
+        RuntimeState after;
+
+        await _lifecycleGate.WaitAsync(CancellationToken.None).ConfigureAwait(false);
+
+        try
+        {
+            if (!_started)
+            {
+                return;
+            }
+
+            before = CaptureState();
+            await StopExposureCoreAsync(CancellationToken.None).ConfigureAwait(false);
+            _network = NetworkUnavailable();
+            _errorMessage = _network.Message;
+            _mdnsWarning = null;
+            after = CaptureState();
+        }
+        finally
+        {
+            _lifecycleGate.Release();
+        }
+
+        if (before != after)
+        {
+            RaiseStatusChanged();
+        }
+    }
+
+    private async Task StopNetworkMonitorAsync()
+    {
+        var cts = _networkMonitorCts;
+        var task = _networkMonitorTask;
+        _networkMonitorCts = null;
+        _networkMonitorTask = null;
+        cts?.Cancel();
+
+        if (task is not null)
+        {
+            try
+            {
+                await task.ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            catch (Exception)
+            {
+                // El fallo del vigilante no debe impedir liberar la API y la base.
+            }
+        }
+
+        cts?.Dispose();
+    }
+
+    private RuntimeState CaptureState()
+    {
+        return new RuntimeState(
+            _network,
+            _endpoint,
+            _errorMessage,
+            _mdnsWarning,
+            IsApiRunning,
+            IsMdnsRunning,
+            CertificateFingerprint);
+    }
+
+    private void RaiseStatusChanged()
+    {
+        StatusChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private sealed record RuntimeState(
+        AgentNetworkEvaluation? Network,
+        AgentEndpoint? Endpoint,
+        string? ErrorMessage,
+        string? MdnsWarning,
+        bool IsApiRunning,
+        bool IsMdnsRunning,
+        string? CertificateFingerprint);
 }

@@ -9,7 +9,7 @@ Listado ordenado de tareas del MVP. El flujo y los estados están definidos en `
 | T03 | Validación de sensores | Prototipo con LHM y PawnIO; inventario de sensores del PC real y documentar cobertura, estados y limitaciones. | `✅ confirmada` | `feat/T03-validacion-sensores` |
 | T04 | Servicio de sensores e IPC | Windows Service, catálogo con IDs estables, lectura a 1 Hz, estados, named pipe con ACL y pruebas con fuente simulada. | `✅ confirmada` | `feat/T04-servicio-sensores` |
 | T05 | API segura y emparejamiento | TLS local, API base, QR temporal, tokens por dispositivo con permisos y revocación, límite de intentos, mDNS, firewall/red privada y SQLite base de emparejamientos y auditoría. | `✅ confirmada` | `feat/T05-api-segura` |
-| T06 | App de escritorio WPF | Bandeja del sistema, estado del servicio, pantalla de emparejamiento con QR, dispositivos emparejados, revocación y configuración de red. | `pendiente` | `feat/T06-app-escritorio` |
+| T06 | App de escritorio WPF | Bandeja del sistema, estado del servicio, pantalla de emparejamiento con QR, dispositivos emparejados, revocación y configuración de red. | `✅ confirmada` | `feat/T06-app-escritorio` |
 | T07 | Telemetría en el PC | Contrato Protobuf y WebSocket de telemetría: snapshot, deltas, suscripciones, estados y reconexión. | `pendiente` | `feat/T07-telemetria-pc` |
 | T08 | Android base y emparejamiento | Proyecto Android, descubrimiento, escáner QR, fijado de certificado, credencial en Keystore, conexión TLS y reconexión. | `pendiente` | `feat/T08-android-base` |
 | T09 | Dashboard Android en vivo | Tarjetas de sensores, grupos, gráficas básicas, estados offline/error y tema oscuro. | `pendiente` | `feat/T09-dashboard-android` |

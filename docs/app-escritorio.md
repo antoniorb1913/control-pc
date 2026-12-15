@@ -1,0 +1,96 @@
+# Agente de escritorio
+
+Estado: interfaz WPF implementada en T06. El cliente Android que escanea el QR se añade en T08.
+
+El agente de escritorio es la aplicación Windows que el usuario abre para ver el estado del PC, emparejar un móvil, gestionar los dispositivos autorizados y comprobar la red. Corre con permisos normales y la API solo escucha en una interfaz local privada.
+
+## Arranque y bandeja
+
+Se inicia con:
+
+```powershell
+. .\scripts\use-toolchain.ps1
+dotnet run --project .\src\pc\DesktopAgent\ControlPc.DesktopAgent.csproj -c Release
+```
+
+- Cerrar la ventana con la X la oculta en la bandeja del sistema; no detiene la API, el anuncio mDNS ni el vigilante de red.
+- El menú de la bandeja ofrece abrir la ventana, ir a Estado, ir a Emparejar y Salir.
+- El botón Salir del pie de la ventana y la opción Salir de la bandeja detienen el runtime, cierran la API y liberan el certificado y la base antes de terminar el proceso.
+- Minimizar la ventana también cancela el emparejamiento activo, pero no la oculta ni detiene la API.
+- El icono de la bandeja usa `NotifyIcon` de WinForms, incluido en el runtime de Windows Desktop.
+
+## Pestañas
+
+### Estado
+
+- Muestra si la API local está activa, la dirección HTTPS, la red seleccionada y el estado de mDNS.
+- Consulta el estado del servicio de sensores a través de su named pipe local con un tiempo máximo de 750 ms. Si el servicio no responde, la pantalla lo indica sin bloquear la ventana.
+- Muestra el nombre del servicio, la fuente, el número de sensores, el intervalo de muestreo, la ejecución como administrador, PawnIO, la última lectura correcta y el último error si existe.
+- Avisa cuando falta el servicio, cuando no se ejecuta como administrador o cuando PawnIO no está instalado.
+- El botón Actualizar repite la consulta cuando el usuario lo decide.
+
+### Emparejar
+
+- El usuario elige los permisos que tendrá el móvil: monitorización, archivos y limpieza. Debe quedar al menos uno.
+- El QR se crea al pulsar **Generar código QR**, no automáticamente al abrir la pestaña. Así se pueden elegir los permisos antes de crear la sesión temporal. Esta decisión sustituye la idea inicial de T05 de crear la sesión al abrir la pantalla.
+- El QR contiene exactamente el JSON de `PairingStartResult.QrPayloadJson` y se dibuja como vector para que los módulos se mantengan nítidos.
+- Se muestra una cuenta atrás de dos minutos. La sesión es de un solo uso y admite cinco intentos.
+- Mientras el QR está visible, el agente consulta la lista de dispositivos cada segundo. Cuando aparece un identificador nuevo, confirma el emparejamiento y muestra el nombre del dispositivo.
+- Si la API no está activa, o si la red deja de ser válida, el botón se desactiva y se muestra el motivo. Un QR visible se retira.
+- La sesión se cancela al pulsar Cancelar, al caducar, al cambiar de pestaña, al minimizar la ventana o al ocultarla en la bandeja.
+- Los errores se muestran en español y en la propia pestaña; no se enseña el detalle técnico de la excepción.
+
+### Dispositivos
+
+- Lista los dispositivos activos y revocados con su nombre, permisos, fecha de emparejamiento y fecha de revocación.
+- El botón Revocar pide confirmación antes de marcar el dispositivo como inactivo. La API rechazará desde ese momento su token.
+- Incluye estados de carga, lista vacía y error.
+- El token y su hash no se muestran en la interfaz.
+
+### Red
+
+- Muestra la interfaz privada elegida, su dirección IPv4, el perfil de Windows, el firewall, la API, la dirección HTTPS y mDNS.
+- El perfil de red se elige automáticamente. No hay selector de interfaz ni puerto editable: la API usa el puerto fijo 54444 y la misma comprobación de interfaz privada de T05.
+- El botón Comprobar red fuerza una evaluación inmediata.
+- Muestra la huella SHA-256 y la caducidad del certificado TLS.
+- Regenerar certificado pide confirmación, detiene la API, revoca todos los dispositivos, borra el certificado anterior y crea uno nuevo si la red sigue siendo válida. Todos los móviles tendrán que emparejarse de nuevo.
+
+## Vigilancia de red y certificado
+
+El runtime evalúa la red y el firewall al arrancar y cada cinco segundos mientras la aplicación está abierta:
+
+- Si la red deja de ser privada o el firewall deja de estar activo, detiene la API y mDNS, cancela la sesión de emparejamiento y explica el motivo en Estado y Red.
+- Si vuelve una red válida, reinicia la API y mDNS sin cambiar los dispositivos guardados.
+- Si la sonda de red falla de forma inesperada, se falla cerrado: la API y mDNS se detienen y se muestra un error. Cuando la sonda vuelve a responder, el vigilante reanuda la exposición si la red es válida.
+- Un fallo al publicar mDNS no impide usar la API por dirección IP; queda como aviso visible.
+- La regeneración del certificado está cubierta por una prueba que empareja un dispositivo, rota el certificado y comprueba que el dispositivo queda revocado y que la huella cambia.
+
+## Cómo está organizado
+
+- `src/pc/DesktopAgent/AgentRuntime.cs`: ciclo de vida de la API, certificado, mDNS, dispositivos, red y vigilante.
+- `src/pc/DesktopAgent/App.xaml` y `App.xaml.cs`: recursos visuales, arranque, bandeja y cierre ordenado.
+- `src/pc/DesktopAgent/MainWindow.xaml` y `MainWindow.xaml.cs`: ventana principal, pestañas y comportamiento de ocultar/minimizar.
+- `src/pc/DesktopAgent/Ui/ViewModels`: estado de cada pestaña, comandos y refresco.
+- `src/pc/DesktopAgent/Ui/Views`: interfaz XAML de Estado, Emparejar, Dispositivos y Red.
+- `src/pc/DesktopAgent/Ui/Services`: QR vectorial, estado del servicio de sensores, diálogos y bandeja.
+
+La interfaz WPF no tiene pruebas automatizadas de clics. Las pruebas unitarias cubren el runtime (incluida la vigilancia de red y el cambio de certificado) y la generación de la geometría del QR; las pestañas se comprueban a mano durante la validación de T06. El emparejamiento completo con un móvil se probará cuando exista la app Android de T08.
+
+## Comprobaciones
+
+Con la toolchain cargada:
+
+```powershell
+dotnet format .\src\pc\ControlPc.sln --verify-no-changes
+dotnet build .\src\pc\ControlPc.sln -c Release --no-restore -warnaserror
+dotnet test .\src\pc\ControlPc.sln -c Release --no-build --no-restore
+```
+
+En T06 las pruebas del PC pasan a 107: 50 de SensorService, 12 de SensorProbe, 11 de Core y 34 de DesktopAgent.
+
+## Límites conocidos
+
+- No hay app Android que fije la huella del certificado y escanee el QR; el teléfono no puede completar el emparejamiento todavía.
+- La regla de firewall restringida al perfil privado y a la subred local se añade en T18. T06 sigue exigiendo que el firewall esté activado, pero no crea reglas.
+- El agente no se inicia con Windows ni se instala como servicio; eso corresponde a T18.
+- No se exportan diagnósticos ni registros desde la interfaz en esta tarea.

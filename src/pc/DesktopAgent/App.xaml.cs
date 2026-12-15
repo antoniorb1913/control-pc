@@ -1,42 +1,128 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using ControlPc.Core;
+using ControlPc.DesktopAgent.Ui;
+using ControlPc.DesktopAgent.Ui.Services;
+using ControlPc.DesktopAgent.Ui.ViewModels;
+using Application = System.Windows.Application;
+using MessageBox = System.Windows.MessageBox;
 
 namespace ControlPc.DesktopAgent;
 
+[SuppressMessage(
+    "Design",
+    "CA1001:Types that own disposable fields should be disposable",
+    Justification = "WPF libera el runtime, la bandeja y el view model en OnExit.")]
 public partial class App : Application
 {
-    internal AgentRuntime? Runtime { get; private set; }
+    private AgentRuntime? _runtime;
+    private MainViewModel? _viewModel;
+    private MainWindow? _window;
+    private TrayIconService? _tray;
+    private bool _exitRequested;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-
-        var window = new MainWindow();
-        MainWindow = window;
-        window.Show();
-
-        var runtime = new AgentRuntime();
-        Runtime = runtime;
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
         try
         {
-            await runtime.StartAsync(CancellationToken.None);
+            var runtime = new AgentRuntime();
+            _runtime = runtime;
+            var viewModel = new MainViewModel(runtime, new WpfDialogService(), new SensorStatusService());
+            _viewModel = viewModel;
+            _window = new MainWindow(viewModel);
+            _window.HiddenToTray += OnWindowHiddenToTray;
+            MainWindow = _window;
+            _window.Show();
+
+            _runtime.StatusChanged += OnRuntimeStatusChangedForTray;
+            _tray = new TrayIconService(
+                openMain: () => _window?.ShowWindow(),
+                openStatus: () => _window?.ShowPage(MainPage.Status),
+                openPairing: () => _window?.ShowPage(MainPage.Pairing),
+                exit: RequestExit);
+            _tray.UpdateApiStatus(false);
+
+            try
+            {
+                await runtime.StartAsync(CancellationToken.None);
+            }
+            catch (Exception exception)
+            {
+                if (_exitRequested)
+                {
+                    return;
+                }
+
+                viewModel.MarkRuntimeStartFailed(exception.Message);
+                return;
+            }
+
+            if (_exitRequested)
+            {
+                return;
+            }
+
+            await viewModel.MarkRuntimeStartedAsync();
         }
         catch (Exception exception)
         {
-            Runtime = null;
+            if (_exitRequested)
+            {
+                return;
+            }
+
             MessageBox.Show(
-                $"No se pudo iniciar el agente local.\n\n{exception.Message}",
+                $"No se pudo iniciar Control PC.\n\n{exception.Message}",
                 ProductInfo.DisplayName,
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
+            RequestExit();
         }
+    }
+
+    internal void RequestExit()
+    {
+        if (_exitRequested)
+        {
+            return;
+        }
+
+        _exitRequested = true;
+        _window?.AllowClose();
+        Shutdown();
+    }
+
+    protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+    {
+        _window?.AllowClose();
+        base.OnSessionEnding(e);
+        RequestExit();
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
-        var runtime = Runtime;
-        Runtime = null;
+        if (_runtime is not null)
+        {
+            _runtime.StatusChanged -= OnRuntimeStatusChangedForTray;
+        }
+
+        if (_window is not null)
+        {
+            _window.HiddenToTray -= OnWindowHiddenToTray;
+        }
+
+        _tray?.Dispose();
+        _tray = null;
+
+        var viewModel = _viewModel;
+        _viewModel = null;
+        viewModel?.Dispose();
+
+        var runtime = _runtime;
+        _runtime = null;
 
         if (runtime is not null)
         {
@@ -64,5 +150,24 @@ public partial class App : Application
         }
 
         base.OnExit(e);
+    }
+
+    private void OnWindowHiddenToTray(object? sender, EventArgs eventArgs)
+    {
+        _tray?.NotifyHiddenToTray();
+    }
+
+    private void OnRuntimeStatusChangedForTray(object? sender, EventArgs eventArgs)
+    {
+        var isRunning = _runtime?.IsApiRunning ?? false;
+
+        if (Dispatcher.CheckAccess())
+        {
+            _tray?.UpdateApiStatus(isRunning);
+        }
+        else
+        {
+            Dispatcher.BeginInvoke(() => _tray?.UpdateApiStatus(isRunning));
+        }
     }
 }

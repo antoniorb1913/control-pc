@@ -1,0 +1,152 @@
+<UserControl x:Class="ControlPc.DesktopAgent.Ui.Views.PairingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="650"
+             d:DesignWidth="900">
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
+            <TextBlock Style="{StaticResource PageTitleTextStyle}"
+                       Text="Emparejar un móvil" />
+            <TextBlock Margin="0,4,0,18"
+                       Style="{StaticResource MutedTextStyle}"
+                       Text="Genera un código QR temporal y escanéalo con la app de Control PC. El código solo es válido mientras esta pantalla permanece abierta." />
+
+            <Border Style="{StaticResource WarningBorderStyle}"
+                    Visibility="{Binding RuntimeWarning, Converter={StaticResource StringToVisibility}}">
+                <TextBlock Style="{StaticResource WarningTextStyle}"
+                           Text="{Binding RuntimeWarning}" />
+            </Border>
+
+            <Border Style="{StaticResource CardBorderStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="28" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0"
+                                HorizontalAlignment="Center">
+                        <Border Width="340"
+                                Height="340"
+                                Padding="20"
+                                Background="White"
+                                BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8">
+                            <Grid>
+                                <Path Data="{Binding QrGeometry}"
+                                      Fill="#111827"
+                                      Stretch="Uniform"
+                                      Visibility="{Binding HasQr, Converter={StaticResource BoolToVisibility}}" />
+                                <TextBlock HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           MaxWidth="220"
+                                           Style="{StaticResource MutedTextStyle}"
+                                           Text="{Binding PlaceholderText}"
+                                           TextAlignment="Center"
+                                           Visibility="{Binding ShowQrPlaceholder, Converter={StaticResource BoolToVisibility}}" />
+                            </Grid>
+                        </Border>
+                        <StackPanel Margin="0,14,0,0"
+                                    HorizontalAlignment="Center"
+                                    Orientation="Horizontal"
+                                    Visibility="{Binding IsPairingActive, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock VerticalAlignment="Center"
+                                       Style="{StaticResource MutedTextStyle}"
+                                       Text="Caduca en " />
+                            <TextBlock FontFamily="Consolas"
+                                       FontSize="16"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextBrush}"
+                                       Text="{Binding CountdownText}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Style="{StaticResource SectionTitleTextStyle}"
+                                   Text="Permisos de este dispositivo" />
+                        <TextBlock Margin="0,6,0,14"
+                                   Style="{StaticResource MutedTextStyle}"
+                                   Text="El móvil recibirá un token propio. Puedes conceder solo los permisos que necesite." />
+
+                        <CheckBox Margin="0,0,0,2"
+                                  Content="Monitorización"
+                                  IsChecked="{Binding AllowMonitor, Mode=TwoWay}"
+                                  IsEnabled="{Binding CanEditPermissions}" />
+                        <TextBlock Margin="22,0,0,10"
+                                   Style="{StaticResource MutedTextStyle}"
+                                   Text="Ver sensores, temperaturas, cargas y estado del PC." />
+
+                        <CheckBox Margin="0,0,0,2"
+                                  Content="Archivos"
+                                  IsChecked="{Binding AllowFiles, Mode=TwoWay}"
+                                  IsEnabled="{Binding CanEditPermissions}" />
+                        <TextBlock Margin="22,0,0,10"
+                                   Style="{StaticResource MutedTextStyle}"
+                                   Text="Explorar las carpetas autorizadas y transferir archivos." />
+
+                        <CheckBox Margin="0,0,0,2"
+                                  Content="Limpieza"
+                                  IsChecked="{Binding AllowCleanup, Mode=TwoWay}"
+                                  IsEnabled="{Binding CanEditPermissions}" />
+                        <TextBlock Margin="22,0,0,0"
+                                   Style="{StaticResource MutedTextStyle}"
+                                   Text="Preparar y ejecutar limpiezas de papelera y temporales permitidos." />
+
+                        <TextBlock Margin="0,8,0,0"
+                                   Style="{StaticResource WarningTextStyle}"
+                                   Text="{Binding PermissionHint}"
+                                   Visibility="{Binding PermissionHint, Converter={StaticResource StringToVisibility}}" />
+
+                        <StackPanel Margin="0,18,0,0" Orientation="Horizontal">
+                            <Button Style="{StaticResource PrimaryButtonStyle}"
+                                    Command="{Binding GenerateCommand}"
+                                    Content="Generar código QR" />
+                            <Button Margin="10,0,0,0"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding CancelCommand}"
+                                    Content="Cancelar" />
+                        </StackPanel>
+
+                        <Border Margin="0,18,0,0"
+                                Style="{StaticResource ErrorBorderStyle}"
+                                Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibility}}">
+                            <TextBlock Style="{StaticResource ErrorTextStyle}"
+                                       Text="{Binding ErrorMessage}" />
+                        </Border>
+                        <Border Margin="0,18,0,0"
+                                Style="{StaticResource SuccessBorderStyle}"
+                                Visibility="{Binding StatusMessage, Converter={StaticResource StringToVisibility}}">
+                            <TextBlock Style="{StaticResource SuccessTextStyle}"
+                                       Text="{Binding StatusMessage}" />
+                        </Border>
+                        <Border Margin="0,18,0,0"
+                                Style="{StaticResource WarningBorderStyle}"
+                                Visibility="{Binding PollingWarning, Converter={StaticResource StringToVisibility}}">
+                            <TextBlock Style="{StaticResource WarningTextStyle}"
+                                       Text="{Binding PollingWarning}" />
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Margin="0,16,0,0" Style="{StaticResource CardBorderStyle}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleTextStyle}"
+                               Text="Cómo funciona" />
+                    <TextBlock Margin="0,10,0,0"
+                               Style="{StaticResource BodyTextStyle}"
+                               Text="El QR contiene la dirección local del PC, el puerto, la huella del certificado TLS, un identificador de sesión y un código temporal. El PC decide los permisos y solo entrega el token cuando el móvil completa el emparejamiento." />
+                    <TextBlock Margin="0,8,0,0"
+                               Style="{StaticResource MutedTextStyle}"
+                               Text="El código caduca a los dos minutos, solo se puede usar una vez y admite cinco intentos. Si cierras esta pestaña, minimizas la ventana o la ocultas en la bandeja, la sesión se cancela." />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

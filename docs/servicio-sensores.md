@@ -41,7 +41,7 @@ El host usa `Microsoft.Extensions.Hosting.WindowsServices` con el nombre de serv
 - **Tamaño máximo:** 4096 bytes por petición y 2 MiB por respuesta.
 - **Solo lectura funcional:** las únicas órdenes disponibles consultan catálogo, instantánea y estado. No hay comandos de escritura, de ventiladores ni de archivos.
 
-El servicio no abre puertos y la ACL está pensada para sesiones interactivas locales, no para clientes de red. El agente de escritorio (T05/T06) abrirá una conexión local.
+El servicio no abre puertos y la ACL está pensada para sesiones interactivas locales, no para clientes de red. El agente de escritorio abre una conexión local desde T06 para consultar el estado del servicio.
 
 ### Formato
 
@@ -170,7 +170,7 @@ La sonda de T03 veía 511 sensores sin filtrar; la diferencia principal son los 
 
 - No hay instalador ni arranque automático permanente; T18.
 - No hay historial ni suscripciones; T10 y T07.
-- El agente de escritorio aún no consume el pipe; T05/T06.
+- El agente de escritorio ya consulta el estado del pipe para la pestaña Estado desde T06; las lecturas y el historial se consumirán en T07/T10.
 - La fuente es solo LibreHardwareMonitor; no hay proveedores adicionales.
 - Sin pasarela IPv4 no se publican sensores de red.
 - El ACL permite a cualquier usuario de una sesión interactiva local; el PC es de un solo usuario. La frontera real frente a la red será el agente y el firewall de T05/T18.
