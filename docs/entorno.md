@@ -1,37 +1,93 @@
 # Entorno de desarrollo
 
-Estado del PC comprobado el **15 de diciembre de 2026**. Las versiones exactas se fijarán al instalar las herramientas en la tarea T02.
+Estado del PC comprobado después de T02, el **15 de diciembre de 2026**.
 
-| Herramienta | Estado actual | Previsión |
+## Herramientas instaladas
+
+| Herramienta | Versión / estado | Ubicación o notas |
 |---|---|---|
-| Windows 11 Pro | Instalado | Correcto |
+| Windows 11 Pro | Instalado | PC de desarrollo |
 | Git | 2.55.0.windows.5 | Correcto |
-| .NET SDK | No hay ningún SDK instalado; sí hay runtimes 8.0.29 y 9.0.19 | Instalar .NET 10 LTS SDK en T02 |
-| Java | Hay un JRE 8 (`java 1.8.0_501`) en el PATH, sin `javac` | No sirve para Android; usar el JDK que incluye Android Studio o un JDK compatible en T02 |
-| Android SDK / adb | No instalados; `ANDROID_HOME` y `ANDROID_SDK_ROOT` vacíos | Instalar Android Studio y el SDK en T02 |
+| .NET SDK | 10.0.405 | Instalación local en `%LOCALAPPDATA%\Programs\dotnet`; la instalación global solo tiene runtimes 8.0.29 y 9.0.19 |
+| JDK | Eclipse Temurin 21.0.13.1+2 | `%LOCALAPPDATA%\Programs\Eclipse Adoptium\jdk-21.0.13.1+2`; el JRE 8 global sigue en el PATH, pero no se usa para el proyecto |
+| Android SDK | Command-line tools 24.0; platform-tools 37.0.3; plataforma Android 37.2; build-tools 36.0.0 | `%LOCALAPPDATA%\Android\Sdk`; licencias aceptadas; `ANDROID_HOME` y `ANDROID_SDK_ROOT` definidos |
+| Android Studio | No instalado | Opcional: el proyecto se compila con Gradle desde PowerShell |
+| Gradle | 9.9.4 mediante wrapper | Distribución verificada con SHA-256 en `gradle-wrapper.properties` |
 | Móvil Android de pruebas | Por confirmar versión y depuración USB | Se usará el móvil real |
 | PawnIO | No instalado | Solo se instalará en T03/T04, con consentimiento explícito |
 | Inno Setup o WiX | Pendiente de decisión | Se decide en ADR dentro de T18 |
 
-## Instalación prevista (T02)
+## Instalación local sin administrador
 
-1. **.NET 10 LTS SDK** desde la página oficial de [descargas de .NET](https://dotnet.microsoft.com/download).
-2. **Android Studio** desde la página oficial de [Android Studio](https://developer.android.com/studio), incluyendo Android SDK, platform-tools y el JDK que distribuye.
-3. Configurar `ANDROID_HOME` (o `local.properties` del proyecto Android) y `JAVA_HOME` si hace falta usar el JDK fuera de Android Studio.
-4. Verificar las herramientas en una terminal nueva de PowerShell:
+La sesión de trabajo no tenía privilegios de administrador, así que .NET SDK, JDK y Android SDK se instalaron en el perfil del usuario. No se modificó la instalación global de .NET ni el JRE 8.
+
+En cada terminal nueva de PowerShell hay que cargar las herramientas locales:
 
 ```powershell
-dotnet --list-sdks
-java -version
+. .\scripts\use-toolchain.ps1
+```
+
+El punto inicial es obligatorio para que la carga afecte a la terminal actual. El script pone delante de `PATH` el SDK de .NET, el JDK 21, `adb` y `sdkmanager`, y define `JAVA_HOME`, `ANDROID_HOME` y `ANDROID_SDK_ROOT`.
+
+Motivo: Windows antepone las entradas de `PATH` de todo el sistema a las del usuario. El `dotnet` global de `C:\Program Files\dotnet` no tiene SDK y el `java` global es el JRE 8, así que no basta con añadir las herramientas nuevas al `PATH` de usuario. `JAVA_HOME`, `ANDROID_HOME`, `ANDROID_SDK_ROOT`, `platform-tools` y `cmdline-tools` sí quedaron guardados en el entorno de usuario; `.NET` y el JDK se cargan con el script.
+
+## Versiones fijadas
+
+| Componente | Versión |
+|---|---|
+| .NET SDK | 10.0.405 en `global.json` (`rollForward: latestPatch`) |
+| Paquetes NuGet del PC | Microsoft.Extensions.Hosting 10.0.16; xUnit 2.9.3; Microsoft.NET.Test.Sdk 17.14.1; xunit.runner.visualstudio 3.1.4 |
+| JDK | 21.0.13.1 |
+| Gradle | 9.9.4 (wrapper) |
+| Android Gradle Plugin | 9.5.3 |
+| Kotlin / Compose Compiler Plugin | 2.5.0 |
+| Compose BOM | 2026.12.00 |
+| Android compileSdk / targetSdk / minSdk | 37.2 / 37 / 26 |
+| AndroidX Activity Compose | 1.13.0 |
+| Pruebas Android | JUnit 4.13.2; androidx.test.ext:junit 1.3.0; Espresso 3.7.0; Compose UI Test de la BOM |
+| ktlint Gradle Plugin | 15.0.1 |
+| detekt | 2.0.0-alpha.8 (pre-release; es la línea compatible con Kotlin 2.5 y AGP 9) |
+| Paquetes Android SDK | platform-tools 37.0.3; platforms;android-37.2; build-tools 36.0.0 |
+
+## Verificación
+
+Con la toolchain cargada:
+
+```powershell
+. .\scripts\use-toolchain.ps1
+dotnet --version
+javac -version
 adb version
 git --version
 ```
 
-Resultado esperado: aparece un SDK 10.x de .NET, la versión de Java compatible con el proyecto Android, la versión de adb y Git 2.55 o superior.
+Resultados esperados: `10.0.405`, `javac 21.0.13.1`, una versión de `adb` 1.0.41 y Git 2.55.0 o superior.
+
+Comprobaciones del proyecto desde la raíz:
+
+```powershell
+dotnet format .\src\pc\ControlPc.sln --verify-no-changes
+dotnet build .\src\pc\ControlPc.sln -c Release -warnaserror
+dotnet test .\src\pc\ControlPc.sln -c Release --no-build
+
+Push-Location .\src\android
+.\gradlew.bat --no-daemon :app:ktlintCheck :app:detekt :app:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
+Pop-Location
+```
+
+La CI del repositorio ejecuta comprobaciones equivalentes en Windows y Ubuntu.
+
+## Instalación realizada
+
+- **.NET SDK:** descargado con el script oficial `dotnet-install.ps1` (canal 10.0, calidad GA) en `%LOCALAPPDATA%\Programs\dotnet`.
+- **JDK:** descargado el ZIP oficial de Eclipse Temurin 21 para Windows y extraído en `%LOCALAPPDATA%\Programs\Eclipse Adoptium`.
+- **Android SDK:** descargadas las command-line tools oficiales (compilación 15859902) en `%LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest`; se aceptaron las licencias y se instalaron `platform-tools`, `platforms;android-37.2` y `build-tools;36.0.0`.
+- **Gradle:** se generó el wrapper 9.9.4 y se fijó el SHA-256 de la distribución.
+
+Los enlaces oficiales de descarga son [descargas de .NET](https://dotnet.microsoft.com/download), [Eclipse Temurin](https://adoptium.net/) y [Android Studio / command-line tools](https://developer.android.com/studio).
 
 ## Notas
 
-- No se instalará software nuevo durante T01. T01 solo documenta el entorno y prepara la estructura.
+- No se instaló Android Studio; el proyecto compila con Gradle desde PowerShell. Android Studio puede instalarse más adelante si se necesita depurar o usar el emulador.
 - No se instalará PawnIO ni ningún driver de kernel hasta disponer de una tarea de sensores aprobada. La instalación pedirá permisos de administrador de forma explícita.
 - Para el MVP no es obligatorio usar un emulador de Android; las pruebas se harán en el móvil físico.
-- Los comandos de calidad del proyecto (dotnet format, ktlint, detekt, Android Lint) se configuran en T02.

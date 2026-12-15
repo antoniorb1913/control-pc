@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pc:
+    name: PC (.NET)
+    runs-on: windows-latest
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v7
+
+      - name: Configurar .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restaurar dependencias
+        run: dotnet restore src/pc/ControlPc.sln
+
+      - name: Comprobar formato
+        run: dotnet format src/pc/ControlPc.sln --verify-no-changes --no-restore
+
+      - name: Compilar
+        run: dotnet build src/pc/ControlPc.sln -c Release --no-restore -warnaserror
+
+      - name: Ejecutar pruebas
+        run: dotnet test src/pc/ControlPc.sln -c Release --no-build --no-restore
+
+  android:
+    name: Android (Kotlin)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v7
+
+      - name: Configurar JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-37.2 build-tools;36.0.0"
+
+      - name: Comprobar calidad y compilar
+        working-directory: src/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain :app:ktlintCheck :app:detekt :app:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest

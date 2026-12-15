@@ -2,7 +2,7 @@
 
 Aplicación personal para monitorizar el hardware de un PC Windows y gestionar sus archivos y limpieza desde un móvil Android fijo en el escritorio, conectado a la misma red local.
 
-> **Estado:** fase de fundaciones. Todavía no hay aplicación funcional. "Control PC" es el nombre provisional.
+> **Estado:** esqueleto técnico inicial. Todavía no hay funcionalidad de producto. "Control PC" es el nombre provisional.
 
 ## Alcance del MVP
 
@@ -42,11 +42,33 @@ El servicio de sensores usa LibreHardwareMonitor y PawnIO. El móvil se empareja
 ## Requisitos
 
 - PC con Windows 11.
-- .NET 10 LTS SDK.
-- Android Studio con Android SDK y un móvil Android real para las pruebas.
+- .NET SDK 10.0.405.
+- JDK 21 y Android SDK (plataforma 37.2 y build-tools 36.0.0). Android Studio es opcional.
+- Un móvil Android real para las pruebas.
 - Git.
 
-El estado actual y los pasos de instalación están en [docs/entorno.md](docs/entorno.md). La instalación de las herramientas se hará y verificará en la tarea T02.
+El entorno ya está instalado en este PC. En cada terminal nueva de PowerShell, carga las herramientas locales con:
+
+```powershell
+. .\scripts\use-toolchain.ps1
+```
+
+El detalle de rutas, versiones fijadas y cómo se instaló está en [docs/entorno.md](docs/entorno.md).
+
+## Desarrollo y comprobaciones
+
+Con las herramientas cargadas, desde la raíz del repositorio:
+
+```powershell
+dotnet format .\src\pc\ControlPc.sln --verify-no-changes
+dotnet test .\src\pc\ControlPc.sln -c Release
+
+Push-Location .\src\android
+.\gradlew.bat :app:ktlintCheck :app:detekt :app:lintDebug :app:testDebugUnitTest :app:assembleDebug
+Pop-Location
+```
+
+El [workflow de CI](.github/workflows/ci.yml) ejecuta estas comprobaciones y la compilación de la prueba instrumentada de Android en cada push a `main` y en cada PR.
 
 ## Seguridad y privacidad
 
@@ -54,6 +76,6 @@ El proyecto se trata como si fuera público aunque solo se use en la red local. 
 
 ## Repositorio
 
-Repositorio privado y de uso personal. Todos los derechos reservados; no tiene licencia pública.
+Repositorio público y de uso personal. Todos los derechos reservados; no tiene licencia abierta.
 
 Las ramas, commits, push y PRs los hace el usuario. El flujo completo está en [AGENTS.md](AGENTS.md), apartado 6.

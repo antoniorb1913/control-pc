@@ -41,16 +41,17 @@ El MVP cubre monitorización en tiempo real (temperaturas, cargas, frecuencias, 
 
 | Capa | Tecnología | Versión |
 |---|---|---|
-| Servicio de sensores (PC) | C#/.NET + LibreHardwareMonitor + PawnIO | .NET 10 LTS; LHM y PawnIO fijados en la tarea de fundaciones |
-| Agente de escritorio | C#/.NET + WPF + ASP.NET Core/Kestrel | .NET 10 LTS |
-| Cliente móvil | Kotlin + Jetpack Compose + Material 3 | Versiones estables fijadas en `gradle/libs.versions.toml` |
-| Datos | SQLite en modo WAL | SQLite 3; paquete fijado en la tarea de fundaciones |
+| Servicio de sensores (PC) | C#/.NET + LibreHardwareMonitor + PawnIO | .NET SDK 10.0.405 (`global.json`); LHM y PawnIO se fijan en T03/T04 |
+| Agente de escritorio | C#/.NET + WPF + ASP.NET Core/Kestrel | .NET SDK 10.0.405 |
+| Herramientas Android | JDK + Android SDK | JDK 21.0.13.1; plataforma Android 37.2; build-tools 36.0.0 |
+| Cliente móvil | Kotlin + Jetpack Compose + Material 3 | Kotlin 2.5.0; AGP 9.5.3; Gradle 9.9.4; Compose BOM 2026.12.00; compileSdk 37.2 |
+| Datos | SQLite en modo WAL | SQLite 3; paquete se fija en T10 |
 | Contrato y transporte | REST/JSON + WebSocket binario con Protobuf sobre TLS | API `/api/v1`; Proto3; TLS 1.2 o superior |
-| Tests PC | **xUnit** + `HttpClient` / `WebApplicationFactory` | Según .NET 10 LTS |
-| Tests Android | JUnit + Compose UI Test | Según versiones fijadas en Gradle |
-| Calidad | `dotnet format`, analizadores .NET, `ktlint`, `detekt`, Android Lint | Configurados en la tarea de fundaciones |
-| CI | GitHub Actions (Windows y Ubuntu) | Configurada en la tarea de fundaciones |
-| Instalador | Inno Setup o WiX | Decisión pendiente en ADR |
+| Tests PC | **xUnit** + `HttpClient` / `WebApplicationFactory` | xUnit 2.9.3; Microsoft.NET.Test.Sdk 17.14.1 |
+| Tests Android | JUnit + Compose UI Test | JUnit 4.13.2; androidx.test.ext:junit 1.3.0; Compose BOM 2026.12.00 |
+| Calidad | `dotnet format`, analizadores .NET, `ktlint`, `detekt`, Android Lint | ktlint plugin 15.0.1; detekt 2.0.0-alpha.8; configurados en T02 |
+| CI | GitHub Actions (Windows y Ubuntu) | Configurada en T02 |
+| Instalador | Inno Setup o WiX | Decisión pendiente en ADR (T18) |
 
 ### 2.2. Por qué este stack y no otro
 
@@ -58,6 +59,8 @@ El MVP cubre monitorización en tiempo real (temperaturas, cargas, frecuencias, 
 - **WPF y no WinUI 3 o Electron.** WPF es maduro, ligero y tiene integración sencilla con la bandeja del sistema. La UI de escritorio es principalmente configuración, estado y emparejamiento; el panel principal está en el móvil. WinUI 3 solo se reconsideraría si WPF se queda corto. Electron se descarta por peso.
 - **Dos procesos y no uno elevado.** El servicio de sensores es el único que necesita administrador; el agente que atiende la red, los archivos y la interfaz corre con permisos normales. Así se reduce el daño posible de un fallo.
 - **Kotlin + Compose y no Flutter en el MVP.** El cliente es Android por ahora. Kotlin/Compose da integración directa con servicio en primer plano, notificaciones locales, Keystore, TLS, widgets y el sistema de archivos. El protocolo y la API son independientes del cliente, así que un futuro cliente iOS no obliga a rehacer el servidor.
+- **Kotlin 2.5.0, Gradle 9.9.4 y AGP 9.5.3.** Es la combinación actual compatible con `compileSdk` 37.2 y Compose BOM 2026.12.00. Kotlin se integra con AGP 9 (built-in Kotlin), por lo que no se aplica el antiguo plugin `kotlin-android`.
+- **ktlint y detekt 2.0.0-alpha.8.** ktlint cubre el formato y detekt el análisis estático. Detekt 2.0 sigue en pre-release, pero es la línea compatible con Kotlin 2.5 y AGP 9; 1.23.8 no soporta este toolchain. La versión queda fijada y cualquier actualización se prueba antes.
 - **LibreHardwareMonitor + PawnIO y no un driver propio ni WinRing0.** LHM es la base mantenida para leer hardware y PawnIO sustituye a WinRing0. No se escribe un driver de kernel propio.
 - **SQLite y no un servidor de base de datos.** Todo es local, de un solo usuario y un solo PC. No hay que administrar un servicio extra.
 - **REST/JSON + WebSocket con Protobuf y no solo JSON para todo.** La telemetría en vivo viaja en binario y por delta; la configuración, el emparejamiento, los archivos y las operaciones administrativas quedan en REST, más fácil de depurar y de versionar.
@@ -89,41 +92,50 @@ Agente de escritorio (WPF + Kestrel, usuario normal)
 control-pc/
 ├── AGENTS.md
 ├── README.md
+├── global.json
+├── Directory.Build.props
+├── Directory.Packages.props
 ├── docs/
 │   ├── tareas.md
 │   ├── HISTORIAL.md
-│   ├── architecture.md
-│   ├── protocol.md
-│   ├── security.md
+│   ├── entorno.md
+│   ├── architecture.md          # se completa en T19
+│   ├── protocol.md              # se completa en T07/T19
+│   ├── security.md              # se completa en T19
 │   └── adr/
 ├── protocol/
 │   └── controlpc/v1/
 ├── src/
 │   ├── pc/
 │   │   ├── ControlPc.sln
-│   │   ├── Directory.Build.props
-│   │   ├── Directory.Packages.props
+│   │   ├── Core/
 │   │   ├── SensorService/
-│   │   ├── DesktopAgent/
-│   │   └── Shared/
+│   │   └── DesktopAgent/
 │   └── android/
 │       ├── settings.gradle.kts
-│       ├── gradle/libs.versions.toml
+│       ├── build.gradle.kts
+│       ├── gradle.properties
+│       ├── gradlew
+│       ├── gradlew.bat
+│       ├── gradle/
+│       │   ├── libs.versions.toml
+│       │   └── wrapper/
+│       ├── config/detekt/detekt.yml
 │       └── app/
 ├── tests/
 │   └── pc/
-│       ├── SensorService.Tests/
-│       ├── DesktopAgent.Tests/
-│       └── IntegrationTests/
+│       └── Core.Tests/
 ├── scripts/
-├── installer/              # se crea al llegar a la tarea del instalador
+│   └── use-toolchain.ps1
+├── installer/                   # se crea al llegar a T18
 ├── .github/
-│   └── workflows/
+│   └── workflows/ci.yml
 ├── .editorconfig
+├── .gitattributes
 └── .gitignore
 ```
 
-Las pruebas Android viven en las rutas estándar de Gradle dentro de `src/android/app` (`src/test` y `src/androidTest`). El código generado a partir de los `.proto` no se edita a mano. No se crean directorios nuevos fuera de este árbol sin actualizar este archivo.
+Las pruebas Android viven en las rutas estándar de Gradle dentro de `src/android/app` (`src/test` y `src/androidTest`). En `tests/pc/Core.Tests` están las pruebas actuales; los proyectos de prueba de SensorService, DesktopAgent e integración se añadirán en T04–T06 cuando exista lógica que probar. El código generado a partir de los `.proto` no se edita a mano. No se crean directorios nuevos fuera de este árbol sin actualizar este archivo.
 
 ---
 
@@ -167,6 +179,7 @@ Aunque sea de uso personal y solo se use en la red local, se trata como si fuese
 - Los secretos se guardan con DPAPI en Windows y Android Keystore en el móvil. Nunca se escriben en logs, errores, capturas ni repositorios.
 - Los logs son estructurados y no incluyen tokens, contraseñas, contenido de archivos ni rutas completas innecesarias. La auditoría de operaciones destructivas es local.
 - No hay telemetría, analítica ni servicios de terceros. Las dependencias se fijan con lockfile y se revisan por licencia y procedencia. LibreHardwareMonitor es MPL 2.0: sus avisos se conservan y se cumple la licencia si se distribuye.
+- El repositorio de GitHub es público por decisión del usuario. Ningún secreto, IP privada, nombre de equipo, ruta personal ni captura con datos reales puede entrar en código, documentación, tests o ejemplos.
 - Cualquier necesidad que no pueda cumplirse sin romper estas reglas se detiene y se consulta al usuario. El modelo de amenazas se documenta en `docs/security.md`.
 
 ---
@@ -184,7 +197,7 @@ Lo que se espera de cada archivo que se escriba, como lo haría alguien con 20 a
 - **Pruebas de verdad.** La lógica nueva tiene pruebas unitarias. Un arreglo incluye una prueba que reproduce el fallo. La API y el protocolo tienen pruebas de contrato. Las pruebas unitarias no dependen de hardware real; lo que toca hardware o interfaz se comprueba a mano y se documenta.
 - **Dependencias justificadas.** Versionadas, con lockfile y licencia revisada. Nada de librerías para lo que ya resuelve la plataforma. Los clientes generados de Protobuf no se editan a mano.
 - **Sin restos.** No se deja código muerto, comentado, `TODO` sin tarea asociada, logs de depuración ni datos de ejemplo en producción. No se añaden microservicios, colas, brokers ni bases de datos extra sin necesidad real.
-- **Formato y análisis estático.** En el PC, `dotnet format --verify-no-changes`, compilación sin warnings y `dotnet test` deben pasar limpios; los warnings se tratan como errores. En Android, `ktlintCheck`, `detekt`, `lintDebug` y `testDebugUnitTest` deben pasar limpios. Los comandos exactos se configuran en la tarea de fundaciones y quedan documentados en el README.
+- **Formato y análisis estático.** En el PC, `dotnet format --verify-no-changes`, compilación sin warnings y `dotnet test` deben pasar limpios; los warnings se tratan como errores. En Android, `ktlintCheck`, `detekt`, `lintDebug` y `testDebugUnitTest` deben pasar limpios; Android Lint trata los warnings como errores. Los comandos exactos están configurados en T02 y documentados en el README.
 - **Calidad visible.** La interfaz está en español, tiene estados de carga, vacío, error y desconectado, y no muestra códigos de error crudos al usuario.
 - **Integración continua.** Cada PR ejecuta compilación, lint y tests de PC y Android en GitHub Actions. Una PR no se fusiona con la CI en rojo. Las pruebas de hardware real no van en CI: van documentadas como comprobación manual.
 
@@ -361,7 +374,9 @@ En tareas exclusivamente de documentación, los checks de código se sustituyen 
 9. **Datos locales:** SQLite, historial con agregados de mínimo, máximo y media, retención configurable y nada de servicios externos.
 10. **Idioma y estilo:** interfaz y documentación de usuario en español; identificadores de código en inglés; comentarios en español. La regla 1.1 manda sobre la elegancia técnica.
 11. **Git y GitHub:** el usuario crea ramas, commits, push, PRs y merges; el agente solo indica y comprueba. Una tarea es una rama y una PR.
-12. **Nombre "Control PC" provisional.** Se confirmará antes de crear el repositorio.
+12. **Nombre "Control PC" provisional.** El repositorio ya se llama `control-pc`; el nombre definitivo de la app se confirmará más adelante.
+13. **Repositorio público:** por decisión del usuario, el repositorio de GitHub es visible públicamente. Si se detecta exposición de datos sensibles, se revisará la visibilidad antes de continuar.
+14. **Toolchain fijado:** .NET SDK 10.0.405, JDK 21, Gradle 9.9.4, AGP 9.5.3, Kotlin 2.5.0 y Compose BOM 2026.12.00. El detalle, las rutas locales y los comandos de carga están en `docs/entorno.md`.
 
 ---
 
@@ -381,5 +396,7 @@ En tareas exclusivamente de documentación, los checks de código se sustituyen 
 | Adquisición de sensores que bloquea la interfaz | Lectura en workers separados, E/S asíncrona, envío por delta y control de contrapresión. |
 | Aislamiento de clientes Wi-Fi (AP isolation) o cambio de IP | QR con dirección y puerto, mDNS como mejor esfuerzo, opción de conexión manual y mensajes de error claros. |
 | Scope creep | Regla 1.1, decisiones cerradas y cualquier idea nueva como tarea independiente que el usuario aprueba. |
-| Licencias de terceros (LHM MPL 2.0) | Mantener avisos de licencia y revisar obligaciones antes de distribuir; repositorio privado. |
+| Licencias de terceros (LHM MPL 2.0) | Mantener avisos de licencia y revisar obligaciones antes de distribuir; el repositorio es público. |
+| Detekt 2.0 en versión alpha | Fijar 2.0.0-alpha.8 y no actualizar sin revisar y probar; es la combinación recomendada para Kotlin 2.5/AGP 9.5, mientras 1.23.8 no soporta este toolchain. |
+| `dotnet` global sin SDK (instalación local de usuario) | Cargar cada sesión con `. .\scripts\use-toolchain.ps1`; la CI usa `setup-dotnet`. Instalar el SDK globalmente como administrador queda como opción manual. |
 | Móvil fijo cargando con pantalla encendida | Modo tablero opcional, no activado por defecto, y aviso de desgaste de batería y pantalla. |
