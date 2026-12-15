@@ -41,7 +41,7 @@ El MVP cubre monitorización en tiempo real (temperaturas, cargas, frecuencias, 
 
 | Capa | Tecnología | Versión |
 |---|---|---|
-| Servicio de sensores (PC) | C#/.NET + LibreHardwareMonitor + PawnIO | .NET SDK 10.0.405 (`global.json`); LHM 0.9.6; PawnIO 2.2.0.0 |
+| Servicio de sensores (PC) | C#/.NET + LibreHardwareMonitor + PawnIO | .NET SDK 10.0.405 (`global.json`); LHM 0.9.6; PawnIO 2.2.0.0; Microsoft.Extensions.Hosting.WindowsServices 10.0.16 |
 | Agente de escritorio | C#/.NET + WPF + ASP.NET Core/Kestrel | .NET SDK 10.0.405 |
 | Herramientas Android | JDK + Android SDK | JDK 21.0.13.1; plataforma Android 37.2; build-tools 36.0.0 |
 | Cliente móvil | Kotlin + Jetpack Compose + Material 3 | Kotlin 2.5.0; AGP 9.5.3; Gradle 9.9.4; Compose BOM 2026.12.00; compileSdk 37.2 |
@@ -80,12 +80,12 @@ Agente de escritorio (WPF + Kestrel, usuario normal)
    └── archivos y limpieza con el token del usuario
 ```
 
-- **Servicio de sensores.** Se instala como servicio de Windows, arranca con el sistema y es el único componente elevado. Lee con LibreHardwareMonitor y PawnIO. Expone catálogo y lecturas por named pipe local con ACL. No abre puertos, no accede a archivos del usuario y no acepta comandos de escritura.
+- **Servicio de sensores.** Se instala como servicio de Windows, arranca con el sistema y es el único componente elevado. Lee con LibreHardwareMonitor y PawnIO. Expone catálogo y lecturas por named pipe local con ACL. No abre puertos, no accede a archivos del usuario y no acepta comandos de escritura. El contrato del pipe, los IDs estables y los estados están en `docs/servicio-sensores.md`.
 - **Agente de escritorio.** Se inicia al abrir sesión el usuario. Incluye la API local, el emparejamiento, el motor de alertas, SQLite, el explorador de archivos, la limpieza y la interfaz WPF. Es el único componente que escucha en la red. Con la sesión bloqueada sigue funcionando; con el PC apagado, suspendido o la sesión cerrada no hay servicio.
 - **API y autenticación.** TLS obligatorio. El emparejamiento se hace con un QR generado en el PC: huella del certificado, dirección, puerto y código temporal de un solo uso. Cada móvil recibe una credencial propia, revocable y con permisos separados de monitorización, archivos y limpieza. El móvil fija la huella del certificado y guarda su credencial en Android Keystore.
 - **Contrato.** REST/JSON y WebSocket se versionan bajo `/api/v1`. Los mensajes de telemetría usan Protobuf y el contrato de `/protocol` es la fuente de verdad para PC y Android.
 - **Datos y operaciones.** La telemetría se lee a 1 Hz por defecto; las alertas se evalúan con valores en bruto y el historial guarda agregados con mínimo, máximo y media. Las operaciones de archivos y borrado usan el token de Windows del usuario. Los detalles de seguridad están en el apartado 4.
-- **Diagnóstico de sensores.** `SensorProbe` es una herramienta de consola para desarrolladores; enumera hardware y sensores reales con LHM y sirve para validar cobertura. No forma parte del servicio en ejecución. Los resultados y limitaciones están en `docs/validacion-sensores.md`.
+- **Diagnóstico de sensores.** `SensorProbe` es una herramienta de consola para desarrolladores; enumera hardware y sensores reales con LHM y permite consultar el named pipe del servicio (`--pipe status|catalog|snapshot`). No forma parte del servicio en ejecución. Los resultados y limitaciones están en `docs/validacion-sensores.md` y `docs/servicio-sensores.md`.
 
 ### Estructura objetivo del repositorio
 
@@ -101,6 +101,7 @@ control-pc/
 │   ├── HISTORIAL.md
 │   ├── entorno.md
 │   ├── validacion-sensores.md
+│   ├── servicio-sensores.md
 │   ├── architecture.md          # se completa en T19
 │   ├── protocol.md              # se completa en T07/T19
 │   ├── security.md              # se completa en T19
@@ -128,7 +129,8 @@ control-pc/
 ├── tests/
 │   └── pc/
 │       ├── Core.Tests/
-│       └── SensorProbe.Tests/
+│       ├── SensorProbe.Tests/
+│       └── SensorService.Tests/
 ├── scripts/
 │   └── use-toolchain.ps1
 ├── installer/                   # se crea al llegar a T18
@@ -139,7 +141,7 @@ control-pc/
 └── .gitignore
 ```
 
-Las pruebas Android viven en las rutas estándar de Gradle dentro de `src/android/app` (`src/test` y `src/androidTest`). En `tests/pc` están `Core.Tests` y `SensorProbe.Tests`; los proyectos de prueba de SensorService, DesktopAgent e integración se añadirán en T04–T06 cuando exista lógica que probar. El código generado a partir de los `.proto` no se edita a mano. No se crean directorios nuevos fuera de este árbol sin actualizar este archivo.
+Las pruebas Android viven en las rutas estándar de Gradle dentro de `src/android/app` (`src/test` y `src/androidTest`). En `tests/pc` están `Core.Tests`, `SensorProbe.Tests` y `SensorService.Tests`; los proyectos de prueba de DesktopAgent e integración se añadirán en T05–T06 cuando exista lógica que probar. El código generado a partir de los `.proto` no se edita a mano. No se crean directorios nuevos fuera de este árbol sin actualizar este archivo.
 
 ---
 
@@ -182,7 +184,7 @@ Aunque sea de uso personal y solo se use en la red local, se trata como si fuese
 
 - Los secretos se guardan con DPAPI en Windows y Android Keystore en el móvil. Nunca se escriben en logs, errores, capturas ni repositorios.
 - Los logs son estructurados y no incluyen tokens, contraseñas, contenido de archivos ni rutas completas innecesarias. La auditoría de operaciones destructivas es local.
-- No hay telemetría, analítica ni servicios de terceros. Las dependencias se fijan con lockfile y se revisan por licencia y procedencia. LibreHardwareMonitor es MPL 2.0: sus avisos se conservan y se cumple la licencia si se distribuye.
+- No hay telemetría, analítica ni servicios de terceros. Las dependencias se fijan con lockfile y se revisan por licencia y procedencia. LibreHardwareMonitor y DiskInfoToolkit son MPL 2.0: sus avisos se conservan y se cumple la licencia si se distribuye.
 - El repositorio de GitHub es público por decisión del usuario. Ningún secreto, IP privada, nombre de equipo, ruta personal ni captura con datos reales puede entrar en código, documentación, tests o ejemplos.
 - Cualquier necesidad que no pueda cumplirse sin romper estas reglas se detiene y se consulta al usuario. El modelo de amenazas se documenta en `docs/security.md`.
 
@@ -380,7 +382,7 @@ En tareas exclusivamente de documentación, los checks de código se sustituyen 
 11. **Git y GitHub:** el usuario crea ramas, commits, push, PRs y merges; el agente solo indica y comprueba. Una tarea es una rama y una PR.
 12. **Nombre "Control PC" provisional.** El repositorio ya se llama `control-pc`; el nombre definitivo de la app se confirmará más adelante.
 13. **Repositorio público:** por decisión del usuario, el repositorio de GitHub es visible públicamente. Si se detecta exposición de datos sensibles, se revisará la visibilidad antes de continuar.
-14. **Toolchain fijado:** .NET SDK 10.0.405, JDK 21, Gradle 9.9.4, AGP 9.5.3, Kotlin 2.5.0, Compose BOM 2026.12.00, LibreHardwareMonitorLib 0.9.6 y PawnIO 2.2.0.0. El detalle, las rutas locales y los comandos de carga están en `docs/entorno.md` y `docs/validacion-sensores.md`.
+14. **Toolchain fijado:** .NET SDK 10.0.405, JDK 21, Gradle 9.9.4, AGP 9.5.3, Kotlin 2.5.0, Compose BOM 2026.12.00, LibreHardwareMonitorLib 0.9.6, DiskInfoToolkit 1.1.2, PawnIO 2.2.0.0 y Microsoft.Extensions.Hosting.WindowsServices 10.0.16. El detalle, las rutas locales y los comandos de carga están en `docs/entorno.md`, `docs/validacion-sensores.md` y `docs/servicio-sensores.md`.
 
 ---
 
@@ -400,7 +402,7 @@ En tareas exclusivamente de documentación, los checks de código se sustituyen 
 | Adquisición de sensores que bloquea la interfaz | Lectura en workers separados, E/S asíncrona, envío por delta y control de contrapresión. |
 | Aislamiento de clientes Wi-Fi (AP isolation) o cambio de IP | QR con dirección y puerto, mDNS como mejor esfuerzo, opción de conexión manual y mensajes de error claros. |
 | Scope creep | Regla 1.1, decisiones cerradas y cualquier idea nueva como tarea independiente que el usuario aprueba. |
-| Licencias de terceros (LHM MPL 2.0) | Mantener avisos de licencia y revisar obligaciones antes de distribuir; el repositorio es público. |
+| Licencias de terceros (LHM y DiskInfoToolkit MPL 2.0) | Mantener avisos de licencia y revisar obligaciones antes de distribuir; el repositorio es público. |
 | Detekt 2.0 en versión alpha | Fijar 2.0.0-alpha.8 y no actualizar sin revisar y probar; es la combinación recomendada para Kotlin 2.5/AGP 9.5, mientras 1.23.8 no soporta este toolchain. |
 | `dotnet` global sin SDK (instalación local de usuario) | Cargar cada sesión con `. .\scripts\use-toolchain.ps1`; la CI usa `setup-dotnet`. Instalar el SDK globalmente como administrador queda como opción manual. |
 | Móvil fijo cargando con pantalla encendida | Modo tablero opcional, no activado por defecto, y aviso de desgaste de batería y pantalla. |

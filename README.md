@@ -2,7 +2,7 @@
 
 Aplicación personal para monitorizar el hardware de un PC Windows y gestionar sus archivos y limpieza desde un móvil Android fijo en el escritorio, conectado a la misma red local.
 
-> **Estado:** esqueleto técnico inicial. Todavía no hay funcionalidad de producto. "Control PC" es el nombre provisional.
+> **Estado:** base técnica con la sonda y el servicio de sensores. Todavía no hay API ni app de producto. "Control PC" es el nombre provisional.
 
 ## Alcance del MVP
 
@@ -36,6 +36,7 @@ El servicio de sensores usa LibreHardwareMonitor y PawnIO. El móvil se empareja
 - [Historial de tareas confirmadas](docs/HISTORIAL.md)
 - [Entorno de desarrollo](docs/entorno.md)
 - [Validación de sensores](docs/validacion-sensores.md)
+- [Servicio de sensores e IPC](docs/servicio-sensores.md)
 - [Plantilla de ADR](docs/adr/0000-plantilla.md)
 - [ADR-0001: arquitectura y stack](docs/adr/0001-arquitectura-y-stack.md)
 - [ADR-0002: seguridad y red local](docs/adr/0002-seguridad-y-red-local.md)
@@ -77,6 +78,11 @@ Para consultar el inventario real de sensores con la sonda de diagnóstico, abre
 . .\scripts\use-toolchain.ps1
 dotnet run --project .\src\pc\SensorProbe\ControlPc.SensorProbe.csproj -c Release -- --json .tmp\sensor-inventory.json
 ```
+
+El servicio de sensores se puede probar en local: en una terminal elevada, ejecuta
+`dotnet run --project .\src\pc\SensorService\ControlPc.SensorService.csproj -c Release`; en otra terminal, consulta
+`SensorProbe --pipe status`, `--pipe catalog` o `--pipe snapshot`. El detalle del contrato, los IDs estables y la ACL
+está en [docs/servicio-sensores.md](docs/servicio-sensores.md).
 
 ## Seguridad y privacidad
 

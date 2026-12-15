@@ -41,7 +41,7 @@
    Si no aparece: si `dotnet` dice que no encuentra SDK o Gradle se queja de Java/Android, normalmente falta el punto inicial del script o la terminal no se abrió en la carpeta correcta; vuelve a ejecutar `. .\scripts\use-toolchain.ps1`. Si es otro error, pásame el texto exacto.
 5. **Fecha de creación:** 2026-12-15
 
-## T03 — Validación de sensores · PR pendiente
+## T03 — Validación de sensores · PR #3
 
 1. **Nombre:** Validación de sensores
 2. **¿Qué hace y por qué?:** Añade la sonda de diagnóstico `ControlPc.SensorProbe` con LibreHardwareMonitorLib 0.9.6 y PawnIO, sus pruebas unitarias y el informe de cobertura del PC real. Deja documentados los sensores disponibles, los estados, las limitaciones y las decisiones necesarias para construir el servicio de sensores de T04 sin asumir coberturas que el hardware no ofrece.
@@ -57,4 +57,24 @@
 
    Deberías ver: el informe con las cifras de cobertura, la sonda funcionando con administrador y las 11 pruebas de .NET superadas.
    Si no aparece: si `dotnet` no reconoce el SDK, falta `. .\scripts\use-toolchain.ps1` en esa terminal; si la sonda muestra cobertura parcial, se ejecutó sin administrador. Si es otro error, pásame el texto exacto.
+5. **Fecha de creación:** 2026-12-15
+
+## T04 — Servicio de sensores e IPC · PR pendiente
+
+1. **Nombre:** Servicio de sensores e IPC
+2. **¿Qué hace y por qué?:** Convierte el esqueleto en un Windows Service que lee los sensores con LibreHardwareMonitor y PawnIO, normaliza NaN e infinitos, mantiene catálogo y estados con IDs propios estables y muestrea a 1 Hz configurable. Expone catálogo, instantánea y estado por un named pipe con ACL y añade un cliente reutilizable en Core y comandos de diagnóstico en SensorProbe. Así el agente de escritorio podrá consultar el hardware sin ser elevado, sin abrir puertos y sin aceptar comandos de escritura.
+3. **Dónde verlo (archivo y líneas):**
+   - Servicio: `src/pc/SensorService/Program.cs` (líneas 1–44), `src/pc/SensorService/SensorServiceOptions.cs` (1–25), `src/pc/SensorService/appsettings.json` (1–11), `src/pc/SensorService/ControlPc.SensorService.csproj` (1–22), `src/pc/SensorService/Sensors/SensorSourceContracts.cs` (1–28), `src/pc/SensorService/Sensors/LibreHardwareMonitorSource.cs` (1–228), `src/pc/SensorService/Sensors/SensorRuntime.cs` (1–228), `src/pc/SensorService/Sensors/SensorMonitoringService.cs` (1–53), `src/pc/SensorService/Sensors/SensorIdentity.cs` (1–51), `src/pc/SensorService/Sensors/SensorCatalogFilters.cs` (1–33), `src/pc/SensorService/Sensors/NetworkInterfaceFilter.cs` (1–82), `src/pc/SensorService/Sensors/DisplayText.cs` (1–60), `src/pc/SensorService/Sensors/SensorNaming.cs` (1–9), `src/pc/SensorService/Ipc/SensorPipeServer.cs` (1–284) y `src/pc/SensorService/Ipc/SensorRequestDispatcher.cs` (1–78).
+   - Contrato y cliente local: `src/pc/Core/Ipc/SensorIpcProtocol.cs` (1–39), `SensorPipeMessages.cs` (1–21), `SensorIpcFrameCodec.cs` (1–85), `SensorPipeClient.cs` (1–164), `SensorPipeException.cs` (1–33); y los modelos de `src/pc/Core/Sensors/`: `SensorState.cs` (1–9), `SensorDescriptor.cs` (1–10), `SensorReading.cs` (1–7), `SensorCatalog.cs` (1–3), `SensorSnapshot.cs` (1–5) y `SensorServiceStatus.cs` (1–14).
+   - Diagnóstico: `src/pc/SensorProbe/Program.cs` (1–351).
+   - Pruebas: `tests/pc/Core.Tests/SensorIpcTests.cs` (1–116), `tests/pc/SensorProbe.Tests/SensorProbeTests.cs` (1–106) y, en `tests/pc/SensorService.Tests/`, el proyecto (1–22), `FakeSensorSource.cs` (1–39), `TestSensors.cs` (1–26), `SensorRuntimeTests.cs` (1–174), `SensorPipeServerTests.cs` (1–186), `SensorRequestDispatcherTests.cs` (1–127), `SensorMonitoringServiceTests.cs` (1–37), `SensorIdentityTests.cs` (1–41), `SensorCatalogFiltersTests.cs` (1–34), `NetworkInterfaceFilterTests.cs` (1–39) y `DisplayTextTests.cs` (1–36).
+   - Dependencias y solución: `Directory.Packages.props` (líneas 7, 8 y 10) y `src/pc/ControlPc.sln` (1–132).
+   - Documentación: `docs/servicio-sensores.md` (1–177), `docs/entorno.md` (39, 94 y 100), `README.md` (5, 39 y 82–85), `AGENTS.md` (44, 83, 88, 104, 133, 144, 187, 385 y 405) y `docs/tareas.md` (1–39).
+4. **Cómo comprobar que funciona:**
+   1. Abre `docs/servicio-sensores.md` y revisa el resumen de comprobaciones y la tabla de grupos. Debe aparecer un catálogo de 221 sensores en la lectura elevada.
+   2. Con la toolchain cargada, ejecuta `dotnet test .\src\pc\ControlPc.sln -c Release`. Debes ver 73 pruebas superadas: 12 de SensorProbe, 11 de Core y 50 de SensorService.
+   3. Para probar el servicio en vivo, abre PowerShell como administrador y ejecuta `. .\scripts\use-toolchain.ps1` y `dotnet run --project .\src\pc\SensorService\ControlPc.SensorService.csproj -c Release`. Debe aparecer `Servicio de sensores escuchando en el named pipe 'ControlPc.SensorService.v1'`. En otra terminal normal, ejecuta `dotnet run --project .\src\pc\SensorProbe\ControlPc.SensorProbe.csproj -c Release -- --pipe status` y el mismo comando con `--pipe snapshot`. Debes ver `Administrador: sí`, `PawnIO: instalado (2.2.0.0)`, `Muestreo: 1000 ms`, `Sensores: 221` y temperaturas/RPM reales. Los contadores de estado pueden variar entre lecturas. Detén el servicio con `Ctrl+C`.
+
+   Deberías ver: las 73 pruebas superadas, el catálogo de 221 sensores y el pipe respondiendo con estado y lecturas reales. En la validación del usuario el snapshot devolvió 221 lecturas, todas en estado `ok`.
+   Si no aparece: si `dotnet` no reconoce el SDK, falta `. .\scripts\use-toolchain.ps1`; si la sonda muestra `Administrador: no` y 112 sensores, el servicio se abrió sin administrador; si el pipe no responde, comprueba que la terminal del servicio sigue abierta. Si es otro error, pásame el texto exacto.
 5. **Fecha de creación:** 2026-12-15
