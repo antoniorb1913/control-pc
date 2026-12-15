@@ -79,7 +79,7 @@
    Si no aparece: si `dotnet` no reconoce el SDK, falta `. .\scripts\use-toolchain.ps1`; si la sonda muestra `Administrador: no` y 112 sensores, el servicio se abrió sin administrador; si el pipe no responde, comprueba que la terminal del servicio sigue abierta. Si es otro error, pásame el texto exacto.
 5. **Fecha de creación:** 2026-12-15
 
-## T05 — API segura y emparejamiento · PR pendiente
+## T05 — API segura y emparejamiento · PR #5
 
 1. **Nombre:** API segura y emparejamiento
 2. **¿Qué hace y por qué?:** Añade la API HTTPS local del agente en el puerto 54444 con un certificado autofirmado protegido con DPAPI y su huella en el QR, el emparejamiento temporal (2 minutos, un solo uso y cinco intentos), tokens de 256 bits por dispositivo con permisos separados de monitorización, archivos y limpieza, hash en SQLite y revocación, además de la base SQLite WAL para dispositivos y auditoría, mDNS y la comprobación de red privada y firewall. Deja preparado el acceso seguro desde el móvil sin abrir la API a Internet ni exigir administrador al agente; la pantalla WPF de emparejamiento se completa en T06.
@@ -98,4 +98,27 @@
 
    Deberías ver: las 102 pruebas superadas, 0 errores y el formato limpio. En la validación del usuario se obtuvieron 102 pruebas correctas y 0 errores. No hay todavía pantalla de emparejamiento ni botón visible; el QR y la lista de dispositivos se añaden en T06.
    Si no aparece: si `dotnet` no reconoce el SDK, falta `. .\scripts\use-toolchain.ps1`; si falla la compilación porque `ControlPc.Core.dll` está bloqueado, queda un servicio de sensores abierto. Si es otro error, pásame el texto exacto.
+5. **Fecha de creación:** 2026-12-15
+
+## T06 — App de escritorio WPF · PR pendiente
+
+1. **Nombre:** App de escritorio WPF
+2. **¿Qué hace y por qué?:** Convierte el runtime de T05 en una aplicación WPF completa con bandeja del sistema, estado de la API y del servicio de sensores, emparejamiento con QR, lista de dispositivos con revocación y pestaña de red. Añade vigilancia de red cada cinco segundos que detiene o reinicia la API y mDNS según el perfil y el firewall, falla cerrado si la sonda no responde y permite regenerar el certificado revocando todos los dispositivos. El QR se genera al pulsar el botón para elegir antes los permisos; la sesión se cancela al salir de la pestaña, minimizar u ocultar la ventana. Cerrar la ventana deja el agente en la bandeja y Salir detiene la API y mDNS. El emparejamiento completo desde el móvil queda para T08.
+3. **Dónde verlo (archivo y líneas):**
+   - Runtime y arranque: `src/pc/DesktopAgent/AgentRuntime.cs` (1–647), `App.xaml` (1–219), `App.xaml.cs` (1–173), `MainWindow.xaml` (1–119), `MainWindow.xaml.cs` (1–117), `ControlPc.DesktopAgent.csproj` (1–33) y `Security/AgentCertificateStore.cs` (1–208).
+   - Interfaz: `src/pc/DesktopAgent/Ui/ViewModels/MainViewModel.cs` (1–238), `StatusViewModel.cs` (1–239), `PairingViewModel.cs` (1–519), `DevicesViewModel.cs` (1–181) y `NetworkViewModel.cs` (1–243); `src/pc/DesktopAgent/Ui/Views/StatusView.xaml` (1–128), `PairingView.xaml` (1–152), `DevicesView.xaml` (1–130), `NetworkView.xaml` (1–175) y sus code-behind (1–11 cada uno); y `src/pc/DesktopAgent/Ui/` con `Services/QrCodeService.cs` (1–18), `Services/SensorStatusService.cs` (1–63), `Services/TrayIconService.cs` (1–92), `Services/DialogService.cs` (1–37), `ViewModels/AsyncCommand.cs` (1–61), `ViewModels/ObservableObject.cs` (1–26), `Formatting/AgentFormatting.cs` (1–58), `Converters/StringToVisibilityConverter.cs` (1–21) y `MainPage.cs` (1–9).
+   - Pruebas: `tests/pc/DesktopAgent.Tests/AgentRuntimeTests.cs` (1–242) y `QrCodeServiceTests.cs` (1–18).
+   - Dependencias y documentación: `Directory.Packages.props` (14), `docs/app-escritorio.md` (1–96), `docs/api-emparejamiento.md` (1–275), `docs/entorno.md` (1–114), `docs/servicio-sensores.md` (1–177), `README.md` (1–105) y `AGENTS.md` (1–411).
+4. **Cómo comprobar que funciona:**
+   Con la toolchain cargada, `dotnet format .\src\pc\ControlPc.sln --verify-no-changes --no-restore`, `dotnet build .\src\pc\ControlPc.sln -c Release --no-restore -warnaserror` y `dotnet test .\src\pc\ControlPc.sln -c Release --no-build --no-restore` deben pasar. En la validación local pasaron 107 pruebas: 50 de SensorService, 12 de SensorProbe, 11 de Core y 34 de DesktopAgent. Los checks Android (`ktlint`, `detekt`, `lintDebug`, `testDebugUnitTest` y ensamblados) también pasaron.
+
+   1. Arranca el agente con `dotnet run --project .\src\pc\DesktopAgent\ControlPc.DesktopAgent.csproj -c Release`. Debe abrirse la ventana `Control PC` con las pestañas Estado, Emparejar, Dispositivos y Red y el indicador `API local Activa` si la red es privada.
+   2. En `Estado`, la API debe estar `Activa`. Si `ControlPcSensorService` no está arrancado, aparecerá `No disponible`; para verlo conectado, arranca en una PowerShell de administrador `dotnet run --project .\src\pc\SensorService\ControlPc.SensorService.csproj -c Release` y pulsa `Actualizar`. Debe mostrar `Conectado`, 221 sensores, `Administrador: sí`, `PawnIO: 2.2.0.0` y la última lectura correcta.
+   3. En `Emparejar`, deja al menos un permiso marcado y pulsa `Generar código QR`. Debe aparecer el QR con la cuenta atrás de dos minutos; `Generar código QR` se desactiva y `Cancelar` se activa. Pulsa `Cancelar`, genera otra vez y minimiza/restaura: el QR debe cancelarse y `Generar código QR` volver a estar disponible. El emparejamiento completo desde el móvil no se puede probar hasta T08.
+   4. En `Dispositivos` debe verse la lista vacía si no hay móviles emparejados. La revocación se completa cuando haya un dispositivo real; el alta y la revocación en el runtime están cubiertas por las pruebas.
+   5. En `Red` deben aparecer interfaz, IPv4, perfil, firewall, mDNS, huella y caducidad. Pulsa `Comprobar red`: la API debe seguir activa. Si se pulsa `Regenerar certificado`, hay que confirmar que se revocan todos los dispositivos y cambia la huella.
+   6. Cierra la ventana con la X: el icono debe quedar en la bandeja, posiblemente en la flecha de iconos ocultos. Desde el menú, `Abrir Control PC` recupera la ventana y `Salir` termina el proceso. El botón `Salir` del pie también lo termina.
+
+   Deberías ver: la ventana en español con las cuatro pestañas, la API activa en red privada, el QR y su cuenta atrás, la cancelación al minimizar, el estado de sensores y los avisos de red. En la validación se comprobó que, con el servicio de sensores arrancado manualmente, la tarjeta muestra `Conectado` con 221 sensores, `Administrador: sí`, `PawnIO: 2.2.0.0` y lectura correcta.
+   Si no aparece: si la API sale `Detenida`, revisa que la red de Windows sea `Privada` y el firewall esté activado, y pulsa `Comprobar red`; si el servicio de sensores sale `No disponible`, arranca `ControlPcSensorService` o comprueba que está instalado; si no se ve el icono de la bandeja, mira en la flecha de iconos ocultos. Si es otro error, pásame el paso y el texto exacto.
 5. **Fecha de creación:** 2026-12-15

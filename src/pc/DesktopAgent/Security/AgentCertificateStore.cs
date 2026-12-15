@@ -19,6 +19,14 @@ internal sealed class AgentCertificateStore
 
     public string CertificatePath { get; }
 
+    public void DeleteCertificate()
+    {
+        if (File.Exists(CertificatePath))
+        {
+            File.Delete(CertificatePath);
+        }
+    }
+
     public async Task<AgentCertificate> LoadOrCreateAsync(CancellationToken cancellationToken)
     {
         if (File.Exists(CertificatePath))

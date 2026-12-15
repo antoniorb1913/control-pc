@@ -42,7 +42,7 @@ El MVP cubre monitorización en tiempo real (temperaturas, cargas, frecuencias, 
 | Capa | Tecnología | Versión |
 |---|---|---|
 | Servicio de sensores (PC) | C#/.NET + LibreHardwareMonitor + PawnIO | .NET SDK 10.0.405 (`global.json`); LHM 0.9.6; PawnIO 2.2.0.0; Microsoft.Extensions.Hosting.WindowsServices 10.0.16 |
-| Agente de escritorio | C#/.NET + WPF + ASP.NET Core/Kestrel | .NET SDK 10.0.405 |
+| Agente de escritorio | C#/.NET + WPF + WinForms (bandeja) + ASP.NET Core/Kestrel | .NET SDK 10.0.405 |
 | Herramientas Android | JDK + Android SDK | JDK 21.0.13.1; plataforma Android 37.2; build-tools 36.0.0 |
 | Cliente móvil | Kotlin + Jetpack Compose + Material 3 | Kotlin 2.5.0; AGP 9.5.3; Gradle 9.9.4; Compose BOM 2026.12.00; compileSdk 37.2 |
 | Datos | SQLite en modo WAL | SQLite 3; Microsoft.Data.Sqlite 10.0.16 (fijado en T05) |
@@ -103,6 +103,7 @@ control-pc/
 │   ├── validacion-sensores.md
 │   ├── servicio-sensores.md
 │   ├── api-emparejamiento.md
+│   ├── app-escritorio.md
 │   ├── architecture.md          # se completa en T19
 │   ├── protocol.md              # se completa en T07/T19
 │   ├── security.md              # se completa en T19
@@ -143,7 +144,7 @@ control-pc/
 └── .gitignore
 ```
 
-Las pruebas Android viven en las rutas estándar de Gradle dentro de `src/android/app` (`src/test` y `src/androidTest`). En `tests/pc` están `Core.Tests`, `DesktopAgent.Tests`, `SensorProbe.Tests` y `SensorService.Tests`; las pruebas de API de `DesktopAgent.Tests` usan Kestrel real en loopback. Las pruebas de interfaz de escritorio y de Android se añadirán en T06 y T08. El código generado a partir de los `.proto` no se edita a mano. No se crean directorios nuevos fuera de este árbol sin actualizar este archivo.
+Las pruebas Android viven en las rutas estándar de Gradle dentro de `src/android/app` (`src/test` y `src/androidTest`). En `tests/pc` están `Core.Tests`, `DesktopAgent.Tests`, `SensorProbe.Tests` y `SensorService.Tests`; las pruebas de API de `DesktopAgent.Tests` usan Kestrel real en loopback. La interfaz WPF de escritorio se comprueba a mano y sus servicios (runtime, QR y red) se cubren con pruebas unitarias en T06; las pruebas de interfaz Android se añadirán en T08. El código generado a partir de los `.proto` no se edita a mano. No se crean directorios nuevos fuera de este árbol sin actualizar este archivo.
 
 ---
 
@@ -186,7 +187,7 @@ Aunque sea de uso personal y solo se use en la red local, se trata como si fuese
 
 - Los secretos se guardan con DPAPI en Windows y Android Keystore en el móvil. Nunca se escriben en logs, errores, capturas ni repositorios.
 - Los logs son estructurados y no incluyen tokens, contraseñas, contenido de archivos ni rutas completas innecesarias. La auditoría de operaciones destructivas es local.
-- No hay telemetría, analítica ni servicios de terceros. Las dependencias se fijan con lockfile y se revisan por licencia y procedencia. LibreHardwareMonitor y DiskInfoToolkit son MPL 2.0: sus avisos se conservan y se cumple la licencia si se distribuye. Microsoft.Data.Sqlite y System.Management son MIT; SQLitePCLRaw 2.1.14 y Common.Logging 3.4.1 son Apache-2.0; Makaretu.Dns.Multicast.New 0.38.0 y Makaretu.Dns.New 3.1.2 son MIT.
+- No hay telemetría, analítica ni servicios de terceros. Las dependencias se fijan con lockfile y se revisan por licencia y procedencia. LibreHardwareMonitor y DiskInfoToolkit son MPL 2.0: sus avisos se conservan y se cumple la licencia si se distribuye. Microsoft.Data.Sqlite y System.Management son MIT; SQLitePCLRaw 2.1.14 y Common.Logging 3.4.1 son Apache-2.0; Makaretu.Dns.Multicast.New 0.38.0 y Makaretu.Dns.New 3.1.2 son MIT; Net.Codecrete.QrCodeGenerator 3.2.1 es MIT. La bandeja usa NotifyIcon de WinForms, incluido en el runtime Windows Desktop.
 - El repositorio de GitHub es público por decisión del usuario. Ningún secreto, IP privada, nombre de equipo, ruta personal ni captura con datos reales puede entrar en código, documentación, tests o ejemplos.
 - Cualquier necesidad que no pueda cumplirse sin romper estas reglas se detiene y se consulta al usuario. El modelo de amenazas se documenta en `docs/security.md`.
 

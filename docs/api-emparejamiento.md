@@ -1,6 +1,6 @@
 # API local y emparejamiento
 
-Estado: base de la API local, TLS, emparejamiento y tokens implementada en T05. La pantalla WPF con el QR, la lista de dispositivos, la revocación desde la interfaz y la configuración de red se añaden en T06. El cliente Android se añade en T08. En T05 no hay todavía ningún botón para iniciar un emparejamiento.
+Estado: base de la API local, TLS, emparejamiento y tokens implementada en T05. La pantalla WPF con el QR, la lista de dispositivos, la revocación desde la interfaz y la configuración de red se añadió en T06; su uso está en [app-escritorio.md](app-escritorio.md). El cliente Android se añade en T08.
 
 ## Alcance
 
@@ -18,7 +18,7 @@ El emparejamiento lo inicia la interfaz local del PC, nunca la red. La API no ti
 
 ## Frontera de red y firewall
 
-Al arrancar, el agente busca una interfaz de red que cumpla todo esto:
+Al arrancar y cada cinco segundos, el agente evalúa la red y busca una interfaz que cumpla todo esto:
 
 1. Está activa y es de tipo Ethernet, Gigabit Ethernet o Wi-Fi.
 2. Tiene una dirección IPv4 privada (`10.0.0.0/8`, `172.16.0.0/12` o `192.168.0.0/16`).
@@ -26,9 +26,9 @@ Al arrancar, el agente busca una interfaz de red que cumpla todo esto:
 4. Windows clasifica su perfil como privado o de dominio; un perfil público no se usa.
 5. El servicio de firewall de Windows está en marcha y el firewall está habilitado para ese perfil.
 
-Si se cumple, Kestrel escucha solo en esa dirección, no en `0.0.0.0` ni en IPv6. Si no se cumple, no se abre el puerto, no se publica mDNS y el agente guarda el motivo en el estado para que T06 lo muestre. El agente sigue abierto para que la pantalla de escritorio pueda explicar el problema.
+Si se cumple, Kestrel escucha solo en esa dirección, no en `0.0.0.0` ni en IPv6. Si no se cumple, no se abre el puerto, no se publica mDNS y el agente guarda el motivo en el estado para que la interfaz lo muestre. El agente sigue abierto para que la pantalla de escritorio pueda explicar el problema.
 
-En este momento el perfil de red se comprueba al arrancar el agente. Si el perfil cambia mientras el agente está abierto, hay que reiniciarlo; la vigilancia en caliente y el aviso visible forman parte de la configuración de red de T06.
+La vigilancia en caliente forma parte de T06. Si la red cambia, el agente detiene o reinicia la API y mDNS automáticamente, cancela la sesión de emparejamiento activa y actualiza el aviso visible. Si la sonda de red falla, se falla cerrado: la API y mDNS se detienen hasta que vuelva a responder.
 
 La regla de firewall que limite el acceso al perfil privado y a la subred local se crea en el instalador de T18. T05 comprueba que el firewall esté habilitado, pero no añade reglas ni pide administrador. Para que mDNS y la API funcionen desde el móvil, el instalador también deberá permitir el tráfico local necesario.
 
@@ -39,7 +39,7 @@ La regla de firewall que limite el acceso al perfil privado y a la subred local 
 - El PFX está cifrado con DPAPI en el ámbito del usuario de Windows. Kestrel lo carga en el almacén de claves del usuario.
 - La identidad del servidor se publica como la huella SHA-256 del certificado en minúsculas, dentro del QR. El móvil debe fijar esa huella; no debe confiar en una CA del sistema.
 - Si se borra el archivo del certificado se crea uno nuevo al arrancar y la huella cambia: todos los móviles emparejados tendrán que volver a emparejarse.
-- Si el certificado caduca, el arranque de la API falla con un mensaje explícito. La regeneración desde la interfaz pendiente se resolverá en T06.
+- Si el certificado caduca, el arranque de la API falla con un mensaje explícito. La pestaña Red permite regenerarlo; al hacerlo se revocan todos los dispositivos y la huella cambia.
 - Kestrel no acepta HTTP, no anuncia su cabecera de servidor y responde con `Cache-Control: no-store`, `X-Content-Type-Options: nosniff` y `Referrer-Policy: no-referrer`.
 
 El certificado caduca a los cinco años. El código del QR y los tokens no se cifran con este certificado; se protegen con TLS y con sus propios hashes.
@@ -101,7 +101,7 @@ Una sesión sin emparejamiento activo, con el código caducado, con un `pairingI
 }
 ```
 
-La API no expone la lista de dispositivos ni la revocación por la red. La interfaz local de T06 usará `AgentRuntime.ListDevicesAsync` y `AgentRuntime.RevokeDeviceAsync`, que trabajan sobre la misma base SQLite.
+La API no expone la lista de dispositivos ni la revocación por la red. La interfaz local de T06 usa `AgentRuntime.ListDevicesAsync` y `AgentRuntime.RevokeDeviceAsync`, que trabajan sobre la misma base SQLite.
 
 ### Errores
 
@@ -131,7 +131,7 @@ La interfaz local pide una sesión e indica los permisos que recibirá el móvil
 - un nombre de dispositivo inválido no consume intentos y deja el QR disponible para corregirlo;
 - las sesiones no sobreviven a un reinicio del agente.
 
-La pantalla de T06 llamará a `AgentRuntime.BeginPairingAsync` al abrirse y a `AgentRuntime.CancelPairingAsync` al cerrarse. El resultado incluye `Payload`, `QrPayloadJson` y `ExpiresAtUtc`. El QR que se dibuje en T06 debe contener exactamente el JSON de `QrPayloadJson`.
+La pantalla de T06 pide primero los permisos y llama a `AgentRuntime.BeginPairingAsync` al pulsar Generar código QR. Llama a `AgentRuntime.CancelPairingAsync` al cambiar de pestaña, minimizar u ocultar la ventana, al caducar o al cancelar. El resultado incluye `Payload`, `QrPayloadJson` y `ExpiresAtUtc`. El QR que dibuja T06 contiene exactamente el JSON de `QrPayloadJson`.
 
 Contenido del QR:
 
@@ -150,7 +150,7 @@ Contenido del QR:
 
 `host` y `port` son los datos para abrir la conexión. `fingerprint` es la huella del certificado que se fija en el móvil. `pairingId` y `code` son la sesión y su secreto. `name` es el nombre visible, tomado de `ProductInfo.DisplayName`. El QR no incluye permisos: los decide el PC al crear la sesión y se devuelven al completar el emparejamiento.
 
-El QR se muestra en la pantalla de escritorio, no en la API. En T05 el QR existe solo como cadena JSON; su representación gráfica y su pantalla son parte de T06.
+El QR se muestra en la pantalla de escritorio, no en la API. T06 lo dibuja como vector a partir de `QrPayloadJson`.
 
 ## Tokens, permisos y revocación
 
@@ -202,20 +202,21 @@ Las sesiones de emparejamiento no se guardan en SQLite porque no deben sobrevivi
 - La publicación se filtra a esa interfaz y solo existe mientras la API está iniciada.
 - El descubrimiento no autentica al PC; la identidad se verifica con la huella del certificado del QR.
 
-El nombre de host no usa el nombre del equipo ni datos personales. El identificador visible deriva del certificado y no es un secreto. En T05 nadie consume todavía este anuncio; el cliente Android de T08 será el primero.
+El nombre de host no usa el nombre del equipo ni datos personales. El identificador visible deriva del certificado y no es un secreto. El agente de escritorio no consume su propio anuncio; el cliente Android de T08 será el primero.
 
 ## Arranque del agente
 
-`App.xaml.cs` crea un `AgentRuntime` al abrir la ventana y llama a `StartAsync`. El runtime:
+`App.xaml.cs` crea el `AgentRuntime`, la ventana principal y el icono de bandeja, y llama a `StartAsync`. El runtime:
 
 1. Crea o actualiza la base SQLite.
 2. Crea los servicios de dispositivos y emparejamiento.
 3. Evalúa la red y el firewall.
 4. Si la red no es válida, guarda el motivo y no inicia la API.
 5. Si es válida, carga o crea el certificado, inicia Kestrel y publica mDNS en la interfaz elegida.
-6. Deja `Network`, `ErrorMessage`, `MdnsWarning`, `Endpoint` e `IsApiRunning` disponibles para T06.
+6. Inicia un vigilante que vuelve a evaluar la red cada cinco segundos y arranca o detiene la API y mDNS cuando cambia.
+7. Expone `Network`, `ErrorMessage`, `MdnsWarning`, `Endpoint`, `IsApiRunning` y el evento de cambio de estado para la interfaz.
 
-El cierre de la ventana detiene la API y mDNS antes de salir. El agente no se inicia automáticamente con Windows ni se instala como servicio en T05; eso corresponde a T18.
+Cerrar la ventana la oculta en la bandeja; la API y mDNS siguen activos. Salir desde la bandeja o desde el pie de la ventana detiene la API y mDNS, libera el runtime y termina el proceso. Minimizar la ventana cancela el emparejamiento activo. El agente no se inicia automáticamente con Windows ni se instala como servicio en T06; eso corresponde a T18.
 
 En el entorno de desarrollo, el agente se arranca con `dotnet run` usando la toolchain local. Ejecutar directamente el `.exe` generado exige que Windows encuentre el runtime .NET 10; T18 decidirá cómo instalarlo.
 
@@ -229,18 +230,21 @@ En el entorno de desarrollo, el agente se arranca con `dotnet run` usando la too
 | `Makaretu.Dns.Multicast.New` | 0.38.0 | Anuncio mDNS | MIT |
 | `Makaretu.Dns.New` | 3.1.2 | Protocolo DNS, transitivo | MIT |
 | `Common.Logging` y `Common.Logging.Core` | 3.4.1 | Logging del anuncio mDNS, transitivo | Apache-2.0 |
+| `Net.Codecrete.QrCodeGenerator` | 3.2.1 | Geometría vectorial del QR de emparejamiento | MIT |
 
-ASP.NET Core y Kestrel se usan desde el framework compartido `Microsoft.AspNetCore.App` del SDK, sin paquete NuGet explícito. Las versiones directas están fijadas en `Directory.Packages.props`. Los avisos de licencias de estos paquetes deben conservarse si se distribuyen binarios.
+ASP.NET Core y Kestrel se usan desde el framework compartido `Microsoft.AspNetCore.App` del SDK, sin paquete NuGet explícito. La bandeja usa `NotifyIcon` de WinForms, incluido en el runtime Windows Desktop. Las versiones directas están fijadas en `Directory.Packages.props`. Los avisos de licencias de estos paquetes deben conservarse si se distribuyen binarios.
 
 ## Pruebas y comprobaciones
 
-El proyecto `tests/pc/DesktopAgent.Tests` añade 29 pruebas:
+El proyecto `tests/pc/DesktopAgent.Tests` reúne 34 pruebas:
 
 - almacenamiento SQLite WAL, versión de esquema y rechazo de una base más nueva;
 - certificado persistido con DPAPI, reutilización de la huella y ausencia de texto de clave privada;
 - creación de dispositivos, hash de tokens, permisos, autenticación Bearer y revocación;
 - QR, caducidad de dos minutos, límite de cinco intentos, un solo uso, nombres inválidos, cancelación y emparejamientos concurrentes;
 - API real con Kestrel y TLS en loopback: emparejamiento, `/health`, `/me`, errores, permisos, revocación y rechazo del certificado autofirmado sin fijado.
+- runtime con sonda de red simulada: arranque y parada de la API, vigilancia automática, fallo cerrado, recuperación y rotación de certificado con revocación de dispositivos;
+- generación de la geometría vectorial del QR con el generador de `Net.Codecrete.QrCodeGenerator`.
 
 Comandos de comprobación:
 
@@ -251,7 +255,7 @@ dotnet build .\src\pc\ControlPc.sln -c Release --no-restore -warnaserror
 dotnet test .\src\pc\ControlPc.sln -c Release --no-build --no-restore
 ```
 
-Con T05 el total debe ser de 102 pruebas superadas. Las pruebas de API usan loopback, certificados temporales y puertos efímeros; no necesitan móvil ni la red real.
+Con T06 el total debe ser de 107 pruebas superadas. Las pruebas de API usan loopback, certificados temporales y puertos efímeros; no necesitan móvil ni la red real.
 
 Comprobación manual realizada durante T05 en el PC de desarrollo:
 
@@ -263,9 +267,8 @@ Comprobación manual realizada durante T05 en el PC de desarrollo:
 
 También se comprobó en el entorno local que el `.exe` directo no encuentra el runtime .NET 10 si solo está instalado en el perfil del usuario; con `dotnet run` y la toolchain cargada sí arranca. T18 debe resolver la instalación del runtime.
 
-## Pendiente fuera de T05
+## Tareas posteriores
 
-- T06: pantalla de emparejamiento con QR, lista de dispositivos, revocación desde la interfaz, bandeja del sistema, configuración de red, aviso visible de red pública y vigilancia de cambios de red.
 - T07: rutas de telemetría y WebSocket Protobuf sobre esta misma base.
 - T08: escáner QR, fijado de certificado, Keystore y cliente Android.
 - T18: instalador, regla de firewall limitada a perfil privado y subred local, y decisión sobre el runtime .NET.
