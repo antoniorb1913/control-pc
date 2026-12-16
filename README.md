@@ -1,8 +1,8 @@
 # Control PC
 
-Aplicación personal para monitorizar el hardware de un PC Windows y gestionar sus archivos y limpieza desde un móvil Android fijo en el escritorio, conectado a la misma red local.
+Aplicación personal para monitorizar el hardware de un PC Windows y gestionar sus archivos y limpieza desde dos móviles Android (uno fijo en el escritorio y otro personal), conectados a la misma red local.
 
-> **Estado:** base técnica con la sonda, el servicio de sensores, la API local de emparejamiento, el agente de escritorio WPF (bandeja, emparejamiento por QR, dispositivos, revocación y red), la telemetría WebSocket con Protobuf y la base de la app Android (descubrimiento, QR, TLS fijado, credencial en Keystore y conexión) validada en un móvil real con Android 15, con el dashboard personalizable validado en el mismo móvil. Las pantallas de historial, archivos y limpieza aún no existen. La ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa versión. "Control PC" es el nombre provisional.
+> **Estado:** base técnica con la sonda, el servicio de sensores, la API local de emparejamiento, el agente de escritorio WPF (bandeja, emparejamiento por QR, dispositivos, revocación y red), la telemetría WebSocket con Protobuf y la base de la app Android (descubrimiento, QR, TLS fijado, credencial en Keystore y conexión) validada en un móvil real con Android 15. El panel principal Android se ha rediseñado en T20 y se ha validado manualmente en el móvil definitivo con Android 13; la monitorización con perfiles (T21), las transferencias, la limpieza, el historial y las alertas están pendientes de sus tareas. La ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa versión. "Control PC" es el nombre provisional.
 
 ## Alcance del MVP
 
@@ -10,10 +10,10 @@ Aplicación personal para monitorizar el hardware de un PC Windows y gestionar s
 - Historial y gráficas.
 - Alertas locales por umbrales.
 - Explorador de carpetas autorizadas, descarga y subida de archivos.
-- Limpieza segura de papelera y temporales del usuario.
+- Limpieza segura en el PC de papelera de reciclaje, Descargas y temporales del usuario y de Windows.
 - Todo por red local, sin cuentas ni nube.
 
-Fuera de alcance: acceso desde Internet, control de ventiladores, shell remoto, cliente iOS, multiusuario y limpieza de archivos del sistema que requiera administrador.
+Fuera de alcance: acceso desde Internet, nube, transferencias directas entre móviles, limpieza del móvil, control de ventiladores, shell remoto, cliente iOS, multiusuario, varios PC y limpieza de rutas del sistema fuera de las categorías definidas.
 
 ## Arquitectura
 
@@ -24,10 +24,10 @@ Android (Kotlin/Compose)
 Agente de escritorio (WPF + Kestrel, usuario normal)
    ├── named pipe local (solo lectura) ──► Servicio de sensores (elevado, sin red ni archivos)
    ├── SQLite: historial, alertas y auditoría
-   └── archivos y limpieza con el token del usuario
+   └── archivos y limpieza; Windows Temp con ayudante elevado acotado
 ```
 
-El servicio de sensores usa LibreHardwareMonitor y PawnIO. El móvil se empareja con el PC mediante un QR temporal, fija el certificado y guarda su credencial en Android Keystore.
+El servicio de sensores usa LibreHardwareMonitor y PawnIO. Los móviles se emparejan con el PC mediante un QR temporal, fijan el certificado y guardan su credencial en Android Keystore.
 
 ## Documentación
 
@@ -50,7 +50,7 @@ El servicio de sensores usa LibreHardwareMonitor y PawnIO. El móvil se empareja
 - PC con Windows 11.
 - .NET SDK 10.0.405.
 - JDK 21 y Android SDK (plataforma 37.2 y build-tools 36.0.0). Android Studio es opcional.
-- Un móvil Android real (Android 8.0 o superior) para las pruebas.
+- Dos móviles Android reales (Android 8.0 o superior): el móvil fijo y el personal.
 - Git.
 
 El entorno ya está instalado en este PC. En cada terminal nueva de PowerShell, carga las herramientas locales con:
@@ -76,9 +76,9 @@ Push-Location .\src\android
 Pop-Location
 ```
 
-En el PC de desarrollo pasan las 143 pruebas .NET y las 77 pruebas JVM de Android. Las 14 pruebas
-instrumentadas de Android (Keystore, Compose y dashboard) pasaron en un móvil real con Android 15 por ADB
-inalámbrico.
+En el PC de desarrollo pasan las 143 pruebas .NET y las 75 pruebas JVM de Android. Las 12 pruebas
+instrumentadas de Android pasaron en el móvil definitivo con Android 13 (API 33) por ADB inalámbrico y la
+validación manual del panel nuevo se completó en ese móvil.
 La CI ejecuta las comprobaciones automáticas en cada push a `main` y en cada PR y compila el APK de pruebas.
 
 Para consultar el inventario real de sensores con la sonda de diagnóstico, abre una terminal de PowerShell como administrador (cobertura completa), carga la toolchain y ejecuta:
@@ -101,7 +101,7 @@ comprobar la red; al cerrarla queda en la bandeja del sistema. El uso de la vent
 [docs/app-escritorio.md](docs/app-escritorio.md) y el contrato de TLS, rutas, QR, tokens y SQLite en
 [docs/api-emparejamiento.md](docs/api-emparejamiento.md).
 
-La app Android base está en `src/android`. Se construye con `.\gradlew.bat :app:assembleDebug` y el APK
+La app Android está en `src/android`. Se construye con `.\gradlew.bat :app:assembleDebug` y el APK
 queda en `src\android\app\build\outputs\apk\debug\app-debug.apk`. En Android 17 hay que conceder el permiso
 de red local; la cámara se pide al escanear el QR. El detalle de la pantalla, permisos, seguridad, límites
 y pruebas está en [docs/android-app.md](docs/android-app.md).

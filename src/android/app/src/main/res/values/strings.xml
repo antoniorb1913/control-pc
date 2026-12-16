@@ -83,54 +83,37 @@
     <string name="pairing_error_save">El PC creó el dispositivo, pero no se pudo guardar la credencial en este móvil. Genera un QR nuevo y vuelve a intentarlo.</string>
     <string name="pairing_error_unexpected">Ocurrió un error inesperado al emparejar. Inténtalo de nuevo.</string>
 
-    <string name="dashboard_customize_button">Personalizar</string>
-    <string name="dashboard_connection_button">Conexión</string>
-    <string name="dashboard_back_to_panel">Volver al panel</string>
-    <string name="dashboard_edit_title">Personalizar panel</string>
-    <string name="dashboard_edit_subtitle">Añade, quita, reordena o cambia el tamaño de las tarjetas.</string>
-    <string name="dashboard_add_card">Añadir tarjeta</string>
-    <string name="dashboard_add_option">Añadir</string>
-    <string name="dashboard_add_empty">No hay tarjetas disponibles. Quita una para poder añadirla de nuevo.</string>
-    <string name="dashboard_add_groups_section">Grupos</string>
-    <string name="dashboard_add_volumes_section">Discos</string>
-    <string name="dashboard_editor_empty">No hay tarjetas en el panel.</string>
-    <string name="dashboard_card_up">Subir</string>
-    <string name="dashboard_card_down">Bajar</string>
-    <string name="dashboard_card_expand">Ampliar</string>
-    <string name="dashboard_card_shrink">Reducir</string>
-    <string name="dashboard_card_remove">Quitar</string>
-    <string name="dashboard_card_size_compact">Compacta</string>
-    <string name="dashboard_card_size_wide">Ancha</string>
+    <string name="back">Volver</string>
+    <string name="dashboard_details">Ver detalles</string>
+    <string name="dashboard_section_monitoring">Monitorización</string>
+    <string name="dashboard_section_transfers">Transferencia de archivos</string>
+    <string name="dashboard_section_cleanup">Limpieza</string>
+    <string name="dashboard_transfers_title">Transferencia</string>
+    <string name="dashboard_coming_soon">Próximamente</string>
+    <string name="dashboard_monitoring_body">Aquí podrás crear perfiles y añadir gráficos configurables.</string>
+    <string name="dashboard_transfers_body">Aquí verás tus transferencias con el PC y podrás iniciar otras nuevas.</string>
+    <string name="dashboard_cleanup_body">Aquí verás la basura acumulada y podrás revisar y limpiar por categorías.</string>
+    <string name="dashboard_transfers_preview">Transferencias con el PC.</string>
+    <string name="dashboard_cleanup_preview">Basura acumulada.</string>
+    <string name="dashboard_status_live">En vivo</string>
+    <string name="dashboard_status_connecting">Conectando…</string>
+    <string name="dashboard_status_reconnecting">Reconectando…</string>
+    <string name="dashboard_status_offline">Sin conexión</string>
+    <string name="dashboard_status_no_data">Sin datos</string>
 
     <string name="dashboard_group_cpu">CPU</string>
     <string name="dashboard_group_gpu">GPU</string>
-    <string name="dashboard_group_memory">Memoria</string>
-    <string name="dashboard_group_motherboard">Placa base</string>
-    <string name="dashboard_group_network">Red</string>
-    <string name="dashboard_group_storage">Almacenamiento</string>
-    <string name="dashboard_group_missing">Grupo no disponible</string>
-    <string name="dashboard_no_metrics">Sin indicadores disponibles</string>
-
-    <string name="dashboard_metric_usage">Uso</string>
-    <string name="dashboard_metric_temperature">Temp. máx.</string>
-    <string name="dashboard_volume_used">Usado</string>
-    <string name="dashboard_volume_space_format">%1$s libres de %2$s</string>
-    <string name="dashboard_volume_temperature_format">Temperatura: %1$s</string>
-    <string name="dashboard_volume_temperature_unavailable">Sin temperatura</string>
-    <string name="dashboard_volume_editor_title_format">%1$s · %2$s</string>
-    <string name="dashboard_volume_fallback">Unidad</string>
-    <string name="dashboard_volume_missing">Unidad no disponible</string>
-
     <string name="dashboard_no_value">—</string>
     <string name="dashboard_state_no_data">Sin datos</string>
     <string name="dashboard_state_no_disponible">No disponible</string>
     <string name="dashboard_state_obsoleto">Obsoleto</string>
     <string name="dashboard_state_error">Error</string>
     <string name="dashboard_state_not_live">Sin datos en vivo</string>
-    <string name="dashboard_volumes_unavailable">No se pudieron leer los volúmenes del PC.</string>
 
-    <string name="dashboard_empty_title">No hay tarjetas</string>
-    <string name="dashboard_empty_message">Pulsa Personalizar para añadir grupos o discos al panel.</string>
-    <string name="dashboard_load_error">No se pudo leer la personalización del panel; se usará la predeterminada.</string>
-    <string name="dashboard_save_error">No se pudo guardar la personalización del panel.</string>
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_connection_title">Conexión y emparejamiento</string>
+    <string name="settings_connection_subtitle">Gestiona el PC vinculado, el descubrimiento y la desvinculación.</string>
+    <string name="settings_connection_linked_format">PC vinculado: %1$s</string>
+    <string name="settings_android_title">Ajustes de Android</string>
+    <string name="settings_android_subtitle">Permisos de cámara y red local.</string>
 </resources>

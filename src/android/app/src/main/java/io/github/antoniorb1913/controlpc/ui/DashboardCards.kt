@@ -1,365 +1,261 @@
 package io.github.antoniorb1913.controlpc.ui
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Card
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.antoniorb1913.controlpc.R
-import io.github.antoniorb1913.controlpc.dashboard.DashboardGroup
-import io.github.antoniorb1913.controlpc.dashboard.DashboardMetric
-import io.github.antoniorb1913.controlpc.dashboard.DashboardMetricKind
-import io.github.antoniorb1913.controlpc.dashboard.DashboardMetricState
-import io.github.antoniorb1913.controlpc.dashboard.DashboardVolume
-import io.github.antoniorb1913.controlpc.dashboard.dashboardGaugeProgress
-import io.github.antoniorb1913.controlpc.dashboard.dashboardVolumeDriveLetter
-import io.github.antoniorb1913.controlpc.dashboard.formatDashboardBytes
-import io.github.antoniorb1913.controlpc.dashboard.formatDashboardNumber
+import io.github.antoniorb1913.controlpc.dashboard.DashboardTemperaturePreview
+import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
 
 @Composable
-internal fun DashboardGroupCard(
-    group: DashboardGroup?,
-    reference: String,
-    wide: Boolean,
+internal fun MonitoringSectionCard(
+    preview: DashboardTemperaturePreview,
     live: Boolean,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(modifier = modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                text = dashboardGroupLabel(group?.id ?: reference),
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-
-            when {
-                group == null -> {
-                    DashboardCardMessage(stringResource(R.string.dashboard_group_missing))
-                }
-
-                group.metrics.isEmpty() -> {
-                    DashboardCardMessage(stringResource(R.string.dashboard_no_metrics))
-                }
-
-                else -> {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.Top,
-                    ) {
-                        group.metrics.forEach { metric ->
-                            DashboardMetricGauge(
-                                metric = metric,
-                                wide = wide,
-                                live = live,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-internal fun DashboardVolumeCard(
-    volume: DashboardVolume?,
-    reference: String,
-    wide: Boolean,
-    live: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    Card(modifier = modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            DashboardVolumeHeader(volume = volume, reference = reference)
-
-            if (volume == null) {
-                DashboardCardMessage(stringResource(R.string.dashboard_volume_missing))
-            } else {
-                DashboardVolumeBody(volume = volume, wide = wide, live = live)
-            }
-        }
-    }
-}
-
-@Composable
-private fun DashboardVolumeHeader(
-    volume: DashboardVolume?,
-    reference: String,
-) {
-    val driveLetter =
-        volume?.driveLetter?.takeIf { it.isNotBlank() }
-            ?: dashboardVolumeDriveLetter(reference)
-            ?: stringResource(R.string.dashboard_volume_fallback)
-    val description =
-        listOfNotNull(
-            volume?.label?.trim()?.takeIf { it.isNotEmpty() },
-            volume?.fileSystem?.trim()?.takeIf { it.isNotEmpty() },
-        ).joinToString(" · ")
-
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(
-            text = driveLetter,
-            style = MaterialTheme.typography.titleLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (description.isNotEmpty()) {
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
-@Composable
-private fun DashboardVolumeBody(
-    volume: DashboardVolume,
-    wide: Boolean,
-    live: Boolean,
-) {
-    val gaugeSize = if (wide) WIDE_GAUGE_SIZE else COMPACT_GAUGE_SIZE
-
-    if (wide) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            DashboardUsedGauge(volume = volume, live = live, gaugeSize = gaugeSize)
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                DashboardVolumeDetails(volume)
-            }
-        }
-    } else {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            DashboardUsedGauge(volume = volume, live = live, gaugeSize = gaugeSize)
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                DashboardVolumeDetails(volume)
-            }
-        }
-    }
-}
-
-@Composable
-private fun DashboardUsedGauge(
-    volume: DashboardVolume,
-    live: Boolean,
-    gaugeSize: Dp,
-) {
-    DashboardGauge(
-        label = stringResource(R.string.dashboard_volume_used),
-        valueText = formatDashboardNumber(volume.usedPercent.toDouble()),
-        unitText = PERCENT_UNIT,
-        progress = dashboardGaugeProgress(volume.usedPercent.toDouble()),
-        stateLabel = if (live) null else stringResource(R.string.dashboard_state_not_live),
-        active = live,
-        gaugeSize = gaugeSize,
-    )
-}
-
-@Composable
-private fun DashboardVolumeDetails(volume: DashboardVolume) {
-    Text(
-        text =
-            stringResource(
-                R.string.dashboard_volume_space_format,
-                formatDashboardBytes(volume.freeBytes),
-                formatDashboardBytes(volume.totalBytes),
-            ),
-        style = MaterialTheme.typography.bodySmall,
-    )
-
-    val temperature = volume.temperature
-    if (temperature == null) {
-        Text(
-            text = stringResource(R.string.dashboard_volume_temperature_unavailable),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        return
-    }
-
-    val temperatureText =
-        temperature.value?.let { value ->
-            "${formatDashboardNumber(value)} ${temperature.unit.ifBlank { CELSIUS_UNIT }}"
-        } ?: stringResource(R.string.dashboard_no_value)
-    Text(
-        text = stringResource(R.string.dashboard_volume_temperature_format, temperatureText),
-        style = MaterialTheme.typography.bodySmall,
-    )
-
-    val temperatureState = metricStateLabel(temperature.state, live = true)
-    if (temperatureState != null) {
-        Text(
-            text = temperatureState,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun DashboardMetricGauge(
-    metric: DashboardMetric,
-    wide: Boolean,
-    live: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val value = metric.value
-    DashboardGauge(
-        label = metricLabel(metric.kind),
-        valueText = value?.let { formatDashboardNumber(it) } ?: stringResource(R.string.dashboard_no_value),
-        unitText = if (value != null) metric.unit else "",
-        progress = if (value != null) dashboardGaugeProgress(value) else null,
-        stateLabel = metricStateLabel(metric.state, live),
-        active = live && metric.state == DashboardMetricState.Ok,
-        gaugeSize = if (wide) WIDE_GAUGE_SIZE else COMPACT_GAUGE_SIZE,
+    DashboardSectionCard(
+        title = stringResource(R.string.dashboard_section_monitoring),
+        accent = ControlPcColors.Cyan,
+        colors = listOf(ControlPcColors.MonitorTop, ControlPcColors.MonitorBottom),
+        onClick = onClick,
         modifier = modifier,
-    )
-}
-
-@Composable
-private fun DashboardGauge(
-    label: String,
-    valueText: String,
-    unitText: String,
-    progress: Float?,
-    stateLabel: String?,
-    active: Boolean,
-    gaugeSize: Dp,
-    modifier: Modifier = Modifier,
-) {
-    val trackColor = MaterialTheme.colorScheme.outlineVariant
-    val progressColor = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-    val valueColor = if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
-    val valueStyle =
-        if (gaugeSize >= LARGE_GAUGE_THRESHOLD) {
-            MaterialTheme.typography.titleLarge
-        } else {
-            MaterialTheme.typography.titleMedium
-        }
-
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        titleIcon = { iconModifier -> MonitoringIllustration(iconModifier, withHalo = false) },
     ) {
-        Box(
-            modifier = Modifier.size(gaugeSize),
+        BoxWithConstraints(
+            modifier = Modifier.fillMaxWidth().weight(1f),
             contentAlignment = Alignment.Center,
         ) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                drawDashboardGauge(
-                    progress = progress,
-                    trackColor = trackColor,
-                    progressColor = progressColor,
+            val gaugeSize = dashboardGaugeSize(maxWidth, maxHeight)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(CARD_GAUGE_GAP),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                DashboardTemperatureGauge(
+                    label = stringResource(R.string.dashboard_group_cpu),
+                    metric = preview.cpu,
+                    live = live,
+                    colors = CPU_GAUGE_COLORS,
+                    size = gaugeSize,
+                    modifier = Modifier.weight(1f),
                 )
-            }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = valueText,
-                    style = valueStyle,
-                    color = valueColor,
-                    maxLines = 1,
+                DashboardTemperatureGauge(
+                    label = stringResource(R.string.dashboard_group_gpu),
+                    metric = preview.gpu,
+                    live = live,
+                    colors = GPU_GAUGE_COLORS,
+                    size = gaugeSize,
+                    modifier = Modifier.weight(1f),
                 )
-                if (unitText.isNotEmpty()) {
-                    Text(
-                        text = unitText,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = valueColor,
-                        maxLines = 1,
-                    )
-                }
             }
         }
+    }
+}
 
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
+@Composable
+internal fun TransfersSectionCard(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DashboardSectionCard(
+        title = stringResource(R.string.dashboard_transfers_title),
+        accent = ControlPcColors.Teal,
+        colors = listOf(ControlPcColors.TransfersTop, ControlPcColors.TransfersBottom),
+        onClick = onClick,
+        modifier = modifier,
+        titleIcon = { iconModifier ->
+            TransferIllustration(iconModifier, ControlPcColors.Teal, withHalo = false)
+        },
+    ) {
+        DashboardCardPlaceholder(
+            accent = ControlPcColors.Teal,
+            description = stringResource(R.string.dashboard_transfers_preview),
+            illustration = { artModifier ->
+                TransferIllustration(artModifier, ControlPcColors.Teal)
+            },
+            modifier = Modifier.fillMaxWidth().weight(1f),
         )
-        if (stateLabel != null) {
+    }
+}
+
+@Composable
+internal fun CleanupSectionCard(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DashboardSectionCard(
+        title = stringResource(R.string.dashboard_section_cleanup),
+        accent = ControlPcColors.Violet,
+        colors = listOf(ControlPcColors.CleanupTop, ControlPcColors.CleanupBottom),
+        onClick = onClick,
+        modifier = modifier,
+        titleIcon = { iconModifier ->
+            CleanupIllustration(iconModifier, ControlPcColors.Violet, withHalo = false)
+        },
+    ) {
+        DashboardCardPlaceholder(
+            accent = ControlPcColors.Violet,
+            description = stringResource(R.string.dashboard_cleanup_preview),
+            illustration = { artModifier ->
+                CleanupIllustration(artModifier, ControlPcColors.Violet)
+            },
+            modifier = Modifier.fillMaxWidth().weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun DashboardSectionCard(
+    title: String,
+    accent: Color,
+    colors: List<Color>,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    titleIcon: @Composable (Modifier) -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val detailsLabel = stringResource(R.string.dashboard_details)
+    val shape = RoundedCornerShape(CARD_CORNER_RADIUS)
+
+    Box(
+        modifier =
+            modifier
+                .clip(shape)
+                .background(Brush.linearGradient(colors))
+                .border(CARD_BORDER_WIDTH, ControlPcColors.Border, shape)
+                .clickable(
+                    onClickLabel = detailsLabel,
+                    role = Role.Button,
+                    onClick = onClick,
+                ),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(CARD_PADDING),
+            verticalArrangement = Arrangement.spacedBy(CARD_CONTENT_GAP),
+        ) {
+            DashboardSectionHeader(
+                title = title,
+                titleIcon = titleIcon,
+            )
+            HorizontalDivider(
+                color = accent.copy(alpha = CARD_DIVIDER_ALPHA),
+                thickness = CARD_DIVIDER_WIDTH,
+            )
+            content()
+        }
+    }
+}
+
+@Composable
+private fun DashboardSectionHeader(
+    title: String,
+    titleIcon: @Composable (Modifier) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        titleIcon(Modifier.size(CARD_TITLE_ICON_SIZE))
+        Spacer(modifier = Modifier.width(CARD_TITLE_ICON_GAP))
+        Text(
+            text = title.uppercase(),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.titleMedium,
+            color = ControlPcColors.TextPrimary,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun DashboardCardPlaceholder(
+    accent: Color,
+    description: String,
+    illustration: @Composable (Modifier) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BoxWithConstraints(
+        modifier = modifier,
+        contentAlignment = Alignment.Center,
+    ) {
+        val illustrationSize =
+            minOf(CARD_ILLUSTRATION_SIZE, maxHeight * CARD_ILLUSTRATION_HEIGHT_FRACTION)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            illustration(Modifier.size(illustrationSize))
+            Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = stateLabel,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = stringResource(R.string.dashboard_coming_soon),
+                style = MaterialTheme.typography.labelLarge,
+                color = accent,
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = description,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = ControlPcColors.TextSecondary,
                 textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
 }
 
-@Composable
-private fun DashboardCardMessage(message: String) {
-    Text(
-        text = message,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+private fun dashboardGaugeSize(
+    maxWidth: Dp,
+    maxHeight: Dp,
+): Dp {
+    val byWidth = (maxWidth - CARD_GAUGE_GAP) / 2
+    val byHeight = maxHeight - GAUGE_STATE_RESERVE
+
+    return minOf(byWidth, byHeight, MAX_GAUGE_SIZE).coerceAtLeast(MIN_GAUGE_SIZE)
 }
 
-@Composable
-private fun metricLabel(kind: DashboardMetricKind): String =
-    when (kind) {
-        DashboardMetricKind.Usage -> stringResource(R.string.dashboard_metric_usage)
-        DashboardMetricKind.Temperature -> stringResource(R.string.dashboard_metric_temperature)
-    }
-
-@Composable
-private fun metricStateLabel(
-    state: DashboardMetricState,
-    live: Boolean,
-): String? =
-    when {
-        state == DashboardMetricState.Ok && live -> null
-        state == DashboardMetricState.Ok -> stringResource(R.string.dashboard_state_not_live)
-        state == DashboardMetricState.NoDisponible -> stringResource(R.string.dashboard_state_no_disponible)
-        state == DashboardMetricState.Obsoleto -> stringResource(R.string.dashboard_state_obsoleto)
-        state == DashboardMetricState.Error -> stringResource(R.string.dashboard_state_error)
-        else -> stringResource(R.string.dashboard_state_no_data)
-    }
-
-private val COMPACT_GAUGE_SIZE = 60.dp
-private val WIDE_GAUGE_SIZE = 96.dp
-private val LARGE_GAUGE_THRESHOLD = 80.dp
-private const val PERCENT_UNIT = "%"
-private const val CELSIUS_UNIT = "°C"
+private val CPU_GAUGE_COLORS = listOf(ControlPcColors.Cyan, Color(0xFF7C9EFF))
+private val GPU_GAUGE_COLORS = listOf(ControlPcColors.Teal, Color(0xFF4CD7B2))
+private val CARD_CORNER_RADIUS = 28.dp
+private val CARD_BORDER_WIDTH = 1.dp
+private val CARD_PADDING = 16.dp
+private val CARD_CONTENT_GAP = 10.dp
+private val CARD_TITLE_ICON_GAP = 8.dp
+private val CARD_TITLE_ICON_SIZE = 30.dp
+private val CARD_DIVIDER_WIDTH = 1.dp
+private const val CARD_DIVIDER_ALPHA = 0.28f
+private val CARD_GAUGE_GAP = 10.dp
+private val CARD_ILLUSTRATION_SIZE = 84.dp
+private const val CARD_ILLUSTRATION_HEIGHT_FRACTION = 0.42f
+private val MAX_GAUGE_SIZE = 104.dp
+private val MIN_GAUGE_SIZE = 56.dp
+private val GAUGE_STATE_RESERVE = 24.dp

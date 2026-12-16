@@ -2,6 +2,7 @@ package io.github.antoniorb1913.controlpc.ui
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -10,28 +11,35 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 internal fun DrawScope.drawDashboardGauge(
     progress: Float?,
     trackColor: Color,
-    progressColor: Color,
+    progressBrush: Brush,
 ) {
     val strokeWidth = size.minDimension * GAUGE_STROKE_FRACTION
-    val radius = (size.minDimension - strokeWidth) / 2f
-    drawCircle(
+    val inset = strokeWidth / 2f
+    val topLeft = Offset(inset, inset)
+    val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
+
+    drawArc(
         color = trackColor,
-        radius = radius,
-        style = Stroke(width = strokeWidth),
+        startAngle = GAUGE_START_ANGLE,
+        sweepAngle = GAUGE_SWEEP_ANGLE,
+        useCenter = false,
+        topLeft = topLeft,
+        size = arcSize,
+        style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
     )
     if (progress != null) {
         drawArc(
-            color = progressColor,
-            startAngle = START_ANGLE_DEGREES,
-            sweepAngle = FULL_CIRCLE_DEGREES * progress,
+            brush = progressBrush,
+            startAngle = GAUGE_START_ANGLE,
+            sweepAngle = GAUGE_SWEEP_ANGLE * progress.coerceIn(0f, 1f),
             useCenter = false,
-            topLeft = Offset(strokeWidth / 2f, strokeWidth / 2f),
-            size = Size(size.width - strokeWidth, size.height - strokeWidth),
+            topLeft = topLeft,
+            size = arcSize,
             style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
         )
     }
 }
 
-private const val GAUGE_STROKE_FRACTION = 0.11f
-private const val START_ANGLE_DEGREES = -90f
-private const val FULL_CIRCLE_DEGREES = 360f
+private const val GAUGE_STROKE_FRACTION = 0.10f
+private const val GAUGE_START_ANGLE = 135f
+private const val GAUGE_SWEEP_ANGLE = 270f

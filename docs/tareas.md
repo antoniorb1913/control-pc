@@ -17,12 +17,16 @@ Listado ordenado de tareas del MVP. El flujo y los estados están definidos en `
 | T11 | Historial en Android | Pantalla de historial por rangos, gráficas, caché Room y estados de carga y error. | `pendiente` | `feat/T11-historial-android` |
 | T12 | Motor de alertas en el PC | Reglas por umbral, duración, histéresis, cooldown, horas de silencio y eventos de alerta. | `pendiente` | `feat/T12-alertas-pc` |
 | T13 | Alertas locales en Android | Notificaciones locales y modo vigilancia con servicio en primer plano; sin push externo. | `pendiente` | `feat/T13-alertas-android` |
-| T14 | API de archivos en el PC | Raíces autorizadas configurables, listado, metadatos, descarga con Range, subida reanudable con SHA-256, borrado a papelera y auditoría. | `pendiente` | `feat/T14-archivos-pc` |
-| T15 | Explorador de archivos Android | Navegación por raíces, descarga, subida con cola y reanudación, conflictos, progreso y borrado a papelera. | `pendiente` | `feat/T15-archivos-android` |
-| T16 | Motor de limpieza en el PC | Módulos seguros de temporales de usuario y papelera, vista previa, antigüedad, omisión de bloqueados, confirmación y auditoría. | `pendiente` | `feat/T16-limpieza-pc` |
-| T17 | Limpieza en Android | Categorías, vista previa, confirmaciones, ejecución y resultado; sin temporales del sistema. | `pendiente` | `feat/T17-limpieza-android` |
+| T14 | API de archivos en el PC | Raíces autorizadas configurables, listado, metadatos, descarga con Range, subida reanudable con SHA-256, borrado a papelera, historial de transferencias por dispositivo y auditoría. | `pendiente` | `feat/T14-archivos-pc` |
+| T15 | Explorador de archivos Android | Nuevo diseño de transferencias del panel: recientes, detalle, nueva transferencia entre cada móvil y el PC (sin móvil a móvil), descarga, subida con cola y reanudación, conflictos, progreso y borrado a papelera. | `pendiente` | `feat/T15-archivos-android` |
+| T16 | Motor de limpieza en el PC | Módulos seguros para vaciar la papelera de reciclaje y borrar Descargas y temporales del usuario y de Windows; vista previa, confirmación, omisión de bloqueados y auditoría; los temporales de Windows usan un ayudante elevado acotado. | `pendiente` | `feat/T16-limpieza-pc` |
+| T17 | Limpieza en Android | Nuevo diseño de limpieza: tarjeta con tamaño, desglose por categorías, selección, ejecución y estados vacíos; solo PC. | `pendiente` | `feat/T17-limpieza-android` |
 | T18 | Instalador Windows | Instalador del servicio y del agente, regla de firewall, arranque con sesión y desinstalación limpia; decisión Inno Setup/WiX en ADR. | `pendiente` | `chore/T18-instalador-windows` |
 | T19 | Endurecimiento y release interna | Revisión de seguridad y rendimiento, completar documentación técnica, pruebas finales y release interna. | `pendiente` | `chore/T19-endurecimiento-release` |
+| T20 | Rediseño del panel y navegación Android | Nuevo panel principal en horizontal con tres tarjetas (Monitorización, Transferencia de archivos y Limpieza), Ajustes en la esquina superior derecha, estados de conexión, modo inmersivo y retirada del dashboard T09. | `✅ confirmada` | `feat/T20-rediseno-panel-android` |
+| T21 | Monitorización con perfiles y gráficos Android | Perfiles en barra lateral, selector de hardware y sensor, gráficos circulares, barras y líneas, color con degradado, fondo negro de gráficos, rangos, unidades, arrastre y redimensionado con persistencia. | `pendiente` | `feat/T21-perfiles-monitorizacion-android` |
+
+El rediseño de Android se ejecuta antes de retomar T10: primero T20 y después T21. Las tareas T14–T17 incorporarán el nuevo diseño cuando se implementen. El resto de la tabla conserva su orden.
 
 ## Backlog futuro
 
