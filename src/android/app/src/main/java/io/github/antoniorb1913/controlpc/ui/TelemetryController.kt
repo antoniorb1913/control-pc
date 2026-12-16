@@ -5,6 +5,7 @@ import io.github.antoniorb1913.controlpc.pairing.PairingRecord
 import io.github.antoniorb1913.controlpc.protocol.v1.ServerMessage
 import io.github.antoniorb1913.controlpc.protocol.v1.TelemetryAvailability
 import io.github.antoniorb1913.controlpc.protocol.v1.TelemetryStatus
+import io.github.antoniorb1913.controlpc.telemetry.TelemetryAccumulator
 import io.github.antoniorb1913.controlpc.telemetry.TelemetryClient
 import io.github.antoniorb1913.controlpc.telemetry.TelemetryConnectionState
 import kotlinx.coroutines.CoroutineScope
@@ -21,6 +22,7 @@ internal class TelemetryController(
     private var scope: CoroutineScope? = null
     private var endpointKey: String? = null
     private var snapshot = TelemetrySnapshot()
+    private var accumulator = TelemetryAccumulator()
 
     fun start(record: PairingRecord) {
         val key = endpointKey(record)
@@ -30,6 +32,7 @@ internal class TelemetryController(
         }
 
         stop(clearConnectionState = false)
+        accumulator = TelemetryAccumulator()
         val newClient = createClient(record)
 
         if (newClient == null) {
@@ -49,10 +52,8 @@ internal class TelemetryController(
             }
         }
         newScope.launch {
-            val sensorIds = mutableSetOf<String>()
-
             newClient.messages.collect { message ->
-                onTelemetryMessage(message, sensorIds)
+                onTelemetryMessage(message)
             }
         }
     }
@@ -67,6 +68,7 @@ internal class TelemetryController(
         currentClient?.stop()
 
         if (clearConnectionState) {
+            accumulator = TelemetryAccumulator()
             update(TelemetrySnapshot())
         }
     }
@@ -84,44 +86,41 @@ internal class TelemetryController(
         }
 
     private fun onConnectionStateChanged(state: TelemetryConnectionState) {
-        if (state is TelemetryConnectionState.Connected) {
-            update(snapshot.copy(connection = state))
-        } else {
-            update(TelemetrySnapshot(connection = state))
-        }
+        update(snapshot.copy(connection = state))
     }
 
-    private fun onTelemetryMessage(
-        message: ServerMessage,
-        sensorIds: MutableSet<String>,
-    ) {
+    private fun onTelemetryMessage(message: ServerMessage) {
         when (message.payloadCase) {
             ServerMessage.PayloadCase.SNAPSHOT -> {
-                val current = message.snapshot
-                sensorIds.clear()
-                current.sensorsList.mapTo(sensorIds) { it.id }
+                val data = accumulator.applySnapshot(message.snapshot)
                 update(
                     snapshot.copy(
-                        sensorCount = sensorIds.size,
-                        telemetryStatus = current.status.toUi(),
+                        sensorCount = data.sensors.size,
+                        telemetryStatus = data.status?.toUi(),
+                        telemetryData = data,
                     ),
                 )
             }
 
             ServerMessage.PayloadCase.DELTA -> {
-                val current = message.delta
-                current.updatedSensorsList.mapTo(sensorIds) { it.id }
-                sensorIds.removeAll(current.removedSensorIdsList)
+                val data = accumulator.applyDelta(message.delta)
                 update(
                     snapshot.copy(
-                        sensorCount = sensorIds.size,
-                        telemetryStatus = current.status.toUi(),
+                        sensorCount = data.sensors.size,
+                        telemetryStatus = data.status?.toUi(),
+                        telemetryData = data,
                     ),
                 )
             }
 
             ServerMessage.PayloadCase.STATUS -> {
-                update(snapshot.copy(telemetryStatus = message.status.toUi()))
+                val data = accumulator.applyStatus(message.status)
+                update(
+                    snapshot.copy(
+                        telemetryStatus = data.status?.toUi(),
+                        telemetryData = data,
+                    ),
+                )
             }
 
             ServerMessage.PayloadCase.HELLO,
@@ -158,5 +157,7 @@ private fun TelemetryStatus.toUi(): TelemetryServiceStatusUi {
     return TelemetryServiceStatusUi(
         availability = availability,
         message = message,
+        volumesAvailable = volumesAvailable,
+        volumesMessage = volumesMessage,
     )
 }

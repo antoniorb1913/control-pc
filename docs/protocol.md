@@ -168,7 +168,8 @@ almacenada en caché: cada instantánea y cada delta reflejan el muestreo actual
 
 - T08 añade el cliente Android y la generación de clases desde este `.proto`; su contrato y sus pruebas se
   describen en [android-app.md](android-app.md).
-- T09 consume este contrato para el dashboard personalizable.
+- El dashboard de T09 consume este contrato y usa un acumulador de catálogo, lecturas y volúmenes para
+  actualizar sus tarjetas.
 - T10 se encargará del historial; este protocolo solo transporta la telemetría en vivo.
 
 ## Comprobaciones
