@@ -45,6 +45,7 @@ internal fun ControlPcHome(
     onUnpair: () -> Unit,
     onDismissMessage: () -> Unit,
     modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
 ) {
     var showUnpairDialog by rememberSaveable { mutableStateOf(false) }
 
@@ -62,6 +63,11 @@ internal fun ControlPcHome(
                     .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            if (onBack != null) {
+                TextButton(onClick = onBack) {
+                    Text(stringResource(R.string.dashboard_back_to_panel))
+                }
+            }
             AppHeader()
             PermissionNotices(
                 state = state,
@@ -298,7 +304,7 @@ private fun TelemetryNote(message: String) {
 }
 
 @Composable
-private fun connectionSummary(connection: TelemetryConnectionState): String =
+internal fun connectionSummary(connection: TelemetryConnectionState): String =
     when (connection) {
         TelemetryConnectionState.Stopped -> stringResource(R.string.connection_stopped)
         TelemetryConnectionState.Connecting -> stringResource(R.string.connection_connecting)

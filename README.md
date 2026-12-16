@@ -2,7 +2,7 @@
 
 Aplicación personal para monitorizar el hardware de un PC Windows y gestionar sus archivos y limpieza desde un móvil Android fijo en el escritorio, conectado a la misma red local.
 
-> **Estado:** base técnica con la sonda, el servicio de sensores, la API local de emparejamiento, el agente de escritorio WPF (bandeja, emparejamiento por QR, dispositivos, revocación y red), la telemetría WebSocket con Protobuf y la base de la app Android (descubrimiento, QR, TLS fijado, credencial en Keystore y conexión) validada en un móvil real con Android 15. El dashboard Android y las pantallas de historial, archivos y limpieza aún no existen; la ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa versión. "Control PC" es el nombre provisional.
+> **Estado:** base técnica con la sonda, el servicio de sensores, la API local de emparejamiento, el agente de escritorio WPF (bandeja, emparejamiento por QR, dispositivos, revocación y red), la telemetría WebSocket con Protobuf y la base de la app Android (descubrimiento, QR, TLS fijado, credencial en Keystore y conexión) validada en un móvil real con Android 15, con el dashboard personalizable validado en el mismo móvil. Las pantallas de historial, archivos y limpieza aún no existen. La ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa versión. "Control PC" es el nombre provisional.
 
 ## Alcance del MVP
 
@@ -76,8 +76,9 @@ Push-Location .\src\android
 Pop-Location
 ```
 
-En el PC de desarrollo pasan las 143 pruebas .NET y las 57 pruebas JVM de Android. Las 7 pruebas
-instrumentadas de Android (Keystore y Compose) pasaron en un móvil real con Android 15 por ADB inalámbrico.
+En el PC de desarrollo pasan las 143 pruebas .NET y las 77 pruebas JVM de Android. Las 14 pruebas
+instrumentadas de Android (Keystore, Compose y dashboard) pasaron en un móvil real con Android 15 por ADB
+inalámbrico.
 La CI ejecuta las comprobaciones automáticas en cada push a `main` y en cada PR y compila el APK de pruebas.
 
 Para consultar el inventario real de sensores con la sonda de diagnóstico, abre una terminal de PowerShell como administrador (cobertura completa), carga la toolchain y ejecuta:

@@ -1,8 +1,12 @@
 package io.github.antoniorb1913.controlpc.ui
 
+import io.github.antoniorb1913.controlpc.dashboard.DashboardGroup
+import io.github.antoniorb1913.controlpc.dashboard.DashboardLayout
+import io.github.antoniorb1913.controlpc.dashboard.DashboardVolume
 import io.github.antoniorb1913.controlpc.discovery.DiscoveredPc
 import io.github.antoniorb1913.controlpc.pairing.PairingRecord
 import io.github.antoniorb1913.controlpc.telemetry.TelemetryConnectionState
+import io.github.antoniorb1913.controlpc.telemetry.TelemetryData
 
 internal enum class TelemetryServiceAvailabilityUi {
     Starting,
@@ -13,12 +17,15 @@ internal enum class TelemetryServiceAvailabilityUi {
 internal data class TelemetryServiceStatusUi(
     val availability: TelemetryServiceAvailabilityUi,
     val message: String,
+    val volumesAvailable: Boolean = true,
+    val volumesMessage: String = "",
 )
 
 internal data class TelemetrySnapshot(
     val connection: TelemetryConnectionState = TelemetryConnectionState.Stopped,
     val sensorCount: Int? = null,
     val telemetryStatus: TelemetryServiceStatusUi? = null,
+    val telemetryData: TelemetryData? = null,
 )
 
 internal data class ControlPcUiState(
@@ -34,4 +41,8 @@ internal data class ControlPcUiState(
     val connection: TelemetryConnectionState = TelemetryConnectionState.Stopped,
     val sensorCount: Int? = null,
     val telemetryStatus: TelemetryServiceStatusUi? = null,
+    val dashboardLayoutLoaded: Boolean = false,
+    val dashboardGroups: List<DashboardGroup> = emptyList(),
+    val dashboardVolumes: List<DashboardVolume> = emptyList(),
+    val dashboardLayout: DashboardLayout = DashboardLayout(),
 )

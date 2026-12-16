@@ -175,3 +175,32 @@
 
    En esta validación se ejecutaron por ADB inalámbrico en un móvil Android 15 (API 35) y pasaron 7/7. Para la comprobación manual, arranca el agente y el servicio de sensores, pulsa `Emparejar` → `Generar código QR` en el PC, escanea el QR desde la app con `Cámara` y comprueba `PC vinculado`, `Conectado`, `221 sensores` y `Tu PC` en el descubrimiento. Después corta y restaura el Wi-Fi para ver la reconexión, revoca el dispositivo en el PC y desvincúlalo desde el móvil. El usuario confirmó que todo el flujo funcionó. El móvil usado es Android 15, así que la tarjeta de permiso de red local de Android 17 no se ha podido probar; esa ruta queda pendiente en un dispositivo Android 17.
 5. **Fecha de creación:** 2026-12-16
+
+## T09 — Dashboard Android en vivo · PR pendiente
+
+1. **Nombre:** Dashboard Android en vivo
+2. **¿Qué hace y por qué?:** Convierte el dashboard en la pantalla principal cuando hay un PC emparejado: muestra tarjetas por grupo con indicadores circulares de uso y temperatura máxima, tarjetas de disco por volumen con uso, espacio y temperatura, y estados de conexión, telemetría y sensores. Añade un modo de personalización para añadir, quitar, reordenar y cambiar el tamaño de tarjetas, con la disposición guardada en preferencias privadas; la pantalla de conexión de T08 sigue disponible desde `Conexión`. El panel resume cada grupo con un indicador de uso y otro de temperatura máxima; el resto de sensores sigue viajando en la telemetría, pero no se muestra en las tarjetas. El usuario pidió dejar para una iteración posterior el rediseño de los indicadores en horizontal.
+3. **Dónde verlo (archivo y líneas):**
+   - Datos y estado: `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/telemetry/TelemetryAccumulator.kt` (líneas 1–61), `ui/TelemetryController.kt` (líneas 1–163), `ui/ControlPcUiState.kt` (líneas 1–48) y `ui/MainViewModel.kt` (líneas 1–300).
+   - Dominio y persistencia: `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/dashboard/DashboardModel.kt` (líneas 1–44), `DashboardMapper.kt` (líneas 1–214), `DashboardFormat.kt` (líneas 1–43), `DashboardLayout.kt` (líneas 1–167), `DashboardLayoutManager.kt` (líneas 1–144) y `DashboardStore.kt` (líneas 1–54).
+   - Interfaz y navegación: `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/DashboardScreen.kt` (líneas 1–398), `DashboardCards.kt` (líneas 1–365), `DashboardEditorScreen.kt` (líneas 1–338), `DashboardGaugeDrawing.kt` (líneas 1–37), `DashboardShared.kt` (líneas 1–46), `ControlPcApp.kt` (líneas 1–269), `ControlPcHome.kt` (líneas 1–343) y `src/android/app/src/main/res/values/strings.xml` (líneas 1–136).
+   - Pruebas JVM nuevas (4 suites, 20 pruebas): `src/android/app/src/test/java/io/github/antoniorb1913/controlpc/telemetry/TelemetryAccumulatorTest.kt` (líneas 1–168) y, en `dashboard/`, `DashboardMapperTest.kt` (líneas 1–296), `DashboardLayoutTest.kt` (líneas 1–164) y `DashboardFormatTest.kt` (líneas 1–45). Pruebas instrumentadas nuevas (3 suites, 7 pruebas): `src/android/app/src/androidTest/java/io/github/antoniorb1913/controlpc/dashboard/AndroidDashboardLayoutStoreTest.kt` (líneas 1–76), `ui/DashboardScreenTest.kt` (líneas 1–140) y `ui/DashboardEditorScreenTest.kt` (líneas 1–93).
+   - Documentación: `docs/android-app.md` (líneas 1–151), `docs/entorno.md` (líneas 1–147), `docs/protocol.md` (líneas 1–188), `docs/tareas.md` (líneas 1–39), `README.md` (líneas 1–121) y `AGENTS.md` (líneas 1–415).
+4. **Cómo comprobar que funciona:** Con la toolchain cargada:
+
+   ```powershell
+   Push-Location .\src\android
+   .\gradlew.bat --no-daemon :app:ktlintCheck :app:detekt :app:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
+   Pop-Location
+   ```
+
+   Deben pasar 77 pruebas JVM en 15 suites. Las 14 pruebas instrumentadas se ejecutan con un móvil real conectado y pasaron 14/14 en un Android 15 (API 35) por ADB inalámbrico:
+
+   ```powershell
+   Push-Location .\src\android
+   .\gradlew.bat --no-daemon :app:connectedDebugAndroidTest
+   Pop-Location
+   ```
+
+   No hay cambios funcionales en el PC: se mantienen las 143 pruebas .NET, `dotnet format` y la compilación sin avisos. Para la comprobación manual, con el agente y el servicio de sensores arrancados, pulsa `Emparejar` → `Generar código QR` en el PC y escanea el QR desde la app. Comprueba el dashboard con las tarjetas de CPU, GPU y memoria, los discos C: y D:, el estado `Conectado` y el recuento de sensores. Después usa `Personalizar` para añadir, quitar, reordenar y cambiar el tamaño de tarjetas, cierra y reabre la app para comprobar la persistencia, entra y sale de `Conexión` y corta el Wi-Fi para ver los estados de reconexión. El usuario confirmó que funcionaba. El móvil es Android 15, así que la tarjeta de permiso de red local de Android 17 no se ha podido probar.
+5. **Fecha de creación:** 2026-12-16

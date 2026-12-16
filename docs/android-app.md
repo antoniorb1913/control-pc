@@ -1,12 +1,13 @@
 # App Android
 
-Estado: base implementada y validada en T08 en un móvil real con Android 15 (API 35); las 7 pruebas
+Estado: base de T08 y dashboard de T09 validados en un móvil real con Android 15 (API 35). Las 14 pruebas
 instrumentadas pasaron. La ruta del permiso de red local de Android 17 queda pendiente de probar en un
-dispositivo con esa versión. El dashboard personalizable llega en T09.
+dispositivo con esa versión.
 
 La app Android es el cliente Kotlin/Compose que se empareja con el agente de escritorio y recibe su
-telemetría por WebSocket. En T08 no hay dashboard: la pantalla muestra el estado del permiso de red local,
-el descubrimiento mDNS, el emparejamiento por QR, el estado de la conexión y el número de sensores.
+telemetría por WebSocket. Cuando hay un PC emparejado, el dashboard personalizable es la pantalla principal;
+la pantalla de conexión conserva el permiso de red local, el descubrimiento mDNS, el emparejamiento, el
+estado de la conexión, el recuento de sensores y la desvinculación.
 
 ## Qué incluye
 
@@ -28,13 +29,39 @@ el descubrimiento mDNS, el emparejamiento por QR, el estado de la conexión y el
 - **Reconexión** con espera creciente de 1, 2, 4, 8, 16 y 30 segundos. El estado visible distingue
   `Conectando`, `Conectado`, `Reconectando`, no autorizado, sin permiso de monitorización, fallo de
   certificado y protocolo incompatible.
-- **Pantalla de estado** en español con el permiso de red local, el permiso de cámara, el nombre del móvil,
-  el QR, el PC vinculado, los permisos del PC, la conexión, el recuento de sensores, el descubrimiento y la
-  desvinculación con confirmación.
+- **Dashboard** con tarjetas de grupo y de disco, estados en vivo y personalización persistente de la
+  disposición.
+- **Pantalla de conexión** en español, accesible desde el botón `Conexión`, con el permiso de red local, el
+  permiso de cámara, el nombre del móvil, el QR, el PC vinculado, los permisos del PC, la conexión, el
+  recuento de sensores, el descubrimiento y la desvinculación con confirmación.
 
-No hay servicio en segundo plano, notificaciones ni dashboard en T08; esos trabajos corresponden a tareas
-posteriores. La app no se conecta a Internet: solo usa la dirección IPv4 privada del QR y mDNS. El tráfico
-en claro está desactivado.
+No hay servicio en segundo plano ni notificaciones; esos trabajos corresponden a tareas posteriores. La app
+no se conecta a Internet: solo usa la dirección IPv4 privada del QR y mDNS. El tráfico en claro está
+desactivado.
+
+## Dashboard
+
+En T09 el dashboard es la pantalla principal cuando hay un PC emparejado. El botón `Conexión` abre la
+pantalla de conexión anterior y `Volver al panel` regresa al dashboard.
+
+- Cada tarjeta de grupo muestra hasta dos indicadores circulares: `Uso`, obtenido de un sensor de carga del
+  grupo (se prefieren totales, `GPU Core`, `Network Utilization` o memoria física), y `Temp. máx.`, la
+  temperatura más alta del grupo. Los valores se actualizan con las instantáneas y deltas del WebSocket.
+- Cada tarjeta de disco muestra la letra, la etiqueta y el sistema de archivos, el porcentaje usado, el
+  espacio libre y total en GB o TB y la temperatura asociada por `temperatureSensorId`.
+- La disposición por defecto incluye CPU, memoria, todos los grupos de GPU con indicadores y todos los
+  volúmenes lógicos. Los demás grupos se añaden desde `Personalizar`.
+- `Personalizar` permite añadir tarjetas de grupos o discos que no estén, quitarlas, subirlas o bajarlas y
+  cambiar entre tamaño compacto (una columna) y ancho (dos columnas). La disposición se guarda como JSON en
+  las preferencias privadas `controlpc_dashboard` y sobrevive al reinicio. No se borra al desvincular.
+  Si no hay JSON guardado se usa la disposición por defecto; un JSON inválido se descarta y se avisa.
+- Los estados `Sin datos`, `No disponible`, `Obsoleto`, `Error`, `Sin datos en vivo` y `Sin conexión` se
+  muestran en las tarjetas y en la cabecera de estado. Si el PC no puede leer los volúmenes, se muestra su
+  mensaje.
+- El dashboard usa el tema oscuro de Material 3.
+
+El panel es un resumen: hoy no muestra ventiladores, relojes, voltajes u otros sensores que no sean de uso o
+temperatura, aunque esas lecturas siguen viajando en la telemetría.
 
 ## Permisos
 
@@ -84,15 +111,20 @@ Pop-Location
 
 Las pruebas JVM cubren el parseo del QR, nombres de dispositivo, validación de red, huella SHA-256, TLS
 fijado, API de emparejamiento, registro y rotación del QR, reconexión del WebSocket, cabecera
-`Authorization` y redacción de secretos. En el PC de desarrollo pasan 57 pruebas.
+`Authorization`, redacción de secretos, acumulación de catálogo/lecturas/volúmenes, selección de
+indicadores, formato, disposición y validación de su JSON. En el PC de desarrollo pasan 77 pruebas en
+15 suites.
 
-Las 7 pruebas instrumentadas se ejecutaron en un móvil real con Android 15 (API 35) mediante ADB inalámbrico
+Las 14 pruebas instrumentadas se ejecutaron en un móvil real con Android 15 (API 35) mediante ADB inalámbrico
 y pasaron:
 
 - `AndroidPairingStoreTest`: guardado, lectura, cifrado en reposo, borrado y detección de corrupción con
   Android Keystore. Usan preferencias y una clave de prueba propias, no tocan el emparejamiento real.
 - `ControlPcHomeTest`: tarjeta de emparejamiento y tarjeta de conexión con recuento de sensores.
 - `MainActivityTest`: arranque de la actividad y nombre de la app.
+- `AndroidDashboardLayoutStoreTest`: guardado, carga y descarte de un JSON corrupto con preferencias aisladas.
+- `DashboardScreenTest`: indicadores de grupo, tarjeta de disco y estados de conexión.
+- `DashboardEditorScreenTest`: añadir, reordenar, ampliar/reducir y quitar tarjetas.
 
 El comando para ejecutarlas de nuevo, con un móvil real conectado por USB o por ADB inalámbrico, es:
 
@@ -109,9 +141,11 @@ Para instalar solo la app:
 adb install -r .\src\android\app\build\outputs\apk\debug\app-debug.apk
 ```
 
-La comprobación manual completa se hizo en el móvil físico: conceder los permisos, emparejar con el QR del
-PC, ver `Conectado` y el recuento de sensores, comprobar el descubrimiento, cortar la conexión y ver la
-reconexión, revocar el dispositivo en el PC y desvincular desde el móvil.
+La comprobación manual de T08 se hizo en el móvil físico: conceder los permisos, emparejar con el QR del PC,
+ver `Conectado` y el recuento de sensores, comprobar el descubrimiento, cortar la conexión y ver la
+reconexión, revocar el dispositivo en el PC y desvincular desde el móvil. La validación manual del dashboard
+de T09 se completó en el mismo móvil: el usuario confirmó los indicadores, las tarjetas de disco, la
+personalización, la persistencia y los estados al cortar la conexión.
 
 El móvil usado tiene Android 15, así que la tarjeta `Permiso de red local` de Android 17 no se ha podido
 probar; esa parte queda pendiente en un dispositivo Android 17.

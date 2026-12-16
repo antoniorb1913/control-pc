@@ -5,6 +5,10 @@ import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.antoniorb1913.controlpc.R
+import io.github.antoniorb1913.controlpc.dashboard.AndroidDashboardLayoutStore
+import io.github.antoniorb1913.controlpc.dashboard.DashboardLayoutAction
+import io.github.antoniorb1913.controlpc.dashboard.DashboardLayoutManager
+import io.github.antoniorb1913.controlpc.dashboard.DashboardMapper
 import io.github.antoniorb1913.controlpc.network.AgentTls
 import io.github.antoniorb1913.controlpc.network.LocalNetworkPermission
 import io.github.antoniorb1913.controlpc.pairing.AndroidPairingStore
@@ -42,17 +46,31 @@ internal class MainViewModel(
                 localNetworkPermissionGranted = LocalNetworkPermission.isGranted(application),
             ),
         )
+    private val dashboardLayoutManager =
+        DashboardLayoutManager(
+            store = AndroidDashboardLayoutStore(application),
+            scope = viewModelScope,
+            onLayoutChanged = { layout -> _uiState.update { it.copy(dashboardLayout = layout) } },
+            onLoaded = { _uiState.update { it.copy(dashboardLayoutLoaded = true) } },
+            onLoadError = { showMessage(appContext.uiText(R.string.dashboard_load_error)) },
+            onSaveError = { showMessage(appContext.uiText(R.string.dashboard_save_error)) },
+        )
     private val discoveryController =
         DiscoveryController(appContext) { services, failed ->
             _uiState.update { it.copy(discoveredPcs = services, discoveryFailed = failed) }
         }
     private val telemetryController =
         TelemetryController { snapshot ->
+            val dashboard = DashboardMapper.map(snapshot.telemetryData)
+            val layout = dashboardLayoutManager.updateData(dashboard.groups, dashboard.volumes)
             _uiState.update {
                 it.copy(
                     connection = snapshot.connection,
                     sensorCount = snapshot.sensorCount,
                     telemetryStatus = snapshot.telemetryStatus,
+                    dashboardGroups = dashboard.groups,
+                    dashboardVolumes = dashboard.volumes,
+                    dashboardLayout = layout,
                 )
             }
         }
@@ -62,6 +80,7 @@ internal class MainViewModel(
     val uiState: StateFlow<ControlPcUiState> = _uiState.asStateFlow()
 
     init {
+        dashboardLayoutManager.load()
         viewModelScope.launch {
             val record =
                 try {
@@ -183,6 +202,10 @@ internal class MainViewModel(
 
     fun dismissMessage() {
         _uiState.update { it.copy(message = null) }
+    }
+
+    fun onDashboardAction(action: DashboardLayoutAction) {
+        dashboardLayoutManager.handle(action)
     }
 
     override fun onCleared() {

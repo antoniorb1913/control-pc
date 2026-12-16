@@ -9,6 +9,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
@@ -56,19 +57,98 @@ internal fun ControlPcApp(viewModel: MainViewModel = viewModel()) {
     }
 
     if (showScanner) {
-        QrScannerScreen(
-            onQrScanned = { content ->
-                showScanner = false
-                viewModel.onQrScanned(content)
-            },
-            onCancel = { showScanner = false },
-            onCameraError = {
-                showScanner = false
-                viewModel.reportCameraUnavailable()
-            },
+        QrScannerContent(
+            viewModel = viewModel,
+            onClose = { showScanner = false },
         )
         return
     }
+
+    if (state.pairing == null) {
+        ControlPcHomeScreen(
+            viewModel = viewModel,
+            state = state,
+            cameraPermissionDenied = cameraPermissionDenied,
+            requestQrScan = requestQrScan,
+            requestLocalNetwork = requestLocalNetwork,
+        )
+    } else {
+        PairedNavigation(
+            viewModel = viewModel,
+            state = state,
+            cameraPermissionDenied = cameraPermissionDenied,
+            requestQrScan = requestQrScan,
+            requestLocalNetwork = requestLocalNetwork,
+        )
+    }
+}
+
+@Composable
+private fun PairedNavigation(
+    viewModel: MainViewModel,
+    state: ControlPcUiState,
+    cameraPermissionDenied: Boolean,
+    requestQrScan: () -> Unit,
+    requestLocalNetwork: () -> Unit,
+) {
+    var destinationName by rememberSaveable { mutableStateOf(PairedDestination.Dashboard.name) }
+    val destination =
+        PairedDestination.entries.firstOrNull { it.name == destinationName }
+            ?: PairedDestination.Dashboard
+    val context = LocalContext.current
+
+    LaunchedEffect(state.pairing?.deviceId) {
+        destinationName = PairedDestination.Dashboard.name
+    }
+
+    BackHandler(enabled = destination != PairedDestination.Dashboard) {
+        destinationName = PairedDestination.Dashboard.name
+    }
+
+    when (destination) {
+        PairedDestination.Dashboard -> {
+            DashboardScreen(
+                state = state,
+                onOpenConnection = { destinationName = PairedDestination.Connection.name },
+                onOpenCustomize = { destinationName = PairedDestination.Customize.name },
+                onRequestLocalNetwork = requestLocalNetwork,
+                onOpenSettings = { openAppSettings(context) },
+                onDismissMessage = viewModel::dismissMessage,
+            )
+        }
+
+        PairedDestination.Connection -> {
+            ControlPcHomeScreen(
+                viewModel = viewModel,
+                state = state,
+                cameraPermissionDenied = cameraPermissionDenied,
+                requestQrScan = requestQrScan,
+                requestLocalNetwork = requestLocalNetwork,
+                onBack = { destinationName = PairedDestination.Dashboard.name },
+            )
+        }
+
+        PairedDestination.Customize -> {
+            DashboardEditorScreen(
+                state = state,
+                onBack = { destinationName = PairedDestination.Dashboard.name },
+                onAction = viewModel::onDashboardAction,
+                onDismissMessage = viewModel::dismissMessage,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ControlPcHomeScreen(
+    viewModel: MainViewModel,
+    state: ControlPcUiState,
+    cameraPermissionDenied: Boolean,
+    requestQrScan: () -> Unit,
+    requestLocalNetwork: () -> Unit,
+    onBack: (() -> Unit)? = null,
+) {
+    val context = LocalContext.current
 
     ControlPcHome(
         state = state,
@@ -79,7 +159,32 @@ internal fun ControlPcApp(viewModel: MainViewModel = viewModel()) {
         onOpenSettings = { openAppSettings(context) },
         onUnpair = viewModel::unpair,
         onDismissMessage = viewModel::dismissMessage,
+        onBack = onBack,
     )
+}
+
+@Composable
+private fun QrScannerContent(
+    viewModel: MainViewModel,
+    onClose: () -> Unit,
+) {
+    QrScannerScreen(
+        onQrScanned = { content ->
+            onClose()
+            viewModel.onQrScanned(content)
+        },
+        onCancel = onClose,
+        onCameraError = {
+            onClose()
+            viewModel.reportCameraUnavailable()
+        },
+    )
+}
+
+private enum class PairedDestination {
+    Dashboard,
+    Connection,
+    Customize,
 }
 
 @Composable
