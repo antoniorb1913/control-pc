@@ -1,7 +1,6 @@
 package io.github.antoniorb1913.controlpc.ui
 
 import io.github.antoniorb1913.controlpc.dashboard.DashboardGroup
-import io.github.antoniorb1913.controlpc.dashboard.DashboardLayout
 import io.github.antoniorb1913.controlpc.dashboard.DashboardVolume
 import io.github.antoniorb1913.controlpc.discovery.DiscoveredPc
 import io.github.antoniorb1913.controlpc.pairing.PairingRecord
@@ -41,8 +40,6 @@ internal data class ControlPcUiState(
     val connection: TelemetryConnectionState = TelemetryConnectionState.Stopped,
     val sensorCount: Int? = null,
     val telemetryStatus: TelemetryServiceStatusUi? = null,
-    val dashboardLayoutLoaded: Boolean = false,
     val dashboardGroups: List<DashboardGroup> = emptyList(),
     val dashboardVolumes: List<DashboardVolume> = emptyList(),
-    val dashboardLayout: DashboardLayout = DashboardLayout(),
 )

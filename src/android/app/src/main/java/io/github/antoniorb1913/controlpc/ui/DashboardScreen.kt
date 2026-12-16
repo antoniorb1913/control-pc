@@ -1,364 +1,333 @@
 package io.github.antoniorb1913.controlpc.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyGridScope
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.antoniorb1913.controlpc.R
-import io.github.antoniorb1913.controlpc.dashboard.DashboardCard
-import io.github.antoniorb1913.controlpc.dashboard.DashboardCardType
-import io.github.antoniorb1913.controlpc.dashboard.DashboardGroup
-import io.github.antoniorb1913.controlpc.dashboard.DashboardVolume
+import io.github.antoniorb1913.controlpc.dashboard.DashboardTemperaturePreview
+import io.github.antoniorb1913.controlpc.dashboard.dashboardTemperaturePreview
 import io.github.antoniorb1913.controlpc.telemetry.TelemetryConnectionState
+import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
 
 @Composable
 internal fun DashboardScreen(
     state: ControlPcUiState,
-    onOpenConnection: () -> Unit,
-    onOpenCustomize: () -> Unit,
-    onRequestLocalNetwork: () -> Unit,
+    onOpenMonitoring: () -> Unit,
+    onOpenTransfers: () -> Unit,
+    onOpenCleanup: () -> Unit,
     onOpenSettings: () -> Unit,
+    onRequestLocalNetwork: () -> Unit,
+    onOpenAppSettings: () -> Unit,
     onDismissMessage: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val preview = remember(state.dashboardGroups) { dashboardTemperaturePreview(state.dashboardGroups) }
     val live = isDashboardLive(state)
-    val volumesLive = live && state.telemetryStatus?.volumesAvailable != false
-    val groupsById = remember(state.dashboardGroups) { state.dashboardGroups.associateBy { it.id } }
-    val volumesById = remember(state.dashboardVolumes) { state.dashboardVolumes.associateBy { it.id } }
+    val snackbarHostState = remember { SnackbarHostState() }
 
-    Surface(
-        modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
-    ) {
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(GRID_COLUMNS),
+    LaunchedEffect(state.message) {
+        val message = state.message ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(message)
+        onDismissMessage()
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        DashboardBackdrop(Modifier.matchParentSize())
+        Column(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .safeDrawingPadding(),
-            contentPadding = PaddingValues(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical))
+                    .padding(horizontal = DASHBOARD_HORIZONTAL_PADDING, vertical = DASHBOARD_VERTICAL_PADDING),
+            verticalArrangement = Arrangement.spacedBy(DASHBOARD_SECTION_GAP),
         ) {
-            dashboardHeaderItems(
+            DashboardTopBar(
                 state = state,
-                onOpenConnection = onOpenConnection,
-                onOpenCustomize = onOpenCustomize,
-                onRequestLocalNetwork = onRequestLocalNetwork,
+                live = live,
                 onOpenSettings = onOpenSettings,
-                onDismissMessage = onDismissMessage,
             )
-
-            if (!state.dashboardLayoutLoaded) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    LoadingCard()
-                }
-            } else {
-                dashboardBodyItems(
-                    state = state,
+            if (state.localNetworkPermissionGranted) {
+                DashboardSections(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    preview = preview,
                     live = live,
-                    volumesLive = volumesLive,
-                    groupsById = groupsById,
-                    volumesById = volumesById,
-                    onOpenCustomize = onOpenCustomize,
+                    onOpenMonitoring = onOpenMonitoring,
+                    onOpenTransfers = onOpenTransfers,
+                    onOpenCleanup = onOpenCleanup,
+                )
+            } else {
+                DashboardPermissionPanel(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+                    onRequestLocalNetwork = onRequestLocalNetwork,
+                    onOpenAppSettings = onOpenAppSettings,
                 )
             }
         }
-    }
-}
-
-private fun LazyGridScope.dashboardHeaderItems(
-    state: ControlPcUiState,
-    onOpenConnection: () -> Unit,
-    onOpenCustomize: () -> Unit,
-    onRequestLocalNetwork: () -> Unit,
-    onOpenSettings: () -> Unit,
-    onDismissMessage: () -> Unit,
-) {
-    item(span = { GridItemSpan(maxLineSpan) }) {
-        DashboardHeader(
-            customizeEnabled = state.dashboardLayoutLoaded,
-            onCustomize = onOpenCustomize,
-            onOpenConnection = onOpenConnection,
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .safeDrawingPadding()
+                    .padding(DASHBOARD_SNACKBAR_PADDING),
         )
     }
-
-    if (!state.localNetworkPermissionGranted) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            PermissionCard(
-                title = stringResource(R.string.local_network_title),
-                message = stringResource(R.string.local_network_explanation),
-                primaryLabel = stringResource(R.string.local_network_allow),
-                onPrimary = onRequestLocalNetwork,
-                onOpenSettings = onOpenSettings,
-            )
-        }
-    }
-
-    state.message?.let { message ->
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            NoticeCard(message = message, onDismiss = onDismissMessage)
-        }
-    }
 }
 
-private fun LazyGridScope.dashboardBodyItems(
+@Composable
+private fun DashboardTopBar(
     state: ControlPcUiState,
     live: Boolean,
-    volumesLive: Boolean,
-    groupsById: Map<String, DashboardGroup>,
-    volumesById: Map<String, DashboardVolume>,
-    onOpenCustomize: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
-    item(span = { GridItemSpan(maxLineSpan) }) {
-        DashboardStatusBanner(state)
-    }
-
-    val telemetryStatus = state.telemetryStatus
-    if (live && telemetryStatus != null && !telemetryStatus.volumesAvailable) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            DashboardVolumesUnavailable(
-                message =
-                    telemetryStatus.volumesMessage.ifBlank {
-                        stringResource(R.string.dashboard_volumes_unavailable)
-                    },
-            )
-        }
-    }
-
-    if (state.dashboardLayout.cards.isEmpty()) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            DashboardEmptyState(
-                waitingForData = state.sensorCount == null,
-                onCustomize = onOpenCustomize,
-            )
-        }
-    } else {
-        items(
-            items = state.dashboardLayout.cards,
-            key = { it.stableKey },
-            span = { card -> GridItemSpan(if (card.wide) maxLineSpan else 1) },
-        ) { card ->
-            DashboardGridCard(
-                card = card,
-                groupsById = groupsById,
-                volumesById = volumesById,
-                live = live,
-                volumesLive = volumesLive,
-            )
-        }
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.app_name),
+            style = MaterialTheme.typography.headlineSmall,
+            color = ControlPcColors.TextPrimary,
+            maxLines = 1,
+        )
+        Spacer(modifier = Modifier.weight(1f))
+        DashboardStatusChip(state = state, live = live)
+        Spacer(modifier = Modifier.width(10.dp))
+        DashboardSettingsButton(onClick = onOpenSettings)
     }
 }
 
 @Composable
-private fun DashboardGridCard(
-    card: DashboardCard,
-    groupsById: Map<String, DashboardGroup>,
-    volumesById: Map<String, DashboardVolume>,
+private fun DashboardSettingsButton(onClick: () -> Unit) {
+    val description = stringResource(R.string.settings_title)
+
+    Box(
+        modifier =
+            Modifier
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.08f))
+                .clickable(
+                    onClickLabel = description,
+                    role = Role.Button,
+                    onClick = onClick,
+                ).semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        SettingsGlyph(
+            modifier = Modifier.size(22.dp),
+            color = ControlPcColors.TextPrimary,
+        )
+    }
+}
+
+@Composable
+private fun DashboardStatusChip(
+    state: ControlPcUiState,
     live: Boolean,
-    volumesLive: Boolean,
 ) {
-    when (card.type) {
-        DashboardCardType.Group -> {
-            DashboardGroupCard(
-                group = groupsById[card.reference],
-                reference = card.reference,
-                wide = card.wide,
-                live = live,
-            )
-        }
+    val status = dashboardConnectionChip(state, live)
 
-        DashboardCardType.Volume -> {
-            DashboardVolumeCard(
-                volume = volumesById[card.reference],
-                reference = card.reference,
-                wide = card.wide,
-                live = volumesLive,
-            )
-        }
+    Row(
+        modifier =
+            Modifier
+                .clip(RoundedCornerShape(STATUS_CHIP_CORNER_PERCENT))
+                .background(Color.White.copy(alpha = 0.07f))
+                .padding(horizontal = 10.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .size(7.dp)
+                    .background(status.dotColor, CircleShape),
+        )
+        Text(
+            text = status.label,
+            style = MaterialTheme.typography.labelSmall,
+            color = ControlPcColors.TextPrimary,
+            maxLines = 1,
+        )
     }
 }
 
 @Composable
-private fun DashboardHeader(
-    customizeEnabled: Boolean,
-    onCustomize: () -> Unit,
-    onOpenConnection: () -> Unit,
-) {
-    Column {
-        AppHeader()
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.End,
-        ) {
-            TextButton(
-                onClick = onCustomize,
-                enabled = customizeEnabled,
-            ) {
-                Text(stringResource(R.string.dashboard_customize_button))
-            }
-            TextButton(onClick = onOpenConnection) {
-                Text(stringResource(R.string.dashboard_connection_button))
-            }
+private fun dashboardConnectionChip(
+    state: ControlPcUiState,
+    live: Boolean,
+): DashboardConnectionChip {
+    val label: String
+    val dotColor: Color
+    when {
+        live -> {
+            label = stringResource(R.string.dashboard_status_live)
+            dotColor = ControlPcColors.Teal
         }
+
+        state.connection is TelemetryConnectionState.Connected -> {
+            label =
+                if (state.telemetryStatus?.availability == TelemetryServiceAvailabilityUi.Unavailable) {
+                    stringResource(R.string.dashboard_status_no_data)
+                } else {
+                    stringResource(R.string.dashboard_status_connecting)
+                }
+            dotColor = ControlPcColors.Warning
+        }
+
+        state.connection is TelemetryConnectionState.Reconnecting -> {
+            label = stringResource(R.string.dashboard_status_reconnecting)
+            dotColor = ControlPcColors.Warning
+        }
+
+        state.connection is TelemetryConnectionState.Connecting -> {
+            label = stringResource(R.string.dashboard_status_connecting)
+            dotColor = ControlPcColors.Warning
+        }
+
+        state.connection is TelemetryConnectionState.Stopped -> {
+            label = stringResource(R.string.dashboard_status_offline)
+            dotColor = ControlPcColors.Offline
+        }
+
+        else -> {
+            label = stringResource(R.string.dashboard_status_offline)
+            dotColor = ControlPcColors.Error
+        }
+    }
+
+    return DashboardConnectionChip(label = label, dotColor = dotColor)
+}
+
+@Composable
+private fun DashboardPermissionPanel(
+    modifier: Modifier = Modifier,
+    onRequestLocalNetwork: () -> Unit,
+    onOpenAppSettings: () -> Unit,
+) {
+    Column(
+        modifier = modifier.verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        PermissionCard(
+            title = stringResource(R.string.local_network_title),
+            message = stringResource(R.string.local_network_explanation),
+            primaryLabel = stringResource(R.string.local_network_allow),
+            onPrimary = onRequestLocalNetwork,
+            onOpenSettings = onOpenAppSettings,
+        )
     }
 }
 
 @Composable
-private fun DashboardStatusBanner(state: ControlPcUiState) {
-    val connected = state.connection is TelemetryConnectionState.Connected
-    val title = connectionSummary(state.connection)
-    val detail = dashboardStatusDetail(state, connected)
-    val tone = dashboardBannerTone(state)
-    val dotColor =
-        when (tone) {
-            DashboardBannerTone.Live -> MaterialTheme.colorScheme.tertiary
-            DashboardBannerTone.Waiting -> MaterialTheme.colorScheme.outline
-            DashboardBannerTone.Error -> MaterialTheme.colorScheme.error
-        }
+private fun DashboardSections(
+    modifier: Modifier = Modifier,
+    preview: DashboardTemperaturePreview,
+    live: Boolean,
+    onOpenMonitoring: () -> Unit,
+    onOpenTransfers: () -> Unit,
+    onOpenCleanup: () -> Unit,
+) {
+    BoxWithConstraints(modifier = modifier) {
+        val useHorizontalLayout = maxWidth >= WIDE_LAYOUT_MIN_WIDTH && maxWidth > maxHeight
+        if (useHorizontalLayout) {
+            val cardWidth =
+                (maxWidth - DASHBOARD_CARD_GAP * (HORIZONTAL_CARD_COUNT - 1)) / HORIZONTAL_CARD_COUNT
+            val cardHeight =
+                (cardWidth / HORIZONTAL_CARD_ASPECT_RATIO).coerceAtMost(maxHeight)
 
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.Top,
-        ) {
             Box(
-                modifier =
-                    Modifier
-                        .padding(top = 6.dp)
-                        .size(10.dp)
-                        .background(dotColor, CircleShape),
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = title,
-                    style =
-                        if (connected) {
-                            MaterialTheme.typography.titleMedium
-                        } else {
-                            MaterialTheme.typography.bodyMedium
-                        },
-                )
-                if (detail != null) {
-                    Text(
-                        text = detail,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(cardHeight),
+                    horizontalArrangement = Arrangement.spacedBy(DASHBOARD_CARD_GAP),
+                ) {
+                    MonitoringSectionCard(
+                        preview = preview,
+                        live = live,
+                        onClick = onOpenMonitoring,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                    TransfersSectionCard(
+                        onClick = onOpenTransfers,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                    CleanupSectionCard(
+                        onClick = onOpenCleanup,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun dashboardStatusDetail(
-    state: ControlPcUiState,
-    connected: Boolean,
-): String? {
-    val telemetryStatus = state.telemetryStatus
-    return when {
-        !connected -> null
-        telemetryStatus == null -> stringResource(R.string.connection_waiting_data)
-        telemetryStatus.availability == TelemetryServiceAvailabilityUi.Starting -> {
-            stringResource(R.string.connection_telemetry_starting)
-        }
-
-        telemetryStatus.availability == TelemetryServiceAvailabilityUi.Unavailable -> {
-            telemetryStatus.message.ifBlank {
-                stringResource(R.string.connection_telemetry_unavailable)
-            }
-        }
-
-        state.sensorCount == null -> stringResource(R.string.connection_waiting_data)
-        else -> {
-            val count = state.sensorCount
-            pluralStringResource(R.plurals.sensor_count, count, count)
-        }
-    }
-}
-
-@Composable
-private fun DashboardVolumesUnavailable(message: String) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-            ),
-    ) {
-        Text(
-            text = message,
-            modifier = Modifier.padding(16.dp),
-            color = MaterialTheme.colorScheme.onErrorContainer,
-        )
-    }
-}
-
-@Composable
-private fun DashboardEmptyState(
-    waitingForData: Boolean,
-    onCustomize: () -> Unit,
-) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            if (waitingForData) {
-                Text(
-                    text = stringResource(R.string.connection_waiting_data),
-                    style = MaterialTheme.typography.bodyMedium,
+        } else {
+            Column(
+                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(DASHBOARD_CARD_GAP),
+            ) {
+                MonitoringSectionCard(
+                    preview = preview,
+                    live = live,
+                    onClick = onOpenMonitoring,
+                    modifier = Modifier.fillMaxWidth().height(STACKED_CARD_HEIGHT),
                 )
-            } else {
-                Text(
-                    text = stringResource(R.string.dashboard_empty_title),
-                    style = MaterialTheme.typography.titleMedium,
+                TransfersSectionCard(
+                    onClick = onOpenTransfers,
+                    modifier = Modifier.fillMaxWidth().height(STACKED_CARD_HEIGHT),
                 )
-                Text(
-                    text = stringResource(R.string.dashboard_empty_message),
-                    style = MaterialTheme.typography.bodyMedium,
+                CleanupSectionCard(
+                    onClick = onOpenCleanup,
+                    modifier = Modifier.fillMaxWidth().height(STACKED_CARD_HEIGHT),
                 )
-                OutlinedButton(onClick = onCustomize) {
-                    Text(stringResource(R.string.dashboard_customize_button))
-                }
             }
         }
     }
-}
-
-private enum class DashboardBannerTone {
-    Live,
-    Waiting,
-    Error,
 }
 
 private fun isDashboardLive(state: ControlPcUiState): Boolean =
@@ -366,33 +335,18 @@ private fun isDashboardLive(state: ControlPcUiState): Boolean =
         state.sensorCount != null &&
         state.telemetryStatus?.availability == TelemetryServiceAvailabilityUi.Available
 
-private fun dashboardBannerTone(state: ControlPcUiState): DashboardBannerTone =
-    when (state.connection) {
-        is TelemetryConnectionState.Connected -> {
-            when {
-                state.telemetryStatus?.availability == TelemetryServiceAvailabilityUi.Unavailable -> {
-                    DashboardBannerTone.Error
-                }
+private data class DashboardConnectionChip(
+    val label: String,
+    val dotColor: Color,
+)
 
-                state.telemetryStatus?.availability == TelemetryServiceAvailabilityUi.Available &&
-                    state.sensorCount != null -> {
-                    DashboardBannerTone.Live
-                }
-
-                else -> DashboardBannerTone.Waiting
-            }
-        }
-
-        is TelemetryConnectionState.Reconnecting,
-        TelemetryConnectionState.Connecting,
-        TelemetryConnectionState.Stopped,
-        -> DashboardBannerTone.Waiting
-
-        TelemetryConnectionState.Unauthorized,
-        TelemetryConnectionState.Forbidden,
-        TelemetryConnectionState.SecureConnectionFailed,
-        TelemetryConnectionState.IncompatibleProtocol,
-        -> DashboardBannerTone.Error
-    }
-
-private const val GRID_COLUMNS = 2
+private val DASHBOARD_HORIZONTAL_PADDING = 16.dp
+private val DASHBOARD_VERTICAL_PADDING = 14.dp
+private val DASHBOARD_SECTION_GAP = 16.dp
+private val DASHBOARD_CARD_GAP = 12.dp
+private val DASHBOARD_SNACKBAR_PADDING = 16.dp
+private val WIDE_LAYOUT_MIN_WIDTH = 600.dp
+private val STACKED_CARD_HEIGHT = 260.dp
+private const val STATUS_CHIP_CORNER_PERCENT = 50
+private const val HORIZONTAL_CARD_COUNT = 3
+private const val HORIZONTAL_CARD_ASPECT_RATIO = 1.0f

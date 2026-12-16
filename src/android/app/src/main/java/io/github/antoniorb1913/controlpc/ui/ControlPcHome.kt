@@ -65,7 +65,7 @@ internal fun ControlPcHome(
         ) {
             if (onBack != null) {
                 TextButton(onClick = onBack) {
-                    Text(stringResource(R.string.dashboard_back_to_panel))
+                    Text(stringResource(R.string.back))
                 }
             }
             AppHeader()

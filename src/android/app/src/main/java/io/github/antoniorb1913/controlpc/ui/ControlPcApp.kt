@@ -16,14 +16,17 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.antoniorb1913.controlpc.R
 import io.github.antoniorb1913.controlpc.network.LocalNetworkPermission
 import io.github.antoniorb1913.controlpc.network.hasCameraPermission
+import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
 
 @Composable
 internal fun ControlPcApp(viewModel: MainViewModel = viewModel()) {
@@ -102,18 +105,39 @@ private fun PairedNavigation(
     }
 
     BackHandler(enabled = destination != PairedDestination.Dashboard) {
-        destinationName = PairedDestination.Dashboard.name
+        destinationName = destination.parent().name
     }
 
     when (destination) {
         PairedDestination.Dashboard -> {
             DashboardScreen(
                 state = state,
-                onOpenConnection = { destinationName = PairedDestination.Connection.name },
-                onOpenCustomize = { destinationName = PairedDestination.Customize.name },
+                onOpenMonitoring = { destinationName = PairedDestination.Monitoring.name },
+                onOpenTransfers = { destinationName = PairedDestination.Transfers.name },
+                onOpenCleanup = { destinationName = PairedDestination.Cleanup.name },
+                onOpenSettings = { destinationName = PairedDestination.Settings.name },
                 onRequestLocalNetwork = requestLocalNetwork,
-                onOpenSettings = { openAppSettings(context) },
+                onOpenAppSettings = { openAppSettings(context) },
                 onDismissMessage = viewModel::dismissMessage,
+            )
+        }
+
+        PairedDestination.Monitoring,
+        PairedDestination.Transfers,
+        PairedDestination.Cleanup,
+        -> {
+            PairedSectionPlaceholder(
+                destination = destination,
+                onBack = { destinationName = PairedDestination.Dashboard.name },
+            )
+        }
+
+        PairedDestination.Settings -> {
+            SettingsScreen(
+                state = state,
+                onBack = { destinationName = PairedDestination.Dashboard.name },
+                onOpenConnection = { destinationName = PairedDestination.Connection.name },
+                onOpenAndroidSettings = { openAppSettings(context) },
             )
         }
 
@@ -124,18 +148,55 @@ private fun PairedNavigation(
                 cameraPermissionDenied = cameraPermissionDenied,
                 requestQrScan = requestQrScan,
                 requestLocalNetwork = requestLocalNetwork,
-                onBack = { destinationName = PairedDestination.Dashboard.name },
+                onBack = { destinationName = PairedDestination.Settings.name },
+            )
+        }
+    }
+}
+
+@Composable
+private fun PairedSectionPlaceholder(
+    destination: PairedDestination,
+    onBack: () -> Unit,
+) {
+    when (destination) {
+        PairedDestination.Monitoring -> {
+            SectionPlaceholderScreen(
+                title = stringResource(R.string.dashboard_section_monitoring),
+                description = stringResource(R.string.dashboard_monitoring_body),
+                accent = ControlPcColors.Cyan,
+                illustration = { illustrationModifier ->
+                    MonitoringIllustration(illustrationModifier)
+                },
+                onBack = onBack,
             )
         }
 
-        PairedDestination.Customize -> {
-            DashboardEditorScreen(
-                state = state,
-                onBack = { destinationName = PairedDestination.Dashboard.name },
-                onAction = viewModel::onDashboardAction,
-                onDismissMessage = viewModel::dismissMessage,
+        PairedDestination.Transfers -> {
+            SectionPlaceholderScreen(
+                title = stringResource(R.string.dashboard_section_transfers),
+                description = stringResource(R.string.dashboard_transfers_body),
+                accent = ControlPcColors.Teal,
+                illustration = { illustrationModifier ->
+                    TransferIllustration(illustrationModifier, ControlPcColors.Teal)
+                },
+                onBack = onBack,
             )
         }
+
+        PairedDestination.Cleanup -> {
+            SectionPlaceholderScreen(
+                title = stringResource(R.string.dashboard_section_cleanup),
+                description = stringResource(R.string.dashboard_cleanup_body),
+                accent = ControlPcColors.Violet,
+                illustration = { illustrationModifier ->
+                    CleanupIllustration(illustrationModifier, ControlPcColors.Violet)
+                },
+                onBack = onBack,
+            )
+        }
+
+        else -> Unit
     }
 }
 
@@ -183,8 +244,14 @@ private fun QrScannerContent(
 
 private enum class PairedDestination {
     Dashboard,
+    Monitoring,
+    Transfers,
+    Cleanup,
+    Settings,
     Connection,
-    Customize,
+    ;
+
+    fun parent(): PairedDestination = if (this == Connection) Settings else Dashboard
 }
 
 @Composable

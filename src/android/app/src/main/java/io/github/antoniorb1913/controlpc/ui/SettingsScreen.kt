@@ -1,0 +1,146 @@
+package io.github.antoniorb1913.controlpc.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import io.github.antoniorb1913.controlpc.R
+import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
+
+@Composable
+internal fun SettingsScreen(
+    state: ControlPcUiState,
+    onBack: () -> Unit,
+    onOpenConnection: () -> Unit,
+    onOpenAndroidSettings: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier.fillMaxSize()) {
+        DashboardBackdrop(Modifier.fillMaxSize())
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .safeDrawingPadding()
+                    .padding(horizontal = 20.dp, vertical = 14.dp),
+        ) {
+            SectionHeader(
+                title = stringResource(R.string.settings_title),
+                onBack = onBack,
+            )
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(top = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                SettingsEntry(
+                    title = stringResource(R.string.settings_connection_title),
+                    subtitle = settingsConnectionSubtitle(state),
+                    accent = ControlPcColors.Teal,
+                    onClick = onOpenConnection,
+                    modifier = Modifier.fillMaxWidth().widthIn(max = 680.dp),
+                )
+                SettingsEntry(
+                    title = stringResource(R.string.settings_android_title),
+                    subtitle = stringResource(R.string.settings_android_subtitle),
+                    accent = ControlPcColors.Cyan,
+                    onClick = onOpenAndroidSettings,
+                    modifier = Modifier.fillMaxWidth().widthIn(max = 680.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun settingsConnectionSubtitle(state: ControlPcUiState): String =
+    state.pairing
+        ?.let { stringResource(R.string.settings_connection_linked_format, it.pcName) }
+        ?: stringResource(R.string.settings_connection_subtitle)
+
+@Composable
+private fun SettingsEntry(
+    title: String,
+    subtitle: String,
+    accent: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(SETTINGS_ITEM_RADIUS)
+
+    Box(
+        modifier =
+            modifier
+                .clip(shape)
+                .background(
+                    Brush.linearGradient(
+                        listOf(ControlPcColors.SurfaceHigh, ControlPcColors.Surface),
+                    ),
+                ).border(SETTINGS_ITEM_BORDER, ControlPcColors.Border, shape)
+                .clickable(
+                    onClickLabel = title,
+                    onClick = onClick,
+                ).padding(SETTINGS_ITEM_PADDING),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .padding(top = 5.dp)
+                        .size(10.dp)
+                        .background(accent, CircleShape),
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ControlPcColors.TextPrimary,
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ControlPcColors.TextSecondary,
+                )
+            }
+        }
+    }
+}
+
+private val SETTINGS_ITEM_RADIUS = 22.dp
+private val SETTINGS_ITEM_BORDER = 1.dp
+private val SETTINGS_ITEM_PADDING = 18.dp

@@ -8,19 +8,19 @@
 
 ## 1. Qué es este proyecto
 
-**Control PC**: aplicación personal para monitorizar el hardware de un PC Windows y gestionar sus archivos y limpieza desde un móvil Android fijo en el escritorio, conectado a la misma red local.
+**Control PC**: aplicación personal para monitorizar el hardware de un PC Windows y gestionar sus archivos y limpieza desde dos móviles Android (uno fijo en el escritorio y otro personal), conectados a la misma red local.
 
 | Dato | Valor |
 |---|---|
 | Nombre | **Control PC** (provisional) |
 | Usuarios reales | El propietario del PC, programador web junior. Un solo usuario y un solo PC. |
 | Uso | Privado / personal |
-| Plataformas | PC con Windows 11 (servicio de sensores + agente WPF) y móvil Android (app Kotlin/Compose). |
+| Plataformas | PC con Windows 11 (servicio de sensores + agente WPF) y dos móviles Android (app Kotlin/Compose). |
 | Acceso | Solo red local del hogar. Sin acceso desde Internet. |
 | Idioma de la interfaz | **Español**, sin excepciones |
 | Idioma del código | Inglés para identificadores; comentarios y textos de UI en español |
 
-El MVP cubre monitorización en tiempo real (temperaturas, cargas, frecuencias, voltajes, RPM, memoria, discos, red y salud), historial y gráficas, alertas locales, explorador de carpetas autorizadas, transferencias reanudables y limpieza segura de papelera y temporales del usuario. El dashboard de Android es personalizable: permite añadir, quitar, reordenar y redimensionar tarjetas, y mostrar los volúmenes lógicos C:/D: con su temperatura y espacio. Quedan fuera: Internet, control de ventiladores, shell remoto, iOS, multiusuario, limpieza del sistema que requiera administrador, la descripción de la BIOS y la velocidad instantánea de lectura/escritura NVMe.
+El MVP cubre monitorización en tiempo real (temperaturas, cargas, frecuencias, voltajes, RPM, memoria, discos, red y salud), historial y gráficas, alertas locales, explorador de carpetas autorizadas, transferencias reanudables entre cada móvil y el PC, y limpieza segura en el PC de la papelera de reciclaje, Descargas y temporales del usuario y de Windows. La app Android tiene un panel principal con Monitorización, Transferencia de archivos y Limpieza; Monitorización usa perfiles con gráficos configurables. La limpieza de temporales de Windows se hará con un ayudante elevado acotado, sin red. Quedan fuera: Internet, nube, transferencias directas entre móviles, limpieza del móvil, control de ventiladores, shell remoto, iOS, multiusuario, varios PC, limpieza de otras rutas del sistema fuera de las categorías definidas, la descripción de la BIOS y la velocidad instantánea de lectura/escritura NVMe.
 
 ### 1.1. La regla que manda sobre todas las demás
 
@@ -57,7 +57,7 @@ El MVP cubre monitorización en tiempo real (temperaturas, cargas, frecuencias, 
 
 - **C#/.NET en el PC y no Python, Node o Rust.** LibreHardwareMonitor está hecho en .NET. Un único ecosistema cubre la lectura de sensores, el servicio de Windows, WPF, Kestrel y xUnit. Rust/Tauri o Python obligarían a puentear o reescribir la parte más delicada.
 - **WPF y no WinUI 3 o Electron.** WPF es maduro, ligero y tiene integración sencilla con la bandeja del sistema. La UI de escritorio es principalmente configuración, estado y emparejamiento; el panel principal está en el móvil. WinUI 3 solo se reconsideraría si WPF se queda corto. Electron se descarta por peso.
-- **Dos procesos y no uno elevado.** El servicio de sensores es el único que necesita administrador; el agente que atiende la red, los archivos y la interfaz corre con permisos normales. Así se reduce el daño posible de un fallo.
+- **Dos procesos principales y un ayudante acotado.** El servicio de sensores es el único proceso elevado de forma permanente; el agente que atiende la red, los archivos y la interfaz corre con permisos normales. La limpieza de temporales de Windows usará un ayudante elevado separado, sin red y con operaciones limitadas. Así se reduce el daño posible de un fallo.
 - **Kotlin + Compose y no Flutter en el MVP.** El cliente es Android por ahora. Kotlin/Compose da integración directa con servicio en primer plano, notificaciones locales, Keystore, TLS, widgets y el sistema de archivos. El protocolo y la API son independientes del cliente, así que un futuro cliente iOS no obliga a rehacer el servidor.
 - **Kotlin 2.5.0, Gradle 9.9.4 y AGP 9.5.3.** Es la combinación actual compatible con `compileSdk` 37.2 y Compose BOM 2026.12.00. Kotlin se integra con AGP 9 (built-in Kotlin), por lo que no se aplica el antiguo plugin `kotlin-android`.
 - **OkHttp, ZXing, CameraX y Protobuf lite en Android.** OkHttp cubre HTTPS y WebSocket con un trust manager que fija la huella del certificado; ZXing lee QR sin Google Play Services; CameraX integra la cámara con el ciclo de vida y Protobuf lite usa el mismo contrato que el PC sin añadir la biblioteca completa. No se añadieron Hilt, Retrofit, Room ni ML Kit para este alcance.
@@ -78,16 +78,16 @@ Android (Kotlin/Compose)
 Agente de escritorio (WPF + Kestrel, usuario normal)
    ├── named pipe local (solo lectura) ──► Servicio de sensores (elevado, sin red ni archivos)
    ├── SQLite: historial, alertas y auditoría
-   └── archivos y limpieza con el token del usuario
+   └── archivos y limpieza; Windows Temp con ayudante elevado acotado
 ```
 
-- **Servicio de sensores.** Se instala como servicio de Windows, arranca con el sistema y es el único componente elevado. Lee con LibreHardwareMonitor y PawnIO. Expone catálogo y lecturas por named pipe local con ACL. No abre puertos, no accede a archivos del usuario y no acepta comandos de escritura. El contrato del pipe, los IDs estables y los estados están en `docs/servicio-sensores.md`.
+- **Servicio de sensores.** Se instala como servicio de Windows, arranca con el sistema y es el único componente elevado de forma permanente. Lee con LibreHardwareMonitor y PawnIO. Expone catálogo y lecturas por named pipe local con ACL. No abre puertos, no accede a archivos del usuario y no acepta comandos de escritura. El contrato del pipe, los IDs estables y los estados están en `docs/servicio-sensores.md`.
 - **Agente de escritorio.** Se inicia al abrir sesión el usuario. Incluye la API local, el emparejamiento, el motor de alertas, SQLite, el explorador de archivos, la limpieza y la interfaz WPF. Es el único componente que escucha en la red. Con la sesión bloqueada sigue funcionando; con el PC apagado, suspendido o la sesión cerrada no hay servicio.
 - **API y autenticación.** TLS obligatorio. El emparejamiento se hace con un QR generado en el PC: huella del certificado, dirección, puerto y código temporal de un solo uso. Cada móvil recibe una credencial propia, revocable y con permisos separados de monitorización, archivos y limpieza. El móvil fija la huella del certificado y guarda su credencial en Android Keystore.
 - **Contrato.** REST/JSON y WebSocket se versionan bajo `/api/v1`. Los mensajes de telemetría usan Protobuf y el contrato de `/protocol` es la fuente de verdad para PC y Android.
 - **Datos y operaciones.** La telemetría se lee a 1 Hz por defecto; las alertas se evalúan con valores en bruto y el historial guarda agregados con mínimo, máximo y media. Las operaciones de archivos y borrado usan el token de Windows del usuario. Los detalles de seguridad están en el apartado 4.
 - **Telemetría en vivo.** Desde T07 el agente consulta el catálogo y las lecturas del pipe a 1 Hz desde la primera conexión WebSocket autenticada, añade los volúmenes lógicos de Windows y publica instantáneas y deltas por WebSocket binario en `/api/v1/telemetry`. El hub y los clientes generados se apoyan en `protocol/controlpc/v1/telemetry.proto`; las clases C# se generan en Core y no se editan a mano. El contrato está en `docs/protocol.md`.
-- **Cliente Android.** La base de T08 descubre el PC por mDNS, empareja por QR, fija la huella del certificado, guarda el token en Android Keystore y mantiene el WebSocket de telemetría con reconexión. El dashboard de T09 es la pantalla principal cuando hay un PC emparejado: indicadores circulares de uso y temperatura máxima por grupo, tarjetas de disco por volumen, estados de conexión y personalización persistente de tarjetas. La pantalla de conexión conserva el estado del emparejamiento, el descubrimiento y la desvinculación. Los permisos de red local en Android 17 y de cámara se piden en uso. El detalle está en `docs/android-app.md`.
+- **Cliente Android.** La base de T08 descubre el PC por mDNS, empareja por QR, fija la huella del certificado, guarda el token en Android Keystore y mantiene el WebSocket de telemetría con reconexión. En T20 el panel principal pasa a ser una pantalla horizontal con tres tarjetas (Monitorización, Transferencia de archivos y Limpieza), modo inmersivo, un botón de Ajustes en la esquina superior derecha y navegación con vuelta atrás; la pantalla de conexión, accesible desde Ajustes, conserva el emparejamiento, el descubrimiento y la desvinculación. En T21 Monitorización añade perfiles, selector de hardware y sensor, gráficos circulares, barras y líneas, color con degradado, fondo negro en la visualización de gráficos, rangos, unidades y una disposición editable y persistente. Cada móvil tiene su propia credencial y su propio historial de transferencias; las transferencias son solo entre ese móvil y el PC, sin nube ni móvil a móvil. Los permisos de red local en Android 17 y de cámara se piden en uso. El detalle está en `docs/android-app.md`.
 - **Diagnóstico de sensores.** `SensorProbe` es una herramienta de consola para desarrolladores; enumera hardware y sensores reales con LHM y permite consultar el named pipe del servicio (`--pipe status|catalog|snapshot`). No forma parte del servicio en ejecución. Los resultados y limitaciones están en `docs/validacion-sensores.md` y `docs/servicio-sensores.md`.
 
 ### Estructura objetivo del repositorio
@@ -148,7 +148,7 @@ control-pc/
 └── .gitignore
 ```
 
-Las pruebas Android viven en las rutas estándar de Gradle dentro de `src/android/app` (`src/test` y `src/androidTest`). En `tests/pc` están `Core.Tests`, `DesktopAgent.Tests`, `SensorProbe.Tests` y `SensorService.Tests`; las pruebas de API de `DesktopAgent.Tests` usan Kestrel real en loopback. La interfaz WPF de escritorio se comprueba a mano y sus servicios (runtime, QR y red) se cubren con pruebas unitarias en T06; las pruebas de interfaz, Keystore y dashboard de Android se añadieron en T08 y T09 y se ejecutan en un móvil real cuando está disponible. El código generado a partir de los `.proto` no se edita a mano. No se crean directorios nuevos fuera de este árbol sin actualizar este archivo.
+Las pruebas Android viven en las rutas estándar de Gradle dentro de `src/android/app` (`src/test` y `src/androidTest`). En `tests/pc` están `Core.Tests`, `DesktopAgent.Tests`, `SensorProbe.Tests` y `SensorService.Tests`; las pruebas de API de `DesktopAgent.Tests` usan Kestrel real en loopback. La interfaz WPF de escritorio se comprueba a mano y sus servicios (runtime, QR y red) se cubren con pruebas unitarias en T06; las pruebas de interfaz, Keystore y panel de Android se añadieron en T08, T09 y T20 y se ejecutan en un móvil real cuando está disponible. El código generado a partir de los `.proto` no se edita a mano. No se crean directorios nuevos fuera de este árbol sin actualizar este archivo.
 
 ---
 
@@ -174,18 +174,18 @@ Aunque sea de uso personal y solo se use en la red local, se trata como si fuese
 
 ### Mínimo privilegio
 
-- El único proceso elevado es el servicio de sensores, que no tiene red ni acceso a archivos del usuario.
-- El agente de escritorio nunca solicita administrador para leer, mover, subir o borrar archivos del usuario. No puede usar el servicio de sensores para saltarse permisos.
+- El único proceso elevado de forma permanente es el servicio de sensores, que no tiene red ni acceso a archivos del usuario. La limpieza de temporales de Windows usará, cuando se implemente en T16, un ayudante elevado separado, sin red y con una lista cerrada de carpetas y operaciones; el agente que atiende la red nunca se ejecuta como administrador.
+- El agente de escritorio nunca solicita administrador para leer, mover, subir o borrar archivos del usuario. No puede usar el servicio de sensores ni el ayudante de limpieza para saltarse permisos.
 - Prohibido ejecutar comandos del sistema, PowerShell, scripts o binarios arbitrarios desde la API. Los archivos subidos nunca se ejecutan ni se abren automáticamente.
-- El instalador pide elevación solo para lo imprescindible: servicio de Windows, su registro y la regla de firewall. No instala componentes ocultos.
+- El instalador pide elevación solo para lo imprescindible: servicio de sensores, ayudante de limpieza, sus registros y la regla de firewall. No instala componentes ocultos.
 
 ### Archivos y borrado
 
 - Las raíces permitidas se eligen en el PC. Por defecto no se expone todo el disco; añadir una unidad requiere confirmación local.
 - Toda ruta se normaliza y se comprueba que queda dentro de una raíz autorizada antes de leer, escribir o borrar. Se bloquean `..`, enlaces simbólicos, junctions y cualquier ruta reparseada que pueda escapar.
 - Las subidas se escriben primero en un archivo temporal, se verifica su SHA-256 y solo entonces se mueven al destino. No se sobrescribe por defecto, se comprueba el espacio libre y se aplican límites de tamaño.
-- Borrar desde el explorador envía el archivo a la papelera de Windows. La limpieza permanente solo puede actuar dentro de módulos y categorías predefinidos, con vista previa, umbral de antigüedad, confirmación explícita, omisión de archivos bloqueados y registro de auditoría.
-- Vaciar la papelera es irreversible y exige confirmación clara. En el MVP no se tocan archivos del sistema ni temporales que requieran administrador.
+- Borrar desde el explorador envía el archivo a la papelera de Windows. La limpieza permanente puede actuar sobre las categorías definidas en el PC (papelera de reciclaje, Descargas y temporales del usuario y de Windows), con vista previa, confirmación explícita, omisión de archivos bloqueados y registro de auditoría.
+- Vaciar la papelera es irreversible y exige confirmación clara. La limpieza de temporales de Windows solo se ejecuta a través del ayudante elevado acotado. En el MVP no se tocan otras rutas del sistema fuera de las categorías definidas.
 
 ### Secretos, datos y dependencias
 
@@ -376,13 +376,13 @@ En tareas exclusivamente de documentación, los checks de código se sustituyen 
 
 ## 9. Decisiones cerradas
 
-1. **Uso personal y alcance cerrado:** un PC Windows 11, un móvil Android y un solo usuario. No hay multiusuario ni varios PC en el MVP.
+1. **Uso personal y alcance cerrado:** un PC Windows 11, dos móviles Android y un solo usuario. No hay multiusuario ni varios PC en el MVP.
 2. **Solo red local:** sin Internet, VPN, relay, port forwarding, cuentas, nube, telemetría ni push externo. El PC se apaga cuando el usuario sale; no hay acceso remoto.
-3. **Dos procesos en el PC:** servicio de sensores elevado sin red ni archivos, y agente WPF/Kestrel con permisos de usuario que concentra API, archivos, limpieza, SQLite y UI. La monitorización empieza al iniciar sesión; con la sesión bloqueada sigue funcionando, con el PC apagado no.
+3. **Dos procesos principales en el PC:** servicio de sensores elevado de forma permanente, sin red ni archivos, y agente WPF/Kestrel con permisos de usuario que concentra API, archivos, limpieza, SQLite y UI. La limpieza de temporales de Windows añadirá un ayudante elevado acotado y sin red. La monitorización empieza al iniciar sesión; con la sesión bloqueada sigue funcionando, con el PC apagado no.
 4. **Android nativo con Kotlin + Compose**; iOS queda fuera del MVP y la API debe permitir un cliente futuro.
 5. **Sensores con LibreHardwareMonitor + PawnIO**, sin driver propio ni WinRing0. Los ventiladores son solo de lectura; no hay control de curvas.
-6. **Funciones del MVP:** monitorización, historial y gráficas, alertas locales, explorador de raíces autorizadas, transferencias reanudables y limpieza segura. Sin shell remoto ni ejecución de comandos.
-7. **Limpieza limitada al usuario:** papelera y temporales del usuario. Nada del sistema que requiera administrador. Borrar desde el explorador va a la papelera; la limpieza permanente solo ocurre en categorías definidas, con vista previa y confirmación.
+6. **Funciones del MVP:** monitorización, historial y gráficas, alertas locales, explorador de raíces autorizadas, transferencias reanudables entre cada móvil y el PC, y limpieza segura en el PC. Sin shell remoto ni ejecución de comandos.
+7. **Limpieza en el PC:** papelera de reciclaje, Descargas y temporales del usuario y de Windows, con vista previa y confirmación. Los temporales de Windows se delegan en un ayudante elevado acotado. La limpieza del móvil queda fuera del MVP.
 8. **Seguridad:** TLS con certificado local fijado por huella, emparejamiento por QR temporal, token propio por dispositivo, revocable y con permisos separados, raíces de archivos autorizadas y control de rutas, secretos con DPAPI/Keystore. Sin contraseña compartida.
 9. **Datos locales:** SQLite, historial con agregados de mínimo, máximo y media, retención configurable y nada de servicios externos.
 10. **Idioma y estilo:** interfaz y documentación de usuario en español; identificadores de código en inglés; comentarios en español. La regla 1.1 manda sobre la elegancia técnica.
@@ -401,7 +401,8 @@ En tareas exclusivamente de documentación, los checks de código se sustituyen 
 | Actualización de LHM/PawnIO incompatible o bloqueada por antivirus | Fijar versiones, usar distribución oficial, probar antes de actualizar y documentar instalación y reversión. |
 | Acceso no autorizado desde la LAN | Emparejamiento temporal con límite de intentos, TLS con fijado de certificado, token por dispositivo, permisos separados, revocación y firewall local. |
 | Escape de una raíz autorizada por `..`, enlace simbólico o junction | Normalizar y canonicalizar rutas, bloquear rutas reparseadas y comprobar la contención antes de leer, escribir o borrar. |
-| Borrado accidental o pérdida de archivos | Papelera al borrar desde el explorador; limpieza por categorías con vista previa, confirmación, antigüedad, omisión de bloqueados y auditoría; sistema fuera del MVP. |
+| Borrado accidental o pérdida de archivos | Papelera al borrar desde el explorador; limpieza por categorías (papelera, Descargas y temporales) con vista previa, confirmación, omisión de bloqueados y auditoría. |
+| Escalada mediante el ayudante de limpieza | Ayudante local sin red, con operaciones limitadas a categorías definidas, lista cerrada de rutas, validación de rutas y auditoría; el agente que atiende la red nunca se eleva. |
 | Fuga de tokens, certificados o secretos | DPAPI/Keystore, hash de tokens, `.gitignore`, revisión antes de cada commit y prohibición de escribir secretos en logs. |
 | Restricciones de Android en segundo plano | Modo vigilancia explícito con servicio en primer plano y notificación; no hay push; documentar sus límites y no prometer alertas con la app cerrada. |
 | Deriva entre la API del PC y la app Android | `.proto` como fuente de verdad, clientes generados, pruebas de contrato y versionado `/api/v1`. |

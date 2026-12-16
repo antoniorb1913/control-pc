@@ -1,6 +1,6 @@
 # Entorno de desarrollo
 
-Estado del PC actualizado al confirmar T09, el **16 de diciembre de 2026**.
+Estado del PC actualizado tras la validación de T20, el **16 de diciembre de 2026**.
 
 ## Herramientas instaladas
 
@@ -13,7 +13,7 @@ Estado del PC actualizado al confirmar T09, el **16 de diciembre de 2026**.
 | Android SDK | Command-line tools 24.0; platform-tools 37.0.3; plataforma Android 37.2; build-tools 36.0.0 | `%LOCALAPPDATA%\Android\Sdk`; licencias aceptadas; `ANDROID_HOME` y `ANDROID_SDK_ROOT` definidos |
 | Android Studio | No instalado | Opcional: el proyecto se compila con Gradle desde PowerShell |
 | Gradle | 9.9.4 mediante wrapper | Distribución verificada con SHA-256 en `gradle-wrapper.properties` |
-| Móvil Android de pruebas | Android 15 (API 35) | Pruebas instrumentadas de T08 y T09 y validación manual de T08 y T09 completadas por ADB inalámbrico; queda la prueba del permiso de Android 17 |
+| Móviles Android de pruebas | Android 15 (API 35) y Android 13 (API 33) | Pruebas instrumentadas y validación manual de T08 y T09 en Android 15; 12 pruebas instrumentadas y validación manual de T20 en Android 13 por ADB inalámbrico; queda la prueba del permiso de Android 17 |
 | PawnIO | 2.2.0.0, en ejecución | Ya instalado por Remote System Monitor Server; LHM 0.9.6 lo usa para sensores de bajo nivel |
 | Inno Setup o WiX | Pendiente de decisión | Se decide en ADR dentro de T18 |
 
@@ -82,9 +82,9 @@ Push-Location .\src\android
 Pop-Location
 ```
 
-En el PC de desarrollo pasan 143 pruebas .NET y 77 pruebas JVM de Android. Las 14 pruebas instrumentadas de
-Android se ejecutaron en un móvil real con Android 15 (API 35) por ADB inalámbrico y pasaron. La CI ejecuta
-comprobaciones equivalentes en Windows y Ubuntu y compila el APK de pruebas.
+En el PC de desarrollo pasan 143 pruebas .NET y 75 pruebas JVM de Android. Las 12 pruebas instrumentadas
+actuales pasaron en un móvil Android 13 (API 33) por ADB inalámbrico y el panel de T20 se validó manualmente
+en ese móvil. La CI ejecuta comprobaciones equivalentes en Windows y Ubuntu y compila el APK de pruebas.
 
 ## Instalación realizada
 
@@ -120,10 +120,11 @@ En T07 el agente añade el contrato Protobuf y el WebSocket de telemetría en `/
 
 En T08 se añadió la base de la app Android: descubrimiento mDNS con `NsdManager`, escáner QR con CameraX y
 ZXing, emparejamiento REST, fijado de la huella del certificado, token cifrado en Android Keystore y cliente
-WebSocket de telemetría con reconexión. En T09 el dashboard personalizable pasa a ser la pantalla principal
-cuando hay un PC emparejado; la pantalla de conexión conserva el emparejamiento, el descubrimiento, el estado
-de la conexión y la desvinculación. El panel muestra tarjetas por grupo y por volumen, y guarda la disposición
-en `SharedPreferences`. El detalle está en [android-app.md](android-app.md).
+WebSocket de telemetría con reconexión. En T20 el panel principal se rediseña con tres tarjetas
+(Monitorización, Transferencia de archivos y Limpieza), un botón de Ajustes arriba a la derecha y navegación
+con vuelta atrás; la pantalla de conexión pasa a Ajustes. La tarjeta de Monitorización muestra las
+temperaturas de CPU y GPU y las otras dos secciones están pendientes de sus tareas. El detalle está en
+[android-app.md](android-app.md).
 
 La app declara `CAMERA` y `ACCESS_LOCAL_NETWORK`; este último se solicita en tiempo de ejecución en Android
 17. El APK de desarrollo se genera con:
@@ -136,7 +137,8 @@ Pop-Location
 
 El archivo queda en `src/android/app/build/outputs/apk/debug/app-debug.apk`. La dirección y el puerto del PC
 se guardan del QR; la app no los sustituye automáticamente con mDNS si cambia la IP. La validación manual de
-T08 y T09 se completó en un móvil real (Android 15); la prueba del permiso de red local de Android 17 sigue
+T08 y T09 se completó en un móvil real (Android 15); las 12 pruebas instrumentadas pasaron en Android 13 y
+el panel de T20 se validó manualmente en ese móvil; la prueba del permiso de red local de Android 17 sigue
 pendiente.
 
 ## Notas
