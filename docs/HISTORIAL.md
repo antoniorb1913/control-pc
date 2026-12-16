@@ -176,7 +176,7 @@
    En esta validación se ejecutaron por ADB inalámbrico en un móvil Android 15 (API 35) y pasaron 7/7. Para la comprobación manual, arranca el agente y el servicio de sensores, pulsa `Emparejar` → `Generar código QR` en el PC, escanea el QR desde la app con `Cámara` y comprueba `PC vinculado`, `Conectado`, `221 sensores` y `Tu PC` en el descubrimiento. Después corta y restaura el Wi-Fi para ver la reconexión, revoca el dispositivo en el PC y desvincúlalo desde el móvil. El usuario confirmó que todo el flujo funcionó. El móvil usado es Android 15, así que la tarjeta de permiso de red local de Android 17 no se ha podido probar; esa ruta queda pendiente en un dispositivo Android 17.
 5. **Fecha de creación:** 2026-12-16
 
-## T09 — Dashboard Android en vivo · PR pendiente
+## T09 — Dashboard Android en vivo · PR #9
 
 1. **Nombre:** Dashboard Android en vivo
 2. **¿Qué hace y por qué?:** Convierte el dashboard en la pantalla principal cuando hay un PC emparejado: muestra tarjetas por grupo con indicadores circulares de uso y temperatura máxima, tarjetas de disco por volumen con uso, espacio y temperatura, y estados de conexión, telemetría y sensores. Añade un modo de personalización para añadir, quitar, reordenar y cambiar el tamaño de tarjetas, con la disposición guardada en preferencias privadas; la pantalla de conexión de T08 sigue disponible desde `Conexión`. El panel resume cada grupo con un indicador de uso y otro de temperatura máxima; el resto de sensores sigue viajando en la telemetría, pero no se muestra en las tarjetas. El usuario pidió dejar para una iteración posterior el rediseño de los indicadores en horizontal.
