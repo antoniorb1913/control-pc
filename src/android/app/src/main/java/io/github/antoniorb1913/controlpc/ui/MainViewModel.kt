@@ -2,10 +2,16 @@ package io.github.antoniorb1913.controlpc.ui
 
 import android.app.Application
 import android.os.Build
+import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.antoniorb1913.controlpc.R
 import io.github.antoniorb1913.controlpc.dashboard.DashboardMapper
+import io.github.antoniorb1913.controlpc.monitoring.AndroidMonitoringStore
+import io.github.antoniorb1913.controlpc.monitoring.MonitoringAction
+import io.github.antoniorb1913.controlpc.monitoring.MonitoringController
+import io.github.antoniorb1913.controlpc.monitoring.MonitoringUiState
+import io.github.antoniorb1913.controlpc.monitoring.withMonitoringVolumeSensors
 import io.github.antoniorb1913.controlpc.network.AgentTls
 import io.github.antoniorb1913.controlpc.network.LocalNetworkPermission
 import io.github.antoniorb1913.controlpc.pairing.AndroidPairingStore
@@ -47,25 +53,41 @@ internal class MainViewModel(
         DiscoveryController(appContext) { services, failed ->
             _uiState.update { it.copy(discoveredPcs = services, discoveryFailed = failed) }
         }
+    private val monitoringController =
+        MonitoringController(
+            store = AndroidMonitoringStore(application),
+            scope = viewModelScope,
+            onLoadError = { showMessage(appContext.uiText(R.string.monitoring_load_error)) },
+            onSaveError = { showMessage(appContext.uiText(R.string.monitoring_save_error)) },
+        )
     private val telemetryController =
-        TelemetryController { snapshot ->
-            val dashboard = DashboardMapper.map(snapshot.telemetryData)
-            _uiState.update {
-                it.copy(
-                    connection = snapshot.connection,
-                    sensorCount = snapshot.sensorCount,
-                    telemetryStatus = snapshot.telemetryStatus,
-                    dashboardGroups = dashboard.groups,
-                    dashboardVolumes = dashboard.volumes,
-                )
-            }
-        }
+        TelemetryController(
+            onUpdate = { snapshot ->
+                val telemetryData = snapshot.telemetryData
+                val dashboard = DashboardMapper.map(telemetryData)
+                _uiState.update {
+                    it.copy(
+                        connection = snapshot.connection,
+                        sensorCount = snapshot.sensorCount,
+                        telemetryStatus = snapshot.telemetryStatus,
+                        dashboardGroups = dashboard.groups,
+                        dashboardVolumes = dashboard.volumes,
+                        telemetryData = telemetryData?.withMonitoringVolumeSensors(),
+                    )
+                }
+            },
+            onSample = { data ->
+                monitoringController.recordSample(data.withMonitoringVolumeSensors(), SystemClock.elapsedRealtime())
+            },
+        )
     private var pairingJob: Job? = null
     private var unpairJob: Job? = null
 
     val uiState: StateFlow<ControlPcUiState> = _uiState.asStateFlow()
+    val monitoringState: StateFlow<MonitoringUiState> = monitoringController.state
 
     init {
+        monitoringController.load()
         viewModelScope.launch {
             val record =
                 try {
@@ -104,6 +126,7 @@ internal class MainViewModel(
         } else {
             discoveryController.stop()
             telemetryController.stop(clearConnectionState = true)
+            monitoringController.clearHistory()
         }
     }
 
@@ -189,6 +212,10 @@ internal class MainViewModel(
         _uiState.update { it.copy(message = null) }
     }
 
+    fun onMonitoringAction(action: MonitoringAction) {
+        monitoringController.handle(action)
+    }
+
     override fun onCleared() {
         telemetryController.stop(clearConnectionState = false)
         discoveryController.stop()
@@ -222,6 +249,7 @@ internal class MainViewModel(
             }
 
             if (_uiState.value.localNetworkPermissionGranted) {
+                monitoringController.clearHistory()
                 telemetryController.start(record)
             }
         } catch (exception: CancellationException) {

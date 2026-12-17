@@ -42,4 +42,5 @@ internal data class ControlPcUiState(
     val telemetryStatus: TelemetryServiceStatusUi? = null,
     val dashboardGroups: List<DashboardGroup> = emptyList(),
     val dashboardVolumes: List<DashboardVolume> = emptyList(),
+    val telemetryData: TelemetryData? = null,
 )

@@ -8,6 +8,7 @@ import io.github.antoniorb1913.controlpc.protocol.v1.TelemetryStatus
 import io.github.antoniorb1913.controlpc.telemetry.TelemetryAccumulator
 import io.github.antoniorb1913.controlpc.telemetry.TelemetryClient
 import io.github.antoniorb1913.controlpc.telemetry.TelemetryConnectionState
+import io.github.antoniorb1913.controlpc.telemetry.TelemetryData
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -17,6 +18,7 @@ import kotlinx.coroutines.launch
 
 internal class TelemetryController(
     private val onUpdate: (TelemetrySnapshot) -> Unit,
+    private val onSample: (TelemetryData) -> Unit = {},
 ) {
     private var client: TelemetryClient? = null
     private var scope: CoroutineScope? = null
@@ -93,6 +95,7 @@ internal class TelemetryController(
         when (message.payloadCase) {
             ServerMessage.PayloadCase.SNAPSHOT -> {
                 val data = accumulator.applySnapshot(message.snapshot)
+                onSample(data)
                 update(
                     snapshot.copy(
                         sensorCount = data.sensors.size,
@@ -104,6 +107,7 @@ internal class TelemetryController(
 
             ServerMessage.PayloadCase.DELTA -> {
                 val data = accumulator.applyDelta(message.delta)
+                onSample(data)
                 update(
                     snapshot.copy(
                         sensorCount = data.sensors.size,
