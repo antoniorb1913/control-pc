@@ -69,6 +69,22 @@ internal static class AgentApiResponses
             "No se pudo consultar el historial. Inténtalo de nuevo.");
     }
 
+    public static IResult InvalidAlertQuery(string message)
+    {
+        return Error(
+            StatusCodes.Status400BadRequest,
+            "invalid_alert_query",
+            message);
+    }
+
+    public static IResult AlertsUnavailable()
+    {
+        return Error(
+            StatusCodes.Status503ServiceUnavailable,
+            "alerts_unavailable",
+            "No se pudieron consultar las alertas. Inténtalo de nuevo.");
+    }
+
     public static async Task WriteUnauthorizedAsync(HttpContext context)
     {
         context.Response.Headers["WWW-Authenticate"] = "Bearer";

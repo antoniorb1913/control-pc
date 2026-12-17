@@ -2,7 +2,7 @@
 
 Aplicación personal para monitorizar el hardware de un PC Windows y gestionar sus archivos y limpieza desde dos móviles Android (uno fijo en el escritorio y otro personal), conectados a la misma red local.
 
-> **Estado:** base técnica con la sonda, el servicio de sensores, la API local de emparejamiento, el agente de escritorio WPF (bandeja, emparejamiento por QR, dispositivos, revocación y red), la telemetría WebSocket con Protobuf y la base de la app Android (descubrimiento, QR, TLS fijado, credencial en Keystore y conexión) validada en un móvil real con Android 15. El panel principal Android se ha rediseñado en T20 y la monitorización con perfiles (T21) está implementada y validada manualmente en Android 13. El historial del PC (T10) está validado y la pantalla de historial Android (T11) fue implementada y validada manualmente en Android 13. Desde T22, el botón Historial abre directamente el informe de historial Android (T22), que está implementado y validado manualmente en ese móvil. Las transferencias, la limpieza y las alertas están pendientes de sus tareas. La ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa versión. "Control PC" es el nombre provisional.
+> **Estado:** base técnica con la sonda, el servicio de sensores, la API local de emparejamiento, el agente de escritorio WPF (bandeja, emparejamiento por QR, dispositivos, revocación y red), la telemetría WebSocket con Protobuf y la base de la app Android (descubrimiento, QR, TLS fijado, credencial en Keystore y conexión) validada en un móvil real con Android 15. El panel principal Android se ha rediseñado en T20 y la monitorización con perfiles (T21) está implementada y validada manualmente en Android 13. El historial del PC (T10) está validado y la pantalla de historial Android (T11) fue implementada y validada manualmente en Android 13. Desde T22, el botón Historial abre directamente el informe de historial Android (T22), que está implementado y validado manualmente en ese móvil. El motor de alertas del PC (T12) está implementado y validado manualmente en el PC de desarrollo. Las transferencias, la limpieza y las alertas locales Android (T13) están pendientes de sus tareas. La ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa versión. "Control PC" es el nombre provisional.
 
 ## Alcance del MVP
 
@@ -40,6 +40,7 @@ El servicio de sensores usa LibreHardwareMonitor y PawnIO. Los móviles se empar
 - [API local y emparejamiento](docs/api-emparejamiento.md)
 - [Protocolo de telemetría](docs/protocol.md)
 - [Historial en el PC](docs/historial-pc.md)
+- [Alertas en el PC](docs/alertas-pc.md)
 - [Agente de escritorio](docs/app-escritorio.md)
 - [App Android](docs/android-app.md)
 - [Plantilla de ADR](docs/adr/0000-plantilla.md)
@@ -77,7 +78,7 @@ Push-Location .\src\android
 Pop-Location
 ```
 
-En el PC de desarrollo pasan las 160 pruebas .NET y las 144 pruebas JVM de Android. Las 39 pruebas
+En el PC de desarrollo pasan las 179 pruebas .NET y las 144 pruebas JVM de Android. Las 39 pruebas
 instrumentadas de Android pasaron en el móvil definitivo con Android 13 (API 33) por ADB inalámbrico; las
 validaciones manuales de T20, T21 y T11 se completaron en ese móvil, y la de T22 también.
 La CI ejecuta las comprobaciones automáticas en cada push a `main` y en cada PR y compila el APK de pruebas.

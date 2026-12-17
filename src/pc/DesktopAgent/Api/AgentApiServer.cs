@@ -3,6 +3,7 @@ using System.Security.Authentication;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using ControlPc.Core;
+using ControlPc.DesktopAgent.Alerts;
 using ControlPc.DesktopAgent.Devices;
 using ControlPc.DesktopAgent.History;
 using ControlPc.DesktopAgent.Pairing;
@@ -30,6 +31,7 @@ internal sealed class AgentApiServer : IAsyncDisposable
     private readonly DeviceService _devices;
     private readonly TelemetryHub _telemetry;
     private readonly HistoryQueryService _history;
+    private readonly AlertQueryService _alerts;
     private WebApplication? _application;
     private bool _disposed;
 
@@ -40,7 +42,8 @@ internal sealed class AgentApiServer : IAsyncDisposable
         PairingManager pairing,
         DeviceService devices,
         TelemetryHub telemetry,
-        HistoryQueryService history)
+        HistoryQueryService history,
+        AlertQueryService alerts)
     {
         ArgumentNullException.ThrowIfNull(address);
         ArgumentOutOfRangeException.ThrowIfLessThan(port, 0);
@@ -50,6 +53,7 @@ internal sealed class AgentApiServer : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(devices);
         ArgumentNullException.ThrowIfNull(telemetry);
         ArgumentNullException.ThrowIfNull(history);
+        ArgumentNullException.ThrowIfNull(alerts);
 
         _address = address;
         _port = port;
@@ -58,6 +62,7 @@ internal sealed class AgentApiServer : IAsyncDisposable
         _devices = devices;
         _telemetry = telemetry;
         _history = history;
+        _alerts = alerts;
     }
 
     public Uri? BaseAddress { get; private set; }
@@ -109,7 +114,7 @@ internal sealed class AgentApiServer : IAsyncDisposable
         });
 
         MapPairingEndpoints(application);
-        MapAuthenticatedEndpoints(application, _telemetry, _history);
+        MapAuthenticatedEndpoints(application, _telemetry, _history, _alerts);
 
         try
         {
@@ -211,7 +216,8 @@ internal sealed class AgentApiServer : IAsyncDisposable
     private static void MapAuthenticatedEndpoints(
         WebApplication application,
         TelemetryHub telemetry,
-        HistoryQueryService history)
+        HistoryQueryService history,
+        AlertQueryService alerts)
     {
         application.MapGet(AgentDefaults.HealthPath, (HttpContext context) =>
         {
@@ -252,6 +258,10 @@ internal sealed class AgentApiServer : IAsyncDisposable
         application.MapGet(
             AgentDefaults.HistoryPath,
             (HttpContext context) => HistoryEndpoint.HandleAsync(context, history));
+
+        application.MapGet(
+            AgentDefaults.AlertsEventsPath,
+            (HttpContext context) => AlertEventsEndpoint.HandleAsync(context, alerts));
     }
 
     private static async Task<PairingCompleteRequest?> ReadPairingRequestAsync(

@@ -1,5 +1,6 @@
 using System.Net.Sockets;
 using ControlPc.Core;
+using ControlPc.DesktopAgent.Alerts;
 using ControlPc.DesktopAgent.Api;
 using ControlPc.DesktopAgent.Devices;
 using ControlPc.DesktopAgent.History;
@@ -20,6 +21,7 @@ internal sealed class AgentRuntime : IAsyncDisposable
     private readonly int _apiPort;
     private readonly bool _enableMdns;
     private readonly HistoryOptions _historyOptions;
+    private readonly AlertOptions _alertOptions;
     private readonly SemaphoreSlim _lifecycleGate = new(1, 1);
 
     private AgentCertificateStore? _certificateStore;
@@ -30,6 +32,8 @@ internal sealed class AgentRuntime : IAsyncDisposable
     private TelemetryHub? _telemetry;
     private HistoryRecorder? _historyRecorder;
     private HistoryQueryService? _historyQuery;
+    private AlertEngine? _alertEngine;
+    private AlertQueryService? _alertQuery;
     private AgentMdnsAdvertiser? _mdns;
     private AgentNetworkEvaluation? _network;
     private AgentEndpoint? _endpoint;
@@ -48,7 +52,8 @@ internal sealed class AgentRuntime : IAsyncDisposable
         TimeSpan? networkCheckInterval = null,
         int apiPort = AgentDefaults.ApiPort,
         bool enableMdns = true,
-        HistoryOptions? historyOptions = null)
+        HistoryOptions? historyOptions = null,
+        AlertOptions? alertOptions = null)
     {
         if (apiPort is < 0 or > 65535)
         {
@@ -70,6 +75,7 @@ internal sealed class AgentRuntime : IAsyncDisposable
         _apiPort = apiPort;
         _enableMdns = enableMdns;
         _historyOptions = (historyOptions ?? HistoryOptions.Default).Validate();
+        _alertOptions = (alertOptions ?? AlertOptions.Default).Validate();
     }
 
     public AgentNetworkEvaluation? Network => _network;
@@ -302,10 +308,23 @@ internal sealed class AgentRuntime : IAsyncDisposable
             var historyRecorder = _historyRecorder;
             _historyRecorder = null;
             _historyQuery = null;
+            var alertEngine = _alertEngine;
+            _alertEngine = null;
+            _alertQuery = null;
 
-            if (historyRecorder is not null)
+            try
             {
-                await historyRecorder.DisposeAsync().ConfigureAwait(false);
+                if (historyRecorder is not null)
+                {
+                    await historyRecorder.DisposeAsync().ConfigureAwait(false);
+                }
+            }
+            finally
+            {
+                if (alertEngine is not null)
+                {
+                    await alertEngine.DisposeAsync().ConfigureAwait(false);
+                }
             }
 
             if (_devices is not null)
@@ -345,11 +364,13 @@ internal sealed class AgentRuntime : IAsyncDisposable
         _historyRecorder = new HistoryRecorder(storage, _historyOptions, _timeProvider);
         await _historyRecorder.InitializeAsync(cancellationToken).ConfigureAwait(false);
         _historyQuery = new HistoryQueryService(storage, _timeProvider);
+        _alertEngine = new AlertEngine(storage, _alertOptions, _timeProvider);
+        _alertQuery = new AlertQueryService(storage);
         _telemetry = new TelemetryHub(
             new SensorPipeTelemetrySource(),
             new WindowsLogicalVolumeSource(_timeProvider),
             _timeProvider,
-            sampleRecorder: _historyRecorder);
+            sampleRecorder: new CompositeTelemetrySampleRecorder(_historyRecorder, _alertEngine));
         _telemetry.StartSampling();
     }
 
@@ -422,7 +443,8 @@ internal sealed class AgentRuntime : IAsyncDisposable
                 _pairing!,
                 _devices!,
                 telemetry,
-                _historyQuery!);
+                _historyQuery!,
+                _alertQuery!);
             var baseAddress = await api.StartAsync(cancellationToken).ConfigureAwait(false);
             _api = api;
             _endpoint = new AgentEndpoint(listenAddress, baseAddress.Port, certificate.FingerprintSha256);
