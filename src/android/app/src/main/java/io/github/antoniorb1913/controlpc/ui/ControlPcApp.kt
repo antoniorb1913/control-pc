@@ -28,6 +28,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.antoniorb1913.controlpc.R
 import io.github.antoniorb1913.controlpc.monitoring.MonitoringUiState
 import io.github.antoniorb1913.controlpc.network.LocalNetworkPermission
+import io.github.antoniorb1913.controlpc.network.NotificationAccess
 import io.github.antoniorb1913.controlpc.network.hasCameraPermission
 import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
 
@@ -49,9 +50,15 @@ internal fun ControlPcApp(viewModel: MainViewModel = viewModel()) {
         rememberLocalNetworkPermissionRequest(
             onResult = viewModel::refreshLocalNetworkPermission,
         )
+    val requestNotifications =
+        rememberNotificationAccessRequest(
+            onResult = viewModel::refreshAlertWatchState,
+        )
 
     ObserveAppResume {
         viewModel.refreshLocalNetworkPermission()
+        viewModel.refreshAlertWatchState()
+        viewModel.ensureAlertWatchRunning()
 
         if (hasCameraPermission(context)) {
             cameraPermissionDenied = false
@@ -85,6 +92,7 @@ internal fun ControlPcApp(viewModel: MainViewModel = viewModel()) {
             cameraPermissionDenied = cameraPermissionDenied,
             requestQrScan = requestQrScan,
             requestLocalNetwork = requestLocalNetwork,
+            requestNotifications = requestNotifications,
         )
     }
 }
@@ -97,6 +105,7 @@ private fun PairedNavigation(
     cameraPermissionDenied: Boolean,
     requestQrScan: () -> Unit,
     requestLocalNetwork: () -> Unit,
+    requestNotifications: () -> Unit,
 ) {
     var destinationName by rememberSaveable { mutableStateOf(PairedDestination.Dashboard.name) }
     val destination =
@@ -157,6 +166,8 @@ private fun PairedNavigation(
                 onBack = { destinationName = PairedDestination.Dashboard.name },
                 onOpenConnection = { destinationName = PairedDestination.Connection.name },
                 onOpenAndroidSettings = { openAppSettings(context) },
+                onAlertWatchToggle = viewModel::setAlertWatchEnabled,
+                onRequestNotifications = requestNotifications,
             )
         }
 
@@ -372,6 +383,29 @@ private fun rememberLocalNetworkPermissionRequest(onResult: () -> Unit): () -> U
 }
 
 @Composable
+private fun rememberNotificationAccessRequest(onResult: () -> Unit): () -> Unit {
+    val context = LocalContext.current
+    val currentOnResult by rememberUpdatedState(onResult)
+    val launcher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestPermission(),
+        ) {
+            currentOnResult()
+        }
+
+    return {
+        if (NotificationAccess.requiresRuntimePermission &&
+            !NotificationAccess.hasRuntimePermission(context)
+        ) {
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            openNotificationSettings(context)
+            currentOnResult()
+        }
+    }
+}
+
+@Composable
 private fun ObserveAppResume(onResume: () -> Unit) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val currentOnResume by rememberUpdatedState(onResume)
@@ -397,6 +431,15 @@ private fun openAppSettings(context: Context) {
             Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
             "package:${context.packageName}".toUri(),
         ).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    context.startActivity(intent)
+}
+
+private fun openNotificationSettings(context: Context) {
+    val intent =
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
     context.startActivity(intent)

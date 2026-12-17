@@ -6,6 +6,9 @@ import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.antoniorb1913.controlpc.R
+import io.github.antoniorb1913.controlpc.alerts.AlertWatchController
+import io.github.antoniorb1913.controlpc.alerts.AlertWatchError
+import io.github.antoniorb1913.controlpc.alerts.AndroidAlertWatchStore
 import io.github.antoniorb1913.controlpc.dashboard.DashboardMapper
 import io.github.antoniorb1913.controlpc.history.AndroidHistoryReportFileStore
 import io.github.antoniorb1913.controlpc.history.CachingHistoryRepository
@@ -22,6 +25,7 @@ import io.github.antoniorb1913.controlpc.monitoring.MonitoringUiState
 import io.github.antoniorb1913.controlpc.monitoring.withMonitoringVolumeSensors
 import io.github.antoniorb1913.controlpc.network.AgentTls
 import io.github.antoniorb1913.controlpc.network.LocalNetworkPermission
+import io.github.antoniorb1913.controlpc.network.NotificationAccess
 import io.github.antoniorb1913.controlpc.pairing.AndroidPairingStore
 import io.github.antoniorb1913.controlpc.pairing.DeviceNameValidator
 import io.github.antoniorb1913.controlpc.pairing.PairingApi
@@ -48,6 +52,8 @@ internal class MainViewModel(
 ) : AndroidViewModel(application) {
     private val appContext: Application = application
     private val store = AndroidPairingStore(application)
+    private val alertWatchStore = AndroidAlertWatchStore(application)
+    private var alertWatchObserver: AutoCloseable? = null
     private val defaultDeviceName =
         DeviceNameValidator.normalize(Build.MODEL)
             ?: appContext.getString(R.string.default_device_name)
@@ -56,6 +62,9 @@ internal class MainViewModel(
             ControlPcUiState(
                 deviceName = defaultDeviceName,
                 localNetworkPermissionGranted = LocalNetworkPermission.isGranted(application),
+                notificationsEnabled = NotificationAccess.canNotify(application),
+                alertWatchEnabled = alertWatchStore.isEnabled(),
+                alertWatchError = alertWatchStore.readError(),
             ),
         )
     private val discoveryController =
@@ -116,6 +125,7 @@ internal class MainViewModel(
     val historyReportState: StateFlow<HistoryReportUiState> = historyReportController.state
 
     init {
+        alertWatchObserver = alertWatchStore.observeUiChanges { refreshAlertWatchState() }
         monitoringController.load()
         viewModelScope.launch {
             val record =
@@ -157,6 +167,51 @@ internal class MainViewModel(
             telemetryController.stop(clearConnectionState = true)
             monitoringController.clearHistory()
         }
+    }
+
+    fun refreshAlertWatchState() {
+        _uiState.update { state ->
+            state.copy(
+                notificationsEnabled = NotificationAccess.canNotify(appContext),
+                alertWatchEnabled = alertWatchStore.isEnabled(),
+                alertWatchError = alertWatchStore.readError(),
+            )
+        }
+    }
+
+    fun ensureAlertWatchRunning() {
+        if (alertWatchStore.isEnabled()) {
+            AlertWatchController.ensureRunning(appContext)
+        }
+
+        refreshAlertWatchState()
+    }
+
+    fun setAlertWatchEnabled(enabled: Boolean) {
+        if (enabled) {
+            val state = _uiState.value
+            val pairing = state.pairing
+            val error =
+                when {
+                    pairing == null -> AlertWatchError.MissingPairing
+                    "monitor" !in pairing.permissions -> AlertWatchError.MissingMonitorPermission
+                    !NotificationAccess.canNotify(appContext) -> AlertWatchError.NotificationsDisabled
+                    !state.localNetworkPermissionGranted -> AlertWatchError.LocalNetworkPermission
+                    else -> null
+                }
+
+            if (error != null) {
+                alertWatchStore.setError(error)
+                refreshAlertWatchState()
+                return
+            }
+
+            AlertWatchController.start(appContext)
+        } else {
+            AlertWatchController.stop(appContext)
+        }
+
+        refreshAlertWatchState()
     }
 
     fun updateDeviceName(value: String) {
@@ -207,6 +262,7 @@ internal class MainViewModel(
         unpairJob =
             viewModelScope.launch {
                 try {
+                    AlertWatchController.stop(appContext)
                     withContext(Dispatchers.IO) { store.clear() }
                     historyReportController.reset()
                     var historyCacheClearFailed = false
@@ -222,6 +278,8 @@ internal class MainViewModel(
                         it.copy(
                             pairing = null,
                             unpairInProgress = false,
+                            alertWatchEnabled = false,
+                            alertWatchError = null,
                             message =
                                 if (historyCacheClearFailed) {
                                     appContext.uiText(R.string.history_cache_clear_error)
@@ -269,6 +327,8 @@ internal class MainViewModel(
     }
 
     override fun onCleared() {
+        alertWatchObserver?.close()
+        alertWatchObserver = null
         telemetryController.stop(clearConnectionState = false)
         discoveryController.stop()
     }

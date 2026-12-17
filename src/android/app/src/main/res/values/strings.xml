@@ -116,5 +116,5 @@
     <string name="settings_connection_subtitle">Gestiona el PC vinculado, el descubrimiento y la desvinculación.</string>
     <string name="settings_connection_linked_format">PC vinculado: %1$s</string>
     <string name="settings_android_title">Ajustes de Android</string>
-    <string name="settings_android_subtitle">Permisos de cámara y red local.</string>
+    <string name="settings_android_subtitle">Permisos de cámara, red local y notificaciones.</string>
 </resources>

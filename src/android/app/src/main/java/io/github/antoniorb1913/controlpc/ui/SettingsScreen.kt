@@ -18,7 +18,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,8 +28,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.antoniorb1913.controlpc.R
+import io.github.antoniorb1913.controlpc.alerts.AlertWatchError
 import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
 
 @Composable
@@ -36,6 +41,8 @@ internal fun SettingsScreen(
     onBack: () -> Unit,
     onOpenConnection: () -> Unit,
     onOpenAndroidSettings: () -> Unit,
+    onAlertWatchToggle: (Boolean) -> Unit,
+    onRequestNotifications: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
@@ -68,6 +75,12 @@ internal fun SettingsScreen(
                     onClick = onOpenConnection,
                     modifier = Modifier.fillMaxWidth().widthIn(max = 680.dp),
                 )
+                SettingsAlertsEntry(
+                    state = state,
+                    onAlertWatchToggle = onAlertWatchToggle,
+                    onRequestNotifications = onRequestNotifications,
+                    modifier = Modifier.fillMaxWidth().widthIn(max = 680.dp),
+                )
                 SettingsEntry(
                     title = stringResource(R.string.settings_android_title),
                     subtitle = stringResource(R.string.settings_android_subtitle),
@@ -85,6 +98,123 @@ private fun settingsConnectionSubtitle(state: ControlPcUiState): String =
     state.pairing
         ?.let { stringResource(R.string.settings_connection_linked_format, it.pcName) }
         ?: stringResource(R.string.settings_connection_subtitle)
+
+@Suppress("LongMethod")
+@Composable
+private fun SettingsAlertsEntry(
+    state: ControlPcUiState,
+    onAlertWatchToggle: (Boolean) -> Unit,
+    onRequestNotifications: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(SETTINGS_ITEM_RADIUS)
+    val switchLabel = stringResource(R.string.settings_alerts_watch_title)
+    val canMonitor = state.pairing?.permissions?.contains("monitor") == true
+    val canWatchByPermission =
+        canMonitor && state.notificationsEnabled && state.localNetworkPermissionGranted
+    val switchEnabled = state.alertWatchEnabled || canWatchByPermission
+    val subtitleResource =
+        when {
+            !canMonitor -> R.string.settings_alerts_monitor_required
+            !state.localNetworkPermissionGranted -> R.string.settings_alerts_local_network_required
+            !state.notificationsEnabled -> R.string.settings_alerts_notifications_required
+            state.alertWatchEnabled -> R.string.settings_alerts_on_subtitle
+            else -> R.string.settings_alerts_off_subtitle
+        }
+
+    Box(
+        modifier =
+            modifier
+                .clip(shape)
+                .background(
+                    Brush.linearGradient(
+                        listOf(ControlPcColors.SurfaceHigh, ControlPcColors.Surface),
+                    ),
+                ).border(SETTINGS_ITEM_BORDER, ControlPcColors.Border, shape)
+                .padding(SETTINGS_ITEM_PADDING),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .padding(top = 5.dp)
+                            .size(10.dp)
+                            .background(ControlPcColors.Warning, CircleShape),
+                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_alerts_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ControlPcColors.TextPrimary,
+                    )
+                    Text(
+                        text = stringResource(subtitleResource),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ControlPcColors.TextSecondary,
+                    )
+                }
+            }
+
+            if (!state.notificationsEnabled) {
+                TextButton(onClick = onRequestNotifications) {
+                    Text(stringResource(R.string.settings_alerts_allow_notifications))
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = switchLabel,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = ControlPcColors.TextPrimary,
+                )
+                Switch(
+                    checked = state.alertWatchEnabled,
+                    onCheckedChange = onAlertWatchToggle,
+                    enabled = switchEnabled,
+                    modifier =
+                        Modifier.semantics {
+                            contentDescription = switchLabel
+                        },
+                )
+            }
+
+            state.alertWatchError?.let { error ->
+                Text(
+                    text = alertWatchErrorText(error),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ControlPcColors.Error,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun alertWatchErrorText(error: AlertWatchError): String =
+    stringResource(
+        when (error) {
+            AlertWatchError.MissingPairing -> R.string.settings_alerts_error_pairing
+            AlertWatchError.MissingMonitorPermission -> R.string.settings_alerts_error_monitor
+            AlertWatchError.NotificationsDisabled -> R.string.settings_alerts_error_notifications
+            AlertWatchError.LocalNetworkPermission -> R.string.settings_alerts_error_local_network
+            AlertWatchError.SecureConnection -> R.string.settings_alerts_error_secure_connection
+            AlertWatchError.Unauthorized -> R.string.settings_alerts_error_unauthorized
+            AlertWatchError.Forbidden -> R.string.settings_alerts_error_forbidden
+            AlertWatchError.StartFailed -> R.string.settings_alerts_error_start
+        },
+    )
 
 @Composable
 private fun SettingsEntry(
