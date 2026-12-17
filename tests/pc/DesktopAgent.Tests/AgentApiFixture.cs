@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http;
+using ControlPc.DesktopAgent.Alerts;
 using ControlPc.DesktopAgent.Api;
 using ControlPc.DesktopAgent.Devices;
 using ControlPc.DesktopAgent.History;
@@ -87,6 +88,7 @@ internal sealed class AgentApiFixture : IAsyncDisposable
             var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 15, 12, 0, 0, TimeSpan.Zero));
             var devices = new DeviceService(storage, time);
             var history = new HistoryQueryService(storage, time);
+            var alerts = new AlertQueryService(storage);
             pairing = new PairingManager(devices, time);
             var telemetrySource = new FakeTelemetrySource();
             var telemetryVolumes = new FakeLogicalVolumeSource();
@@ -106,7 +108,8 @@ internal sealed class AgentApiFixture : IAsyncDisposable
                 pairing,
                 devices,
                 telemetryHub,
-                history);
+                history,
+                alerts);
             var baseAddress = await server.StartAsync(CancellationToken.None).ConfigureAwait(false);
             var expectedFingerprint = certificate.FingerprintSha256;
 

@@ -1,6 +1,6 @@
 # Entorno de desarrollo
 
-Estado del PC actualizado tras la implementación y validación de T22, el **17 de diciembre de 2026**.
+Estado del PC actualizado tras la implementación y validación de T12, el **17 de diciembre de 2026**.
 
 ## Herramientas instaladas
 
@@ -83,7 +83,7 @@ Push-Location .\src\android
 Pop-Location
 ```
 
-En el PC de desarrollo pasan 160 pruebas .NET y 144 pruebas JVM de Android. Las 39 pruebas instrumentadas
+En el PC de desarrollo pasan 179 pruebas .NET y 144 pruebas JVM de Android. Las 39 pruebas instrumentadas
 actuales pasaron en un móvil Android 13 (API 33) por ADB inalámbrico; el panel de T20 y la monitorización de
 T21, el historial de T11 y el informe de T22 se validaron manualmente en ese móvil. La CI ejecuta
 comprobaciones equivalentes en Windows y Ubuntu y compila el APK de pruebas.
@@ -116,7 +116,7 @@ Al arrancar crea su base SQLite y su certificado local, y solo abre la API HTTPS
 
 En T06 la ventana del agente ya tiene las pestañas de estado, emparejamiento con QR, dispositivos y red. El icono de la bandeja usa `NotifyIcon` de WinForms; cerrar la ventana la oculta sin detener la API y salir desde la bandeja o desde el pie de la ventana detiene el agente. El runtime vigila la red cada cinco segundos y se falla cerrado si no puede comprobarla. La interfaz se describe en [app-escritorio.md](app-escritorio.md).
 
-En T07 el agente añade el contrato Protobuf y el WebSocket de telemetría en `/api/v1/telemetry`. El hub lee el catálogo y las lecturas del servicio de sensores a 1 Hz; desde T10 el sondeo arranca al iniciar el agente para alimentar el historial aunque no haya clientes WebSocket, añade los volúmenes lógicos de Windows con la temperatura de su disco y envía instantáneas y deltas. Las conexiones exigen el permiso `monitor` y se cierran si se revoca el dispositivo. En T10 el agente guarda agregados por minuto en SQLite, aplica una retención configurable desde `appsettings.json` y expone `GET /api/v1/history`; el detalle está en [historial-pc.md](historial-pc.md). Las pruebas del PC pasan a 160 (87 de `DesktopAgent.Tests`), incluidas las de historial, telemetría, vigilancia de red, regeneración de certificado y geometría del QR. El `.exe` directo necesita el runtime .NET 10 en una ubicación que Windows encuentre; en desarrollo se usa `dotnet run` con la toolchain local y T18 deberá resolver la instalación del runtime.
+En T07 el agente añade el contrato Protobuf y el WebSocket de telemetría en `/api/v1/telemetry`. El hub lee el catálogo y las lecturas del servicio de sensores a 1 Hz; desde T10 el sondeo arranca al iniciar el agente para alimentar el historial aunque no haya clientes WebSocket, añade los volúmenes lógicos de Windows con la temperatura de su disco y envía instantáneas y deltas. Las conexiones exigen el permiso `monitor` y se cierran si se revoca el dispositivo. En T10 el agente guarda agregados por minuto en SQLite, aplica una retención configurable desde `appsettings.json` y expone `GET /api/v1/history`; el detalle está en [historial-pc.md](historial-pc.md). En T12 el agente evalúa reglas de alerta sobre las mismas muestras, guarda los eventos en SQLite y los expone en `GET /api/v1/alerts/events`; reglas, semántica y límites están en [alertas-pc.md](alertas-pc.md). Las pruebas del PC pasan a 179 (106 de `DesktopAgent.Tests`), incluidas las de historial, alertas, telemetría, vigilancia de red, regeneración de certificado y geometría del QR. El `.exe` directo necesita el runtime .NET 10 en una ubicación que Windows encuentre; en desarrollo se usa `dotnet run` con la toolchain local y T18 deberá resolver la instalación del runtime.
 
 ## App Android
 

@@ -28,4 +28,6 @@ internal static class AgentDefaults
     public static string TelemetryPath => $"{ApiBasePath}/telemetry";
 
     public static string HistoryPath => $"{ApiBasePath}/history";
+
+    public static string AlertsEventsPath => $"{ApiBasePath}/alerts/events";
 }

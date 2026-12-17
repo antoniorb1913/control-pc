@@ -3,7 +3,7 @@
 Estado: interfaz WPF implementada en T06. El cliente Android que escanea el QR se implementó en T08 y se
 validó en un móvil real con Android 15.
 
-El agente de escritorio es la aplicación Windows que el usuario abre para ver el estado del PC, emparejar un móvil, gestionar los dispositivos autorizados y comprobar la red. Corre con permisos normales y la API solo escucha en una interfaz local privada.
+El agente de escritorio es la aplicación Windows que el usuario abre para ver el estado del PC, emparejar un móvil, gestionar los dispositivos autorizados y comprobar la red. Corre con permisos normales y la API solo escucha en una interfaz local privada. Desde T12 incluye el motor de alertas del PC; su configuración y su API están en [alertas-pc.md](alertas-pc.md).
 
 ## Arranque y bandeja
 
@@ -74,6 +74,7 @@ El runtime evalúa la red y el firewall al arrancar y cada cinco segundos mientr
 - `src/pc/DesktopAgent/Ui/ViewModels`: estado de cada pestaña, comandos y refresco.
 - `src/pc/DesktopAgent/Ui/Views`: interfaz XAML de Estado, Emparejar, Dispositivos y Red.
 - `src/pc/DesktopAgent/Ui/Services`: QR vectorial, estado del servicio de sensores, diálogos y bandeja.
+- `src/pc/DesktopAgent/Alerts`: configuración, motor y consulta de eventos de alerta.
 
 La interfaz WPF no tiene pruebas automatizadas de clics. Las pruebas unitarias cubren el runtime (incluida la vigilancia de red y el cambio de certificado) y la generación de la geometría del QR; las pestañas se comprueban a mano durante la validación de T06. El emparejamiento completo con la app Android de T08 se validó en un móvil real.
 

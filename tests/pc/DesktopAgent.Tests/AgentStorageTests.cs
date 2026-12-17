@@ -1,4 +1,5 @@
 using System.IO;
+using ControlPc.DesktopAgent.Alerts;
 using ControlPc.DesktopAgent.Devices;
 using ControlPc.DesktopAgent.History;
 using ControlPc.DesktopAgent.Storage;
@@ -33,7 +34,7 @@ public sealed class AgentStorageTests
         var version = Convert.ToInt32(await versionCommand.ExecuteScalarAsync(), System.Globalization.CultureInfo.InvariantCulture);
 
         Assert.Equal("wal", journalMode, ignoreCase: true);
-        Assert.Equal(2, version);
+        Assert.Equal(3, version);
     }
 
     [Fact]
@@ -51,7 +52,7 @@ public sealed class AgentStorageTests
         {
             await connection.OpenAsync();
             await using var command = connection.CreateCommand();
-            command.CommandText = "PRAGMA user_version = 3;";
+            command.CommandText = "PRAGMA user_version = 4;";
             await command.ExecuteNonQueryAsync();
         }
 
@@ -86,6 +87,7 @@ public sealed class AgentStorageTests
             await connection.OpenAsync();
             await using var command = connection.CreateCommand();
             command.CommandText = """
+                DROP TABLE alert_events;
                 DROP TABLE history_buckets;
                 PRAGMA user_version = 1;
                 """;
@@ -111,5 +113,53 @@ public sealed class AgentStorageTests
         Assert.NotNull(device);
         Assert.Equal("Móvil", device.Name);
         Assert.Single(points);
+    }
+
+    [Fact]
+    public async Task MigratesVersion2DatabaseAndAddsAlertEvents()
+    {
+        using var directory = new TemporaryDirectory();
+        var databasePath = Path.Combine(directory.Path, "agent.db");
+        var storage = new AgentStorage(databasePath);
+        await storage.InitializeAsync(CancellationToken.None);
+
+        await using (var connection = new SqliteConnection(new SqliteConnectionStringBuilder
+        {
+            DataSource = databasePath
+        }.ToString()))
+        {
+            await connection.OpenAsync();
+            await using var command = connection.CreateCommand();
+            command.CommandText = """
+                DROP TABLE alert_events;
+                PRAGMA user_version = 2;
+                """;
+            await command.ExecuteNonQueryAsync();
+        }
+
+        var reopenedStorage = new AgentStorage(databasePath);
+        await reopenedStorage.InitializeAsync(CancellationToken.None);
+        var occurredAt = new DateTimeOffset(2026, 12, 15, 12, 0, 0, TimeSpan.Zero);
+        await reopenedStorage.SaveAlertEventsAsync(
+            [
+                new AlertEvent(
+                    0,
+                    "cpu-high",
+                    "CPU alta",
+                    "cpu-temp",
+                    AlertEventKind.Raised,
+                    AlertComparison.Above,
+                    80,
+                    84,
+                    occurredAt,
+                    false),
+            ],
+            CancellationToken.None);
+
+        var events = await reopenedStorage.ReadAlertEventsAsync(0, 10, CancellationToken.None);
+
+        var alertEvent = Assert.Single(events);
+        Assert.Equal("cpu-high", alertEvent.RuleId);
+        Assert.Equal(AlertEventKind.Raised, alertEvent.Kind);
     }
 }

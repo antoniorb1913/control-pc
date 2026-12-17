@@ -30,3 +30,19 @@ internal sealed record AgentHistoryPoint(
     double Maximum,
     double Average,
     int SampleCount);
+
+internal sealed record AgentAlertEventsResponse(
+    IReadOnlyList<AgentAlertEvent> Events,
+    long LatestEventId);
+
+internal sealed record AgentAlertEvent(
+    long Id,
+    string RuleId,
+    string RuleName,
+    string SensorId,
+    string Kind,
+    string Comparison,
+    double Threshold,
+    double Value,
+    DateTimeOffset OccurredAtUtc,
+    bool QuietHours);
