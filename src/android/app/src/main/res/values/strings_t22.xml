@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_title">Informe</string>
+    <string name="report_sensors_section">Sensores</string>
+    <string name="report_sensors_none">Ningún sensor seleccionado.</string>
+    <string name="report_sensors_choose">Elegir sensores</string>
+    <string name="report_sensors_choose_count">Elegir sensores (%1$d)</string>
+    <string name="report_sensors_more">y %1$d más</string>
+    <string name="report_sensor_picker_title">Elegir sensores</string>
+    <string name="report_sensor_picker_done">Listo</string>
+    <plurals name="report_sensor_picker_count">
+        <item quantity="one">%1$d seleccionado</item>
+        <item quantity="other">%1$d seleccionados</item>
+    </plurals>
+    <plurals name="report_sensor_picker_limit">
+        <item quantity="one">Máximo %1$d sensor.</item>
+        <item quantity="other">Máximo %1$d sensores.</item>
+    </plurals>
+    <string name="report_period_section">Periodo</string>
+    <string name="report_period_from">Desde</string>
+    <string name="report_period_to">Hasta</string>
+    <string name="report_generate">Generar PDF</string>
+    <string name="report_generating">Generando informe…</string>
+    <string name="report_error_no_sensors">Elige al menos un sensor.</string>
+    <string name="report_error_too_many_sensors">Puedes elegir como máximo 32 sensores.</string>
+    <string name="report_error_invalid_range">La fecha final debe ser posterior a la inicial.</string>
+    <string name="report_error_range_too_short">El periodo debe durar al menos un minuto.</string>
+    <string name="report_error_range_too_long">El periodo máximo es de 7 días.</string>
+    <string name="report_error_end_in_future">La fecha final no puede estar en el futuro.</string>
+    <string name="report_no_data">Sin datos en el periodo seleccionado.</string>
+    <string name="report_save_failed">No se pudo guardar el informe.</string>
+    <string name="report_saved_public">Informe guardado en Descargas: %1$s</string>
+    <string name="report_saved_private">Informe guardado en la carpeta de la app: %1$s</string>
+    <string name="report_pdf_title">Informe de historial</string>
+    <string name="report_pdf_pc">PC: %1$s</string>
+    <string name="report_pdf_default_pc">PC</string>
+    <string name="report_pdf_period_local">Periodo: %1$s – %2$s (hora local)</string>
+    <string name="report_pdf_generated">Generado: %1$s</string>
+    <string name="report_pdf_sensor_column">Sensor</string>
+    <string name="report_pdf_min_column">Mín.</string>
+    <string name="report_pdf_max_column">Máx.</string>
+    <string name="report_pdf_average_column">Media</string>
+    <string name="report_pdf_peak_column">Pico</string>
+    <string name="report_pdf_no_data">Sin datos</string>
+    <string name="report_pdf_resolution">Datos agregados cada %1$d min</string>
+    <string name="report_pdf_page">Página %1$d</string>
+</resources>

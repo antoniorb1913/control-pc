@@ -137,7 +137,6 @@ private fun PairedNavigation(
         PairedDestination.History -> {
             PairedHistoryDestination(
                 state = state,
-                monitoringState = monitoringState,
                 viewModel = viewModel,
                 onBack = { destinationName = PairedDestination.Monitoring.name },
             )
@@ -177,32 +176,16 @@ private fun PairedNavigation(
 @Composable
 private fun PairedHistoryDestination(
     state: ControlPcUiState,
-    monitoringState: MonitoringUiState,
     viewModel: MainViewModel,
     onBack: () -> Unit,
 ) {
-    val historyState by viewModel.historyState.collectAsStateWithLifecycle()
-    val selectedProfile =
-        monitoringState.profiles.firstOrNull { profile -> profile.id == monitoringState.selectedProfileId }
-    val historySensorKey =
-        selectedProfile
-            ?.charts
-            ?.map { chart -> chart.sensorId }
-            ?.distinct()
-            ?.joinToString(separator = ",")
-            .orEmpty()
-    LaunchedEffect(selectedProfile?.id, historySensorKey) {
-        if (selectedProfile != null) {
-            viewModel.openHistory()
-        }
-    }
-    HistoryScreen(
-        state = state,
-        profile = selectedProfile,
-        historyState = historyState,
-        onRangeSelected = viewModel::onHistoryRangeSelected,
-        onRetry = viewModel::retryHistory,
+    val reportState by viewModel.historyReportState.collectAsStateWithLifecycle()
+    HistoryReportScreen(
+        sensors = state.telemetryData?.sensors.orEmpty(),
+        reportState = reportState,
         onBack = onBack,
+        onGenerate = viewModel::generateHistoryReport,
+        onResetReport = viewModel::resetHistoryReport,
     )
 }
 
