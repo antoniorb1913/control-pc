@@ -135,8 +135,22 @@ internal sealed class StatusViewModel : ObservableObject
         MdnsText = _runtime.IsMdnsRunning
             ? "Anuncio mDNS activo."
             : _runtime.MdnsWarning ?? "Anuncio mDNS inactivo.";
-        WarningText = _runtime.ErrorMessage
-            ?? (_runtime.IsApiRunning ? string.Empty : "La API local está detenida.");
+        if (_runtime.ErrorMessage is { } errorMessage)
+        {
+            WarningText = errorMessage;
+        }
+        else if (!_runtime.IsApiRunning)
+        {
+            WarningText = "La API local está detenida.";
+        }
+        else if (_runtime.HistoryError is { } historyError)
+        {
+            WarningText = $"Historial: {historyError}";
+        }
+        else
+        {
+            WarningText = string.Empty;
+        }
     }
 
     private async Task RefreshAsync()

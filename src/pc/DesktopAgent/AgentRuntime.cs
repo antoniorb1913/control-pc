@@ -2,6 +2,7 @@ using System.Net.Sockets;
 using ControlPc.Core;
 using ControlPc.DesktopAgent.Api;
 using ControlPc.DesktopAgent.Devices;
+using ControlPc.DesktopAgent.History;
 using ControlPc.DesktopAgent.Network;
 using ControlPc.DesktopAgent.Pairing;
 using ControlPc.DesktopAgent.Security;
@@ -18,6 +19,7 @@ internal sealed class AgentRuntime : IAsyncDisposable
     private readonly TimeSpan _networkCheckInterval;
     private readonly int _apiPort;
     private readonly bool _enableMdns;
+    private readonly HistoryOptions _historyOptions;
     private readonly SemaphoreSlim _lifecycleGate = new(1, 1);
 
     private AgentCertificateStore? _certificateStore;
@@ -26,6 +28,8 @@ internal sealed class AgentRuntime : IAsyncDisposable
     private AgentCertificate? _certificate;
     private AgentApiServer? _api;
     private TelemetryHub? _telemetry;
+    private HistoryRecorder? _historyRecorder;
+    private HistoryQueryService? _historyQuery;
     private AgentMdnsAdvertiser? _mdns;
     private AgentNetworkEvaluation? _network;
     private AgentEndpoint? _endpoint;
@@ -43,7 +47,8 @@ internal sealed class AgentRuntime : IAsyncDisposable
         Func<AgentNetworkEvaluation>? networkProbe = null,
         TimeSpan? networkCheckInterval = null,
         int apiPort = AgentDefaults.ApiPort,
-        bool enableMdns = true)
+        bool enableMdns = true,
+        HistoryOptions? historyOptions = null)
     {
         if (apiPort is < 0 or > 65535)
         {
@@ -64,6 +69,7 @@ internal sealed class AgentRuntime : IAsyncDisposable
         _networkCheckInterval = networkCheckInterval ?? TimeSpan.FromSeconds(5);
         _apiPort = apiPort;
         _enableMdns = enableMdns;
+        _historyOptions = (historyOptions ?? HistoryOptions.Default).Validate();
     }
 
     public AgentNetworkEvaluation? Network => _network;
@@ -79,6 +85,8 @@ internal sealed class AgentRuntime : IAsyncDisposable
     public string? ErrorMessage => _errorMessage;
 
     public string? MdnsWarning => _mdnsWarning;
+
+    public string? HistoryError => _historyRecorder?.LastError;
 
     public string? CertificateFingerprint => _certificate?.FingerprintSha256;
 
@@ -291,6 +299,15 @@ internal sealed class AgentRuntime : IAsyncDisposable
                 await telemetry.DisposeAsync().ConfigureAwait(false);
             }
 
+            var historyRecorder = _historyRecorder;
+            _historyRecorder = null;
+            _historyQuery = null;
+
+            if (historyRecorder is not null)
+            {
+                await historyRecorder.DisposeAsync().ConfigureAwait(false);
+            }
+
             if (_devices is not null)
             {
                 _devices.DeviceRevoked -= HandleDeviceRevoked;
@@ -325,10 +342,15 @@ internal sealed class AgentRuntime : IAsyncDisposable
         _devices.DeviceRevoked += HandleDeviceRevoked;
         _pairing = new PairingManager(_devices, _timeProvider);
         _certificateStore = new AgentCertificateStore(_paths.CertificatePath);
+        _historyRecorder = new HistoryRecorder(storage, _historyOptions, _timeProvider);
+        await _historyRecorder.InitializeAsync(cancellationToken).ConfigureAwait(false);
+        _historyQuery = new HistoryQueryService(storage, _timeProvider);
         _telemetry = new TelemetryHub(
             new SensorPipeTelemetrySource(),
             new WindowsLogicalVolumeSource(_timeProvider),
-            _timeProvider);
+            _timeProvider,
+            sampleRecorder: _historyRecorder);
+        _telemetry.StartSampling();
     }
 
     private async Task ApplyNetworkEvaluationCoreAsync(
@@ -399,7 +421,8 @@ internal sealed class AgentRuntime : IAsyncDisposable
                 certificate.Certificate,
                 _pairing!,
                 _devices!,
-                telemetry);
+                telemetry,
+                _historyQuery!);
             var baseAddress = await api.StartAsync(cancellationToken).ConfigureAwait(false);
             _api = api;
             _endpoint = new AgentEndpoint(listenAddress, baseAddress.Port, certificate.FingerprintSha256);

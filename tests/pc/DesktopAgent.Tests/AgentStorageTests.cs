@@ -1,4 +1,6 @@
 using System.IO;
+using ControlPc.DesktopAgent.Devices;
+using ControlPc.DesktopAgent.History;
 using ControlPc.DesktopAgent.Storage;
 using Microsoft.Data.Sqlite;
 
@@ -31,7 +33,7 @@ public sealed class AgentStorageTests
         var version = Convert.ToInt32(await versionCommand.ExecuteScalarAsync(), System.Globalization.CultureInfo.InvariantCulture);
 
         Assert.Equal("wal", journalMode, ignoreCase: true);
-        Assert.Equal(1, version);
+        Assert.Equal(2, version);
     }
 
     [Fact]
@@ -49,7 +51,7 @@ public sealed class AgentStorageTests
         {
             await connection.OpenAsync();
             await using var command = connection.CreateCommand();
-            command.CommandText = "PRAGMA user_version = 2;";
+            command.CommandText = "PRAGMA user_version = 3;";
             await command.ExecuteNonQueryAsync();
         }
 
@@ -57,5 +59,57 @@ public sealed class AgentStorageTests
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(
             () => reopenedStorage.InitializeAsync(CancellationToken.None));
         Assert.Contains("versión más nueva", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task MigratesVersion1DatabaseWithoutLosingDevices()
+    {
+        using var directory = new TemporaryDirectory();
+        var databasePath = Path.Combine(directory.Path, "agent.db");
+        var storage = new AgentStorage(databasePath);
+        await storage.InitializeAsync(CancellationToken.None);
+        await storage.AddDeviceAsync(
+            new DeviceRecord(
+                "device-1",
+                "Móvil",
+                "token-hash",
+                DevicePermissions.Monitor,
+                new DateTimeOffset(2026, 12, 15, 12, 0, 0, TimeSpan.Zero),
+                null),
+            CancellationToken.None);
+
+        await using (var connection = new SqliteConnection(new SqliteConnectionStringBuilder
+        {
+            DataSource = databasePath
+        }.ToString()))
+        {
+            await connection.OpenAsync();
+            await using var command = connection.CreateCommand();
+            command.CommandText = """
+                DROP TABLE history_buckets;
+                PRAGMA user_version = 1;
+                """;
+            await command.ExecuteNonQueryAsync();
+        }
+
+        var reopenedStorage = new AgentStorage(databasePath);
+        await reopenedStorage.InitializeAsync(CancellationToken.None);
+        var device = await reopenedStorage.GetActiveDeviceByTokenHashAsync("token-hash", CancellationToken.None);
+        var bucketStart = new DateTimeOffset(2026, 12, 15, 12, 0, 0, TimeSpan.Zero);
+        await reopenedStorage.SaveHistoryBucketsAsync(
+            [new HistoryBucket("cpu-temp", bucketStart, 60, 1, 40, 40, 40)],
+            CancellationToken.None);
+        var points =
+            await reopenedStorage.ReadHistorySeriesAsync(
+                "cpu-temp",
+                bucketStart,
+                bucketStart.AddMinutes(1),
+                60,
+                60,
+                CancellationToken.None);
+
+        Assert.NotNull(device);
+        Assert.Equal("Móvil", device.Name);
+        Assert.Single(points);
     }
 }

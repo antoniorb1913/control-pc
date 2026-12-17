@@ -13,3 +13,20 @@ internal sealed record AgentPairingResponse(
     string DeviceId,
     string Token,
     IReadOnlyList<string> Permissions);
+
+internal sealed record AgentHistoryResponse(
+    DateTimeOffset FromUtc,
+    DateTimeOffset ToUtc,
+    int ResolutionSeconds,
+    IReadOnlyList<AgentHistorySeries> Series);
+
+internal sealed record AgentHistorySeries(
+    string Id,
+    IReadOnlyList<AgentHistoryPoint> Points);
+
+internal sealed record AgentHistoryPoint(
+    DateTimeOffset StartUtc,
+    double Minimum,
+    double Maximum,
+    double Average,
+    int SampleCount);

@@ -317,14 +317,47 @@ public sealed class TelemetryHubTests
         Assert.False(second.CancellationToken.IsCancellationRequested);
     }
 
+    [Fact]
+    public async Task StartSamplingRecordsSamplesWithoutConnectedClients()
+    {
+        var source = new FakeTelemetrySource();
+        source.SetSample(TelemetrySamples.Standard());
+        var volumes = new FakeLogicalVolumeSource();
+        volumes.SetVolumes(TelemetrySamples.Volume());
+        var recorder = new RecordingSampleRecorder();
+        await using var hub = CreateHub(source, volumes, recorder);
+
+        hub.StartSampling();
+
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        var sample = await recorder.FirstSample.Task.WaitAsync(timeout.Token);
+
+        Assert.Contains(sample.Readings, reading => reading.Id == TelemetrySamples.CpuTemperatureId);
+        Assert.Single(sample.Volumes);
+    }
+
     private static TelemetryHub CreateHub(
         FakeTelemetrySource source,
-        FakeLogicalVolumeSource volumes)
+        FakeLogicalVolumeSource volumes,
+        ITelemetrySampleRecorder? recorder = null)
     {
         return new TelemetryHub(
             source,
             volumes,
-            sampleInterval: TimeSpan.FromMilliseconds(100));
+            sampleInterval: TimeSpan.FromMilliseconds(100),
+            sampleRecorder: recorder);
+    }
+
+    private sealed class RecordingSampleRecorder : ITelemetrySampleRecorder
+    {
+        public TaskCompletionSource<TelemetrySample> FirstSample { get; } =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public ValueTask RecordAsync(TelemetrySample sample, CancellationToken cancellationToken)
+        {
+            FirstSample.TrySetResult(sample);
+            return ValueTask.CompletedTask;
+        }
     }
 
     private static async Task<Snapshot> ConnectAndReadReadyAsync(TelemetrySession session)

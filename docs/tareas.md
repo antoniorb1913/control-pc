@@ -13,7 +13,7 @@ Listado ordenado de tareas del MVP. El flujo y los estados están definidos en `
 | T07 | Telemetría en el PC | Contrato Protobuf y WebSocket de telemetría: snapshot, deltas, suscripciones, estados, reconexión y volúmenes lógicos C:/D: con la temperatura del NVMe asociado. | `✅ confirmada` | `feat/T07-telemetria-pc` |
 | T08 | Android base y emparejamiento | Proyecto Android, descubrimiento, escáner QR, fijado de certificado, credencial en Keystore, conexión TLS y reconexión. | `✅ confirmada` | `feat/T08-android-base` |
 | T09 | Dashboard Android en vivo | Indicadores circulares personalizables por grupos, tarjetas de disco por unidad, estados offline/error, tema oscuro y personalización persistente (añadir, quitar, reordenar y redimensionar tarjetas). | `✅ confirmada` | `feat/T09-dashboard-android` |
-| T10 | Historial en el PC | Esquema SQLite, retención, agregados min/max/media, consultas reducidas y API de historial. | `pendiente` | `feat/T10-historial-pc` |
+| T10 | Historial en el PC | Esquema SQLite, retención, agregados min/max/media, consultas reducidas y API de historial. | `✅ confirmada` | `feat/T10-historial-pc` |
 | T11 | Historial en Android | Pantalla de historial por rangos, gráficas, caché Room y estados de carga y error. | `pendiente` | `feat/T11-historial-android` |
 | T12 | Motor de alertas en el PC | Reglas por umbral, duración, histéresis, cooldown, horas de silencio y eventos de alerta. | `pendiente` | `feat/T12-alertas-pc` |
 | T13 | Alertas locales en Android | Notificaciones locales y modo vigilancia con servicio en primer plano; sin push externo. | `pendiente` | `feat/T13-alertas-android` |
@@ -26,7 +26,7 @@ Listado ordenado de tareas del MVP. El flujo y los estados están definidos en `
 | T20 | Rediseño del panel y navegación Android | Nuevo panel principal en horizontal con tres tarjetas (Monitorización, Transferencia de archivos y Limpieza), Ajustes en la esquina superior derecha, estados de conexión, modo inmersivo y retirada del dashboard T09. | `✅ confirmada` | `feat/T20-rediseno-panel-android` |
 | T21 | Monitorización con perfiles y gráficos Android | Perfiles en barra lateral con lista de sus gráficos en la gestión, alta, baja y renombrado de perfiles, quitar gráficos desde la lista, selector de hardware y sensor con grupo de Unidades, gráficos circulares, barras y líneas, cambio de sensor, color con degradado, título personalizado, fondo negro de gráficos, vista de solo gráficos a pantalla completa con edición de parámetros y disposición libre, rangos, unidades, posición y tamaño independientes por gráfico con vista previa en directo y persistencia. | `✅ confirmada` | `feat/T21-perfiles-monitorizacion-android` |
 
-El rediseño de Android se ejecuta antes de retomar T10: primero T20 y después T21. Las tareas T14–T17 incorporarán el nuevo diseño cuando se implementen. El resto de la tabla conserva su orden.
+El rediseño de Android se ejecutó antes de retomar T10: primero T20 y después T21. Las tareas T14–T17 incorporarán el nuevo diseño cuando se implementen. El resto de la tabla conserva su orden.
 
 ## Backlog futuro
 

@@ -1,6 +1,6 @@
 # API local y emparejamiento
 
-Estado: base de la API local, TLS, emparejamiento y tokens implementada en T05; la pantalla WPF con el QR, la lista de dispositivos, la revocación desde la interfaz y la configuración de red se añadió en T06; la telemetría WebSocket con Protobuf se añadió en T07. La base de la app Android con escáner QR, certificado fijado y Keystore está implementada en T08 y validada en un móvil real con Android 15; la ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa versión. El contrato de telemetría está en [protocol.md](protocol.md), el uso de la ventana en [app-escritorio.md](app-escritorio.md) y el cliente Android en [android-app.md](android-app.md).
+Estado: base de la API local, TLS, emparejamiento y tokens implementada en T05; la pantalla WPF con el QR, la lista de dispositivos, la revocación desde la interfaz y la configuración de red se añadió en T06; la telemetría WebSocket con Protobuf se añadió en T07 y el historial REST en T10. La base de la app Android con escáner QR, certificado fijado y Keystore está implementada en T08 y validada en un móvil real con Android 15; la ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa versión. El contrato de telemetría está en [protocol.md](protocol.md), el del historial en [historial-pc.md](historial-pc.md), el uso de la ventana en [app-escritorio.md](app-escritorio.md) y el cliente Android en [android-app.md](android-app.md).
 
 ## Alcance
 
@@ -55,6 +55,7 @@ WebSocket binario con Protobuf. Las rutas de esta tabla están bajo `/api/v1`.
 | `GET` | `/health` | `Authorization: Bearer <token>` | `monitor` |
 | `GET` | `/me` | `Authorization: Bearer <token>` | Ninguno; basta con que el token sea válido |
 | `GET` (WebSocket) | `/telemetry` | `Authorization: Bearer <token>` | `monitor` |
+| `GET` | `/history` | `Authorization: Bearer <token>` | `monitor` |
 
 ### Emparejamiento
 
@@ -123,6 +124,12 @@ Resumen:
 
 Las pruebas de API usan un origen de telemetría simulado; no necesitan hardware real ni la app Android.
 
+### Historial
+
+`GET /api/v1/history` devuelve agregados por minuto de una o varias series con mínimo, máximo, media y
+número de muestras. Los resultados se agrupan por resolución y se limitan en el servidor. El detalle de
+parámetros, límites, series de volúmenes y errores está en [historial-pc.md](historial-pc.md).
+
 ### Errores
 
 ```json
@@ -178,14 +185,14 @@ El QR se muestra en la pantalla de escritorio, no en la API. T06 lo dibuja como 
 - En SQLite se guarda solo el SHA-256 en hexadecimal; nunca el token en claro.
 - El token viaja en `Authorization: Bearer <token>`. No se acepta por query string ni por cookie.
 - Permisos separados: `monitor`, `files` y `cleanup`. El emparejamiento debe conceder al menos uno.
-- `GET /health` y `/telemetry` exigen `monitor`. Las rutas de archivos y limpieza de tareas posteriores exigirán `files` y `cleanup`.
+- `GET /health`, `/telemetry` y `/history` exigen `monitor`. Las rutas de archivos y limpieza de tareas posteriores exigirán `files` y `cleanup`.
 - La revocación marca el dispositivo como revocado. Cualquier petición posterior con su token recibe `401` y las conexiones WebSocket activas del dispositivo se cierran.
 - La lista de dispositivos y la revocación son operaciones locales del PC; no se exponen por la API.
 - Ni los tokens ni los códigos de emparejamiento se escriben en la auditoría ni en logs.
 
 ## SQLite y auditoría
 
-La base está en `%LOCALAPPDATA%\ControlPc\Agent\controlpc-agent.db`, en modo WAL y con `PRAGMA user_version = 1`.
+La base está en `%LOCALAPPDATA%\ControlPc\Agent\controlpc-agent.db`, en modo WAL y con `PRAGMA user_version = 2`.
 
 Tabla `devices`:
 
@@ -210,6 +217,8 @@ Tabla `audit_log`:
 
 Eventos actuales: `pairing_started`, `pairing_failed`, `pairing_succeeded`, `pairing_cancelled` y `device_revoked`. Un fallo de código solo se audita si la sesión activa se identifica; no se audita cada intento con un `pairingId` desconocido, para no llenar la base desde la red.
 
+La versión 2 añade la tabla `history_buckets` para los agregados por minuto del historial. Su esquema, retención y API se describen en [historial-pc.md](historial-pc.md); la migración desde la versión 1 conserva `devices` y `audit_log`.
+
 Las sesiones de emparejamiento no se guardan en SQLite porque no deben sobrevivir al cierre de la pantalla ni a un reinicio. El esquema se versiona con `PRAGMA user_version`; una base de una versión más nueva hace que el agente se niegue a usarla.
 
 ## mDNS
@@ -229,12 +238,12 @@ El nombre de host no usa el nombre del equipo ni datos personales. El identifica
 `App.xaml.cs` crea el `AgentRuntime`, la ventana principal y el icono de bandeja, y llama a `StartAsync`. El runtime:
 
 1. Crea o actualiza la base SQLite.
-2. Crea los servicios de dispositivos y emparejamiento y el hub de telemetría. El hub no empieza a sondear el pipe hasta que se abre la primera conexión WebSocket autenticada.
+2. Crea los servicios de dispositivos y emparejamiento, el historial y el hub de telemetría. El hub empieza a sondear el pipe al arrancar para alimentar el historial, aunque no haya clientes WebSocket.
 3. Evalúa la red y el firewall.
 4. Si la red no es válida, guarda el motivo y no inicia la API.
 5. Si es válida, carga o crea el certificado, inicia Kestrel y publica mDNS en la interfaz elegida.
 6. Inicia un vigilante que vuelve a evaluar la red cada cinco segundos y arranca o detiene la API y mDNS cuando cambia.
-7. Expone `Network`, `ErrorMessage`, `MdnsWarning`, `Endpoint`, `IsApiRunning` y el evento de cambio de estado para la interfaz. Al detener el agente se libera el hub de telemetría.
+7. Expone `Network`, `ErrorMessage`, `MdnsWarning`, `Endpoint`, `IsApiRunning` y el evento de cambio de estado para la interfaz. Al detener el agente se libera el hub de telemetría y se vuelca el historial pendiente.
 
 Cerrar la ventana la oculta en la bandeja; la API y mDNS siguen activos. Salir desde la bandeja o desde el pie de la ventana detiene la API y mDNS, libera el runtime y termina el proceso. Minimizar la ventana cancela el emparejamiento activo. El agente no se inicia automáticamente con Windows ni se instala como servicio en T06; eso corresponde a T18.
 
@@ -258,14 +267,15 @@ ASP.NET Core y Kestrel se usan desde el framework compartido `Microsoft.AspNetCo
 
 ## Pruebas y comprobaciones
 
-El proyecto `tests/pc/DesktopAgent.Tests` reúne 70 pruebas:
+El proyecto `tests/pc/DesktopAgent.Tests` reúne 87 pruebas:
 
-- almacenamiento SQLite WAL, versión de esquema y rechazo de una base más nueva;
+- almacenamiento SQLite WAL, versión de esquema, migración desde la versión 1 y rechazo de una base más nueva;
 - certificado persistido con DPAPI, reutilización de la huella y ausencia de texto de clave privada;
 - creación de dispositivos, hash de tokens, permisos, autenticación Bearer y revocación;
 - QR, caducidad de dos minutos, límite de cinco intentos, un solo uso, nombres inválidos, cancelación y emparejamientos concurrentes;
 - API real con Kestrel y TLS en loopback: emparejamiento, `/health`, `/me`, errores, permisos, revocación y rechazo del certificado autofirmado sin fijado.
 - runtime con sonda de red simulada: arranque y parada de la API, vigilancia automática, fallo cerrado, recuperación y rotación de certificado con revocación de dispositivos;
+- historial: agregados por minuto, volúmenes, retención configurable, resolución automática, consultas reducidas, migración SQLite y API autenticada con permiso `monitor`;
 - generación de la geometría vectorial del QR con el generador de `Net.Codecrete.QrCodeGenerator`;
 - telemetría: saludo, instantáneas, deltas, filtros de suscripción, altas y bajas de catálogo, fallo y recuperación del servicio de sensores, fallo de volúmenes, unidades, asociación de C:/D: con la temperatura de su disco y cierre de conexiones WebSocket al revocar el dispositivo;
 - WebSocket real sobre Kestrel y TLS: autenticación, permiso `monitor`, rechazo del token en la URL, transporte binario, suscripción, petición de instantánea y errores de suscripción.
@@ -279,7 +289,7 @@ dotnet build .\src\pc\ControlPc.sln -c Release --no-restore -warnaserror
 dotnet test .\src\pc\ControlPc.sln -c Release --no-build --no-restore
 ```
 
-Con T07 el total debe ser de 143 pruebas superadas: 50 de SensorService, 12 de SensorProbe, 11 de Core y 70 de DesktopAgent. Las pruebas de API usan loopback, certificados temporales y puertos efímeros; no necesitan móvil ni la red real.
+Con T10 el total debe ser de 160 pruebas superadas: 50 de SensorService, 12 de SensorProbe, 11 de Core y 87 de DesktopAgent. Las pruebas de API usan loopback, certificados temporales y puertos efímeros; no necesitan móvil ni la red real.
 
 Comprobación manual realizada durante T07 en el PC de desarrollo:
 

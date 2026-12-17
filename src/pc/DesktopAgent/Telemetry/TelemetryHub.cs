@@ -16,6 +16,7 @@ internal sealed class TelemetryHub : IAsyncDisposable
     private readonly object _gate = new();
     private readonly ITelemetrySource _source;
     private readonly ILogicalVolumeSource _volumeSource;
+    private readonly ITelemetrySampleRecorder? _sampleRecorder;
     private readonly TimeProvider _timeProvider;
     private readonly TimeSpan _sampleInterval;
     private readonly List<TelemetrySession> _sessions = new();
@@ -40,7 +41,8 @@ internal sealed class TelemetryHub : IAsyncDisposable
         ITelemetrySource source,
         ILogicalVolumeSource volumeSource,
         TimeProvider? timeProvider = null,
-        TimeSpan? sampleInterval = null)
+        TimeSpan? sampleInterval = null,
+        ITelemetrySampleRecorder? sampleRecorder = null)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(volumeSource);
@@ -58,8 +60,18 @@ internal sealed class TelemetryHub : IAsyncDisposable
 
         _source = source;
         _volumeSource = volumeSource;
+        _sampleRecorder = sampleRecorder;
         _timeProvider = timeProvider ?? TimeProvider.System;
         _sampleInterval = interval;
+    }
+
+    public void StartSampling()
+    {
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            EnsurePumpStartedLocked();
+        }
     }
 
     public TelemetrySession ConnectClient(string deviceId)
@@ -278,7 +290,17 @@ internal sealed class TelemetryHub : IAsyncDisposable
             volumesMessage = VolumesUnavailableMessage;
         }
 
-        PublishSample(sample.Catalog, sample.Snapshot, volumes, volumesAvailable, volumesMessage);
+        var capturedAtUtc = _timeProvider.GetUtcNow();
+        PublishSample(sample.Catalog, sample.Snapshot, volumes, volumesAvailable, volumesMessage, capturedAtUtc);
+
+        if (_sampleRecorder is not null)
+        {
+            await _sampleRecorder
+                .RecordAsync(
+                    new TelemetrySample(capturedAtUtc, sample.Snapshot.Readings, volumesAvailable ? volumes : []),
+                    cancellationToken)
+                .ConfigureAwait(false);
+        }
     }
 
     private void PublishUnavailable(string message)
@@ -313,7 +335,8 @@ internal sealed class TelemetryHub : IAsyncDisposable
         CoreSensors.SensorSnapshot snapshot,
         IReadOnlyList<LogicalVolumeReading> volumes,
         bool volumesAvailable,
-        string volumesMessage)
+        string volumesMessage,
+        DateTimeOffset now)
     {
         lock (_gate)
         {
@@ -343,7 +366,6 @@ internal sealed class TelemetryHub : IAsyncDisposable
 
             var newVolumes = volumesAvailable ? volumes : _volumes;
             var wasAvailable = _availability == TelemetryAvailability.Available;
-            var now = _timeProvider.GetUtcNow();
             var sequence = _sequence + 1;
 
             IReadOnlyList<CoreSensors.SensorDescriptor> updatedSensors = [];

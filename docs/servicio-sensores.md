@@ -169,8 +169,8 @@ La sonda de T03 veía 511 sensores sin filtrar; la diferencia principal son los 
 ## Limitaciones y tareas siguientes
 
 - No hay instalador ni arranque automático permanente; T18.
-- No hay historial ni suscripciones en el servicio; las suscripciones de telemetría viven en el agente (T07) y el historial se añadirá en T10.
-- El agente de escritorio consulta el estado del pipe desde T06 y consume catálogo y lecturas desde T07; el historial se consumirá en T10.
+- No hay historial ni suscripciones en el servicio; las suscripciones de telemetría y el historial viven en el agente (T07 y T10).
+- El agente de escritorio consulta el estado del pipe desde T06 y consume catálogo y lecturas desde T07; desde T10 su hub arranca al iniciar el agente y guarda agregados sin necesitar clientes WebSocket. El contrato del historial está en [historial-pc.md](historial-pc.md).
 - La fuente es solo LibreHardwareMonitor; no hay proveedores adicionales.
 - Sin pasarela IPv4 no se publican sensores de red.
 - El ACL permite a cualquier usuario de una sesión interactiva local; el PC es de un solo usuario. La frontera real frente a la red será el agente y el firewall de T05/T18.

@@ -53,6 +53,22 @@ internal static class AgentApiResponses
             "Esta ruta requiere una conexión WebSocket.");
     }
 
+    public static IResult InvalidHistoryQuery(string message)
+    {
+        return Error(
+            StatusCodes.Status400BadRequest,
+            "invalid_history_query",
+            message);
+    }
+
+    public static IResult HistoryUnavailable()
+    {
+        return Error(
+            StatusCodes.Status503ServiceUnavailable,
+            "history_unavailable",
+            "No se pudo consultar el historial. Inténtalo de nuevo.");
+    }
+
     public static async Task WriteUnauthorizedAsync(HttpContext context)
     {
         context.Response.Headers["WWW-Authenticate"] = "Bearer";
