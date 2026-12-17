@@ -7,6 +7,7 @@ object AppContract {
     const val MDNS_SERVICE_TYPE = "_controlpc._tcp"
     const val PAIRING_COMPLETE_PATH = "/api/v1/pairing/complete"
     const val TELEMETRY_PATH = "/api/v1/telemetry"
+    const val HISTORY_PATH = "/api/v1/history"
     const val MIN_PORT = 1
     const val MAX_PORT = 65535
     const val DEVICE_NAME_MAX_LENGTH = 80

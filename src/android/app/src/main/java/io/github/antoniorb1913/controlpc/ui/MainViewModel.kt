@@ -7,6 +7,13 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.antoniorb1913.controlpc.R
 import io.github.antoniorb1913.controlpc.dashboard.DashboardMapper
+import io.github.antoniorb1913.controlpc.history.CachingHistoryRepository
+import io.github.antoniorb1913.controlpc.history.HistoryController
+import io.github.antoniorb1913.controlpc.history.HistoryDatabase
+import io.github.antoniorb1913.controlpc.history.HistoryRange
+import io.github.antoniorb1913.controlpc.history.HistoryUiState
+import io.github.antoniorb1913.controlpc.history.HttpHistoryApi
+import io.github.antoniorb1913.controlpc.history.RoomHistoryCache
 import io.github.antoniorb1913.controlpc.monitoring.AndroidMonitoringStore
 import io.github.antoniorb1913.controlpc.monitoring.MonitoringAction
 import io.github.antoniorb1913.controlpc.monitoring.MonitoringController
@@ -34,6 +41,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
+@Suppress("TooManyFunctions")
 internal class MainViewModel(
     application: Application,
 ) : AndroidViewModel(application) {
@@ -60,6 +68,19 @@ internal class MainViewModel(
             onLoadError = { showMessage(appContext.uiText(R.string.monitoring_load_error)) },
             onSaveError = { showMessage(appContext.uiText(R.string.monitoring_save_error)) },
         )
+    private val historyRepository =
+        CachingHistoryRepository(
+            apiFactory = { record ->
+                HttpHistoryApi(
+                    client = AgentTls.createHttpClient(record.fingerprint),
+                    host = record.host,
+                    port = record.port,
+                    token = record.token,
+                )
+            },
+            cache = RoomHistoryCache(HistoryDatabase.getInstance(application)),
+        )
+    private val historyController = HistoryController(historyRepository, viewModelScope)
     private val telemetryController =
         TelemetryController(
             onUpdate = { snapshot ->
@@ -85,6 +106,7 @@ internal class MainViewModel(
 
     val uiState: StateFlow<ControlPcUiState> = _uiState.asStateFlow()
     val monitoringState: StateFlow<MonitoringUiState> = monitoringController.state
+    val historyState: StateFlow<HistoryUiState> = historyController.state
 
     init {
         monitoringController.load()
@@ -179,11 +201,26 @@ internal class MainViewModel(
             viewModelScope.launch {
                 try {
                     withContext(Dispatchers.IO) { store.clear() }
+                    historyController.reset()
+                    var historyCacheClearFailed = false
+                    try {
+                        withContext(Dispatchers.IO) { historyRepository.clear() }
+                    } catch (exception: CancellationException) {
+                        throw exception
+                    } catch (_: Exception) {
+                        historyCacheClearFailed = true
+                    }
                     telemetryController.stop(clearConnectionState = true)
                     _uiState.update {
                         it.copy(
                             pairing = null,
                             unpairInProgress = false,
+                            message =
+                                if (historyCacheClearFailed) {
+                                    appContext.uiText(R.string.history_cache_clear_error)
+                                } else {
+                                    null
+                                },
                         )
                     }
                 } catch (exception: CancellationException) {
@@ -214,6 +251,20 @@ internal class MainViewModel(
 
     fun onMonitoringAction(action: MonitoringAction) {
         monitoringController.handle(action)
+    }
+
+    fun openHistory() {
+        val monitoring = monitoringController.state.value
+        val profile = monitoring.profiles.firstOrNull { it.id == monitoring.selectedProfileId }
+        historyController.open(profile, _uiState.value.pairing)
+    }
+
+    fun onHistoryRangeSelected(range: HistoryRange) {
+        historyController.selectRange(range)
+    }
+
+    fun retryHistory() {
+        historyController.retry()
     }
 
     override fun onCleared() {

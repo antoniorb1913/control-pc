@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions")
+
 package io.github.antoniorb1913.controlpc.ui
 
 import android.Manifest
@@ -87,6 +89,7 @@ internal fun ControlPcApp(viewModel: MainViewModel = viewModel()) {
     }
 }
 
+@Suppress("LongMethod")
 @Composable
 private fun PairedNavigation(
     viewModel: MainViewModel,
@@ -127,6 +130,16 @@ private fun PairedNavigation(
                 monitoringState = monitoringState,
                 viewModel = viewModel,
                 onBack = { destinationName = PairedDestination.Dashboard.name },
+                onOpenHistory = { destinationName = PairedDestination.History.name },
+            )
+        }
+
+        PairedDestination.History -> {
+            PairedHistoryDestination(
+                state = state,
+                monitoringState = monitoringState,
+                viewModel = viewModel,
+                onBack = { destinationName = PairedDestination.Monitoring.name },
             )
         }
 
@@ -162,6 +175,38 @@ private fun PairedNavigation(
 }
 
 @Composable
+private fun PairedHistoryDestination(
+    state: ControlPcUiState,
+    monitoringState: MonitoringUiState,
+    viewModel: MainViewModel,
+    onBack: () -> Unit,
+) {
+    val historyState by viewModel.historyState.collectAsStateWithLifecycle()
+    val selectedProfile =
+        monitoringState.profiles.firstOrNull { profile -> profile.id == monitoringState.selectedProfileId }
+    val historySensorKey =
+        selectedProfile
+            ?.charts
+            ?.map { chart -> chart.sensorId }
+            ?.distinct()
+            ?.joinToString(separator = ",")
+            .orEmpty()
+    LaunchedEffect(selectedProfile?.id, historySensorKey) {
+        if (selectedProfile != null) {
+            viewModel.openHistory()
+        }
+    }
+    HistoryScreen(
+        state = state,
+        profile = selectedProfile,
+        historyState = historyState,
+        onRangeSelected = viewModel::onHistoryRangeSelected,
+        onRetry = viewModel::retryHistory,
+        onBack = onBack,
+    )
+}
+
+@Composable
 private fun PairedDashboardDestination(
     state: ControlPcUiState,
     viewModel: MainViewModel,
@@ -187,6 +232,7 @@ private fun PairedMonitoringDestination(
     monitoringState: MonitoringUiState,
     viewModel: MainViewModel,
     onBack: () -> Unit,
+    onOpenHistory: () -> Unit,
 ) {
     MonitoringScreen(
         state = state,
@@ -194,6 +240,7 @@ private fun PairedMonitoringDestination(
         onAction = viewModel::onMonitoringAction,
         onBack = onBack,
         onDismissMessage = viewModel::dismissMessage,
+        onOpenHistory = onOpenHistory,
     )
 }
 
@@ -276,13 +323,19 @@ private fun QrScannerContent(
 private enum class PairedDestination {
     Dashboard,
     Monitoring,
+    History,
     Transfers,
     Cleanup,
     Settings,
     Connection,
     ;
 
-    fun parent(): PairedDestination = if (this == Connection) Settings else Dashboard
+    fun parent(): PairedDestination =
+        when (this) {
+            History -> Monitoring
+            Connection -> Settings
+            else -> Dashboard
+        }
 }
 
 @Composable

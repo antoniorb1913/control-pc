@@ -14,7 +14,7 @@ Listado ordenado de tareas del MVP. El flujo y los estados están definidos en `
 | T08 | Android base y emparejamiento | Proyecto Android, descubrimiento, escáner QR, fijado de certificado, credencial en Keystore, conexión TLS y reconexión. | `✅ confirmada` | `feat/T08-android-base` |
 | T09 | Dashboard Android en vivo | Indicadores circulares personalizables por grupos, tarjetas de disco por unidad, estados offline/error, tema oscuro y personalización persistente (añadir, quitar, reordenar y redimensionar tarjetas). | `✅ confirmada` | `feat/T09-dashboard-android` |
 | T10 | Historial en el PC | Esquema SQLite, retención, agregados min/max/media, consultas reducidas y API de historial. | `✅ confirmada` | `feat/T10-historial-pc` |
-| T11 | Historial en Android | Pantalla de historial por rangos, gráficas, caché Room y estados de carga y error. | `pendiente` | `feat/T11-historial-android` |
+| T11 | Historial en Android | Pantalla de historial por rangos, gráficas, caché Room y estados de carga y error. | `✅ confirmada` | `feat/T11-historial-android` |
 | T12 | Motor de alertas en el PC | Reglas por umbral, duración, histéresis, cooldown, horas de silencio y eventos de alerta. | `pendiente` | `feat/T12-alertas-pc` |
 | T13 | Alertas locales en Android | Notificaciones locales y modo vigilancia con servicio en primer plano; sin push externo. | `pendiente` | `feat/T13-alertas-android` |
 | T14 | API de archivos en el PC | Raíces autorizadas configurables, listado, metadatos, descarga con Range, subida reanudable con SHA-256, borrado a papelera, historial de transferencias por dispositivo y auditoría. | `pendiente` | `feat/T14-archivos-pc` |

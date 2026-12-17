@@ -1,0 +1,118 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "80dff245f1dc3ccebe0ccb8c132aff6a",
+    "entities": [
+      {
+        "tableName": "history_series",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`rangeKey` TEXT NOT NULL, `seriesId` TEXT NOT NULL, `fromUtcMillis` INTEGER NOT NULL, `toUtcMillis` INTEGER NOT NULL, `resolutionSeconds` INTEGER NOT NULL, `fetchedAtMillis` INTEGER NOT NULL, PRIMARY KEY(`rangeKey`, `seriesId`))",
+        "fields": [
+          {
+            "fieldPath": "rangeKey",
+            "columnName": "rangeKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "seriesId",
+            "columnName": "seriesId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fromUtcMillis",
+            "columnName": "fromUtcMillis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "toUtcMillis",
+            "columnName": "toUtcMillis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "resolutionSeconds",
+            "columnName": "resolutionSeconds",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fetchedAtMillis",
+            "columnName": "fetchedAtMillis",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "rangeKey",
+            "seriesId"
+          ]
+        }
+      },
+      {
+        "tableName": "history_points",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`rangeKey` TEXT NOT NULL, `seriesId` TEXT NOT NULL, `startUtcMillis` INTEGER NOT NULL, `minimum` REAL NOT NULL, `maximum` REAL NOT NULL, `average` REAL NOT NULL, `sampleCount` INTEGER NOT NULL, PRIMARY KEY(`rangeKey`, `seriesId`, `startUtcMillis`))",
+        "fields": [
+          {
+            "fieldPath": "rangeKey",
+            "columnName": "rangeKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "seriesId",
+            "columnName": "seriesId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startUtcMillis",
+            "columnName": "startUtcMillis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "minimum",
+            "columnName": "minimum",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "maximum",
+            "columnName": "maximum",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "average",
+            "columnName": "average",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sampleCount",
+            "columnName": "sampleCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "rangeKey",
+            "seriesId",
+            "startUtcMillis"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '80dff245f1dc3ccebe0ccb8c132aff6a')"
+    ]
+  }
+}
