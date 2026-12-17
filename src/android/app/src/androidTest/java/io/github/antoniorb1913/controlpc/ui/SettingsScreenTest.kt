@@ -1,9 +1,12 @@
 package io.github.antoniorb1913.controlpc.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.antoniorb1913.controlpc.pairing.PairingRecord
 import io.github.antoniorb1913.controlpc.ui.theme.ControlPcTheme
@@ -33,13 +36,15 @@ class SettingsScreenTest {
                     onBack = {},
                     onOpenConnection = { connectionOpened = true },
                     onOpenAndroidSettings = {},
+                    onAlertWatchToggle = {},
+                    onRequestNotifications = {},
                 )
             }
         }
 
         composeTestRule.onNodeWithText("PC vinculado: PC de prueba").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Ajustes de Android").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Conexión y emparejamiento").performClick()
+        composeTestRule.onNodeWithText("Ajustes de Android").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Conexión y emparejamiento").performScrollTo().performClick()
         composeTestRule.runOnIdle { assertTrue(connectionOpened) }
     }
 
@@ -56,17 +61,106 @@ class SettingsScreenTest {
                     onBack = { backPressed = true },
                     onOpenConnection = {},
                     onOpenAndroidSettings = { androidSettingsOpened = true },
+                    onAlertWatchToggle = {},
+                    onRequestNotifications = {},
                 )
             }
         }
 
-        composeTestRule.onNodeWithText("Ajustes de Android").performClick()
+        composeTestRule.onNodeWithText("Ajustes de Android").performScrollTo().performClick()
         composeTestRule.onNodeWithText("Volver").performClick()
 
         composeTestRule.runOnIdle {
             assertTrue(androidSettingsOpened)
             assertTrue(backPressed)
         }
+    }
+
+    @Test
+    fun togglesAlertWatchWhenNotificationsAreEnabled() {
+        var toggled: Boolean? = null
+        val state =
+            ControlPcUiState(
+                loaded = true,
+                pairing = pairingRecord(),
+                notificationsEnabled = true,
+            )
+
+        composeTestRule.setContent {
+            ControlPcTheme {
+                SettingsScreen(
+                    state = state,
+                    onBack = {},
+                    onOpenConnection = {},
+                    onOpenAndroidSettings = {},
+                    onAlertWatchToggle = { toggled = it },
+                    onRequestNotifications = {},
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Alertas locales").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Modo vigilancia").performScrollTo().performClick()
+
+        composeTestRule.runOnIdle { assertTrue(toggled == true) }
+    }
+
+    @Test
+    fun requestsNotificationAccessWhenTheyAreDisabled() {
+        var requested = false
+        val state =
+            ControlPcUiState(
+                loaded = true,
+                pairing = pairingRecord(),
+                notificationsEnabled = false,
+            )
+
+        composeTestRule.setContent {
+            ControlPcTheme {
+                SettingsScreen(
+                    state = state,
+                    onBack = {},
+                    onOpenConnection = {},
+                    onOpenAndroidSettings = {},
+                    onAlertWatchToggle = {},
+                    onRequestNotifications = { requested = true },
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Permitir notificaciones").performScrollTo().performClick()
+        composeTestRule.onNodeWithContentDescription("Modo vigilancia").performScrollTo().assertIsNotEnabled()
+
+        composeTestRule.runOnIdle { assertTrue(requested) }
+    }
+
+    @Test
+    fun disablesAlertWatchWithoutMonitorPermission() {
+        val state =
+            ControlPcUiState(
+                loaded = true,
+                pairing = pairingRecord().copy(permissions = setOf("files")),
+                notificationsEnabled = true,
+            )
+
+        composeTestRule.setContent {
+            ControlPcTheme {
+                SettingsScreen(
+                    state = state,
+                    onBack = {},
+                    onOpenConnection = {},
+                    onOpenAndroidSettings = {},
+                    onAlertWatchToggle = {},
+                    onRequestNotifications = {},
+                )
+            }
+        }
+
+        composeTestRule
+            .onNodeWithText("Este móvil no tiene permiso de monitorización. Vuelve a emparejarlo con ese permiso.")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Modo vigilancia").performScrollTo().assertIsNotEnabled()
     }
 
     private fun pairingRecord(): PairingRecord =

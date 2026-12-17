@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_alerts_title">Alertas locales</string>
+    <string name="settings_alerts_watch_title">Modo vigilancia</string>
+    <string name="settings_alerts_off_subtitle">Actívalo para recibir notificaciones de las alertas del PC aunque la app esté en segundo plano.</string>
+    <string name="settings_alerts_on_subtitle">Vigilando el PC. Las alertas nuevas se notificarán en este móvil.</string>
+    <string name="settings_alerts_notifications_required">Activa las notificaciones para poder usar el modo vigilancia.</string>
+    <string name="settings_alerts_monitor_required">Este móvil no tiene permiso de monitorización. Vuelve a emparejarlo con ese permiso.</string>
+    <string name="settings_alerts_local_network_required">Concede el permiso de red local para vigilar el PC.</string>
+    <string name="settings_alerts_allow_notifications">Permitir notificaciones</string>
+    <string name="settings_alerts_error_pairing">No hay ningún PC vinculado. Vuelve a emparejar el móvil.</string>
+    <string name="settings_alerts_error_monitor">El PC no concedió permiso de monitorización. Vuelve a emparejarte con ese permiso.</string>
+    <string name="settings_alerts_error_notifications">Activa las notificaciones de la app para usar el modo vigilancia.</string>
+    <string name="settings_alerts_error_local_network">Concede el permiso de red local para usar el modo vigilancia.</string>
+    <string name="settings_alerts_error_secure_connection">El certificado del PC no coincide. Si lo has regenerado, vuelve a emparejarte.</string>
+    <string name="settings_alerts_error_unauthorized">El PC no reconoce este emparejamiento. Vuelve a escanear el QR.</string>
+    <string name="settings_alerts_error_forbidden">El PC no concedió permiso de monitorización. Vuelve a emparejarte con ese permiso.</string>
+    <string name="settings_alerts_error_start">No se pudo iniciar la vigilancia. Inténtalo de nuevo.</string>
+    <string name="alert_channel_name">Alertas del PC</string>
+    <string name="alert_channel_description">Avisos cuando se activa o resuelve una alerta del PC.</string>
+    <string name="alert_watch_channel_name">Vigilancia de alertas</string>
+    <string name="alert_watch_channel_description">Mantiene la vigilancia de las alertas del PC en segundo plano.</string>
+    <string name="alert_watch_notification_starting">Iniciando la vigilancia…</string>
+    <string name="alert_watch_notification_watching">Vigilando alertas del PC.</string>
+    <string name="alert_watch_notification_disconnected">Sin conexión con el PC. Reintentando…</string>
+    <string name="alert_watch_notification_stop">Detener</string>
+    <string name="alert_watch_service_subtype">Vigilancia de alertas locales del PC</string>
+    <string name="alert_notification_above">Valor %1$s; umbral %2$s o más.</string>
+    <string name="alert_notification_below">Valor %1$s; umbral %2$s o menos.</string>
+</resources>

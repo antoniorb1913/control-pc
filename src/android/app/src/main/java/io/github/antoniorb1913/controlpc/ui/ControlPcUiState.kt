@@ -1,5 +1,6 @@
 package io.github.antoniorb1913.controlpc.ui
 
+import io.github.antoniorb1913.controlpc.alerts.AlertWatchError
 import io.github.antoniorb1913.controlpc.dashboard.DashboardGroup
 import io.github.antoniorb1913.controlpc.dashboard.DashboardVolume
 import io.github.antoniorb1913.controlpc.discovery.DiscoveredPc
@@ -35,6 +36,9 @@ internal data class ControlPcUiState(
     val pairingInProgress: Boolean = false,
     val unpairInProgress: Boolean = false,
     val message: String? = null,
+    val notificationsEnabled: Boolean = false,
+    val alertWatchEnabled: Boolean = false,
+    val alertWatchError: AlertWatchError? = null,
     val discoveredPcs: List<DiscoveredPc> = emptyList(),
     val discoveryFailed: Boolean = false,
     val connection: TelemetryConnectionState = TelemetryConnectionState.Stopped,

@@ -4,9 +4,9 @@ Estado: base de T08 validada en un móvil real con Android 15 (API 35). El panel
 implementado y validado manualmente en el móvil definitivo con Android 13 (API 33). La monitorización con
 perfiles de T21 está implementada y confirmada manualmente en ese móvil. El historial de T11 quedó
 confirmado en ese móvil; desde T22 el botón `Historial` abre directamente el informe de historial,
-implementado y confirmado manualmente. Las 39 pruebas instrumentadas pasan en ese
-móvil. La ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa
-versión.
+implementado y confirmado manualmente. Las alertas locales de T13 están implementadas y validadas
+manualmente en ese móvil. Las 45 pruebas instrumentadas pasan en ese móvil. La ruta del permiso de red local
+de Android 17 queda pendiente de probar en un dispositivo con esa versión.
 
 La app Android es el cliente Kotlin/Compose que se empareja con el agente de escritorio y recibe su
 telemetría por WebSocket. Cuando hay un PC emparejado, el panel principal es la pantalla de inicio; el botón
@@ -37,8 +37,11 @@ desplazar la pantalla.
 - **Panel principal T20** con tres tarjetas: Monitorización, Transferencia de archivos y Limpieza.
   Monitorización muestra las temperaturas de CPU y GPU; las otras dos enseñan un estado provisional hasta
   que existan sus funciones.
-- **Ajustes** en la esquina superior derecha, con acceso a `Conexión y emparejamiento` y a los ajustes de
-  Android de la app.
+- **Ajustes** en la esquina superior derecha, con acceso a `Conexión y emparejamiento`, `Alertas locales` y
+  los ajustes de Android de la app.
+- **Alertas locales T13** con notificaciones de eventos `raised`/`cleared`, respeto de las horas de silencio
+  del PC y un `Modo vigilancia` con servicio en primer plano. El detalle está en
+  [alertas-android.md](alertas-android.md).
 - **Monitorización T21** con perfiles, selector de hardware y sensor, gráficos circulares con el estilo del
   panel, barras y líneas, color con degradado, título personalizado, rangos, unidad automática, historial de
   60 segundos y disposición libre editable y persistente, además de una vista de solo gráficos a pantalla
@@ -52,9 +55,10 @@ desplazar la pantalla.
   permiso de red local, el permiso de cámara, el nombre del móvil, el QR, el PC vinculado, los permisos del
   PC, la conexión, el recuento de sensores, el descubrimiento y la desvinculación con confirmación.
 
-No hay servicio en segundo plano ni notificaciones; esos trabajos corresponden a tareas posteriores. La app
-no se conecta a Internet: solo usa la dirección IPv4 privada del QR y mDNS. El tráfico en claro está
-desactivado.
+T13 añade el único servicio en segundo plano de la app: un servicio en primer plano que solo se ejecuta
+mientras el usuario activa el `Modo vigilancia`. No hay push; la app consulta la API local de eventos de
+alerta del PC. La app no se conecta a Internet: solo usa la dirección IPv4 privada del QR y mDNS. El tráfico
+en claro está desactivado.
 
 ## Panel principal (T20)
 
@@ -220,6 +224,10 @@ emparejamiento, validación o guardado se muestran en español y no borran la se
 
 - `INTERNET`: necesario para los sockets locales; la app no hace tráfico fuera de la LAN.
 - `CAMERA`: se pide al pulsar `Escanear QR` y solo se usa mientras el escáner está abierto.
+- `POST_NOTIFICATIONS`: se pide desde `Ajustes` → `Alertas locales` para poder mostrar avisos en Android 13
+  o superior. El modo vigilancia no se activa sin notificaciones.
+- `FOREGROUND_SERVICE` y `FOREGROUND_SERVICE_SPECIAL_USE`: habilitan el servicio en primer plano del modo
+  vigilancia, declarado como `specialUse` y siempre iniciado desde la interfaz visible.
 - `ACCESS_LOCAL_NETWORK`: permiso en tiempo de ejecución en Android 17 (API 37). Si falta, la app muestra
   una tarjeta para concederlo o abrir los ajustes y mantiene deshabilitado el escaneo. La app no lo pide en
   versiones anteriores.
@@ -250,6 +258,28 @@ El `Hello` debe declarar protocolo `1` y API `v1`; si no, la conexión se detien
 muestra como credencial no reconocida (el dispositivo pudo revocarse), un 403 como falta del permiso monitor y
 un fallo de huella como certificado cambiado. La rotación del certificado exige volver a emparejar.
 
+## Alertas locales (T13)
+
+- `Ajustes` muestra una tarjeta `Alertas locales`, independiente de `Conexión y emparejamiento`.
+- El modo se activa con el interruptor `Modo vigilancia`. Antes hay que permitir las notificaciones; con el
+  permiso concedido, el interruptor inicia el servicio en primer plano.
+- El servicio sondea `GET /api/v1/alerts/events` cada 15 segundos y reintenta cada 30 si falla la red. La
+  consulta usa el token y el certificado fijado del emparejamiento.
+- En la primera activación se guarda el `latestEventId` como punto de partida sin notificar eventos
+  anteriores. Después, cada evento `raised` fuera de horas de silencio crea o actualiza la notificación de
+  su regla; cada `cleared` la cancela. Los `raised` en silencio no notifican y los `cleared` en silencio
+  también cancelan.
+- La notificación de vigilancia indica `Vigilando alertas del PC`, `Sin conexión con el PC` o el arranque, y
+  ofrece `Detener`. Desactivar el modo o desvincular el móvil detiene el servicio y cancela las
+  notificaciones.
+- El permiso de notificaciones, el permiso de monitorización, el permiso de red local y la validez del
+  emparejamiento se comprueban antes de mantener la vigilancia. Si fallan, se guarda el error, se apaga el
+  interruptor y se muestra el motivo en español.
+- La app no crea ni edita reglas; las reglas siguen en el `appsettings.json` del PC. Tampoco hay push ni
+  pantalla de historial de alertas.
+- El contrato completo, los canales, el servicio y los límites están en
+  [alertas-android.md](alertas-android.md).
+
 ## Pruebas
 
 Con la toolchain cargada:
@@ -269,10 +299,11 @@ rangos —incluido el rango 0–100 de temperaturas y porcentajes, el margen mí
 los rangos de capacidad de `Unidades`—, disposición, límites de tamaño, título, disposición libre, conversión
 de la rejilla a lienzo libre y posiciones de la vista a pantalla completa, y el historial del PC (API HTTP,
 ventana alineada, lotes de 16, caché Room, cierre del cliente fuera del hilo principal, modelos, resumen,
-selección de sensores, resolución automática y estados del controlador del informe). En el PC de desarrollo
-pasan 144 pruebas en 28 suites.
+selección de sensores, resolución automática y estados del controlador del informe), además de la API de
+eventos de alerta, el cursor, la paginación, la política de notificaciones y el formato de números. En el PC
+de desarrollo pasan 157 pruebas en 31 suites.
 
-En el repositorio hay 39 pruebas instrumentadas (9 suites):
+En el repositorio hay 45 pruebas instrumentadas (11 suites):
 
 - `AndroidPairingStoreTest` (4 pruebas): guardado, lectura, cifrado en reposo, borrado y detección de
   corrupción con Android Keystore. Usan preferencias y una clave de prueba propias, no tocan el emparejamiento
@@ -281,7 +312,12 @@ En el repositorio hay 39 pruebas instrumentadas (9 suites):
 - `MainActivityTest` (1): arranque de la actividad y nombre de la app.
 - `DashboardScreenTest` (3): tres secciones, apertura de Ajustes, temperaturas en vivo y estado de
   reconexión.
-- `SettingsScreenTest` (2): PC vinculado, apertura de conexión, ajustes de Android y vuelta atrás.
+- `SettingsScreenTest` (5): PC vinculado, apertura de conexión, ajustes de Android, vuelta atrás y la
+  tarjeta de alertas con el interruptor de vigilancia, el permiso de notificaciones y la falta de permiso de
+  monitorización.
+- `AndroidAlertWatchStoreTest` (1): persistencia del estado de vigilancia, el cursor y el error.
+- `AlertNotificationsTest` (2): creación de los canales de alerta y vigilancia, y título y texto de las
+  notificaciones para umbrales `Above` y `Below`.
 - `MonitoringScreenTest` (21): estado vacío con el botón inferior de añadir, sin botón superior de añadir
   gráfico y con Historial visible, apertura del
   historial desde la barra superior, fila de
@@ -301,7 +337,7 @@ En el repositorio hay 39 pruebas instrumentadas (9 suites):
 - `RoomHistoryCacheTest` (2): guardado, reemplazo y borrado de series, y separación por rango con limpieza
   total.
 
-Las 39 pruebas instrumentadas pasaron en el móvil definitivo con Android 13 (API 33) por ADB inalámbrico. El
+Las 45 pruebas instrumentadas pasaron en el móvil definitivo con Android 13 (API 33) por ADB inalámbrico. El
 comando para ejecutarlas de nuevo, con un móvil real conectado, es:
 
 ```powershell
