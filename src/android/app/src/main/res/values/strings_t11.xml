@@ -1,22 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="history_title">Historial</string>
-    <string name="history_profile_format">Perfil: %1$s</string>
     <string name="history_range_hour">1 h</string>
     <string name="history_range_six_hours">6 h</string>
     <string name="history_range_day">24 h</string>
     <string name="history_range_week">7 días</string>
-    <string name="history_loading">Cargando historial…</string>
-    <string name="history_updating">Actualizando historial…</string>
-    <string name="history_empty_profile_title">Sin gráficos en este perfil</string>
-    <string name="history_empty_profile_text">Añade un gráfico en Monitorización para consultar su historial.</string>
-    <string name="history_empty_title">Sin datos en este rango</string>
-    <string name="history_empty_text">El PC no tiene historial guardado para el periodo seleccionado.</string>
-    <string name="history_chart_no_data">Sin datos en este rango</string>
-    <string name="history_chart_latest">Último</string>
-    <string name="history_retry">Reintentar</string>
-    <string name="history_cached_data">Se muestran los últimos datos guardados en el móvil.</string>
-    <string name="history_cache_save_warning">No se pudo guardar este historial en la caché del móvil.</string>
     <string name="history_cache_clear_error">El móvil se desvinculó, pero no se pudo borrar la caché del historial.</string>
     <string name="history_error_missing_pairing">No hay un PC vinculado en este móvil.</string>
     <string name="history_error_network">No se pudo conectar con el PC. Comprueba que está abierto y en la misma red local.</string>

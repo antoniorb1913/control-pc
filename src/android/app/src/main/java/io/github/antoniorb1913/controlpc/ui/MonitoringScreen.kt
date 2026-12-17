@@ -178,7 +178,7 @@ private fun MonitoringScreenScaffold(
         ) {
             MonitoringTopBar(
                 compact = compactTopBar,
-                showHistory = monitoringState.loaded && selectedProfile?.charts?.isNotEmpty() == true,
+                showHistory = monitoringState.loaded && selectedProfile != null,
                 showAddChart =
                     monitoringState.loaded &&
                         selectedProfile != null &&

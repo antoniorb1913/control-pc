@@ -88,6 +88,41 @@ class CachingHistoryRepositoryTest {
         }
 
     @Test
+    fun queryUsesExactWindowResolutionAndBatches() =
+        runBlocking {
+            val api = FakeHistoryApi()
+            val cache = FakeHistoryCache()
+            val sensorIds = (0 until 17).map { index -> "sensor-$index" }
+            val fromUtcMillis = 1_700_000_123_456L
+            val toUtcMillis = fromUtcMillis + 21_600_000L
+            val now = 1_700_100_000_000L
+            val repositoryWithClock =
+                CachingHistoryRepository(
+                    apiFactory = { api },
+                    cache = cache,
+                    nowMillis = { now },
+                )
+
+            val result =
+                repositoryWithClock.query(
+                    record = RECORD,
+                    fromUtcMillis = fromUtcMillis,
+                    toUtcMillis = toUtcMillis,
+                    resolutionSeconds = 900,
+                    sensorIds = sensorIds + sensorIds.first(),
+                )
+
+            assertEquals(listOf(16, 1), api.queries.map { query -> query.sensorIds.size })
+            assertTrue(api.queries.all { query -> query.fromUtcMillis == fromUtcMillis })
+            assertTrue(api.queries.all { query -> query.toUtcMillis == toUtcMillis })
+            assertTrue(api.queries.all { query -> query.resolutionSeconds == 900 })
+            assertEquals(sensorIds.toSet(), result.keys)
+            assertEquals(now, result.getValue("sensor-0").fetchedAtMillis)
+            assertTrue(cache.stored.isEmpty())
+            assertTrue(api.closed)
+        }
+
+    @Test
     fun cachedAndClearDelegateToCache() =
         runBlocking {
             val range = HistoryRange.SixHours

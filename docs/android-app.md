@@ -2,8 +2,9 @@
 
 Estado: base de T08 validada en un móvil real con Android 15 (API 35). El panel principal de T20 está
 implementado y validado manualmente en el móvil definitivo con Android 13 (API 33). La monitorización con
-perfiles de T21 está implementada y confirmada manualmente en ese móvil. El historial de T11 está
-implementado y confirmado manualmente en ese móvil. Las 40 pruebas instrumentadas pasaron en ese
+perfiles de T21 está implementada y confirmada manualmente en ese móvil. El historial de T11 quedó
+confirmado en ese móvil; desde T22 el botón `Historial` abre directamente el informe de historial,
+implementado y confirmado manualmente. Las 39 pruebas instrumentadas pasan en ese
 móvil. La ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa
 versión.
 
@@ -42,9 +43,9 @@ desplazar la pantalla.
   panel, barras y líneas, color con degradado, título personalizado, rangos, unidad automática, historial de
   60 segundos y disposición libre editable y persistente, además de una vista de solo gráficos a pantalla
   completa con la edición dentro.
-- **Historial T11** accesible desde la gestión de Monitorización, con los gráficos del perfil seleccionado,
-  rangos de 1 h, 6 h, 24 h y 7 días, gráficas de líneas con banda de mínimo y máximo, caché local Room y
-  estados de carga, vacío, error y datos guardados.
+- **Historial T11/T22**: el botón `Historial` de Monitorización abre directamente el panel de informes de
+  T22, con selección manual de sensores, presets de periodo o fechas personalizadas, resumen estadístico sin
+  gráficos y PDF guardado en Descargas. La pantalla de gráficos de T11 ya no está accesible.
 - **Secciones provisionales** de Transferencia de archivos y Limpieza, con su pantalla y vuelta atrás; sus
   funciones llegarán con sus tareas.
 - **Pantalla de conexión** en español, accesible desde `Ajustes` → `Conexión y emparejamiento`, con el
@@ -175,31 +176,45 @@ desplazamiento; los gráficos pueden llegar hasta los bordes. Las asas de mover 
 excluidas de los gestos del sistema para poder agarrarlas también junto a los bordes. La pantalla de gestión
 no muestra el lienzo: muestra la lista de tarjetas descrita arriba.
 
-## Historial (T11)
+## Historial (T11/T22)
 
-El botón `Historial` de la barra superior de la gestión de Monitorización solo aparece cuando el perfil
-seleccionado tiene al menos un gráfico. Para consultar un sensor hay que añadirlo antes como gráfico; un
-perfil vacío no abre el historial. La pantalla muestra los gráficos de ese perfil con su título, color y
-rango, y vuelve a Monitorización con el botón de volver o con Atrás.
+El botón `Historial` de la barra superior de la gestión de Monitorización aparece siempre que haya un perfil
+seleccionado, aunque esté vacío. Al pulsarlo se abre directamente el panel del informe descrito en la
+sección siguiente, sin pantalla intermedia de gráficos ni botón `Informe`. La pantalla de gráficos de T11 ya
+no está accesible; su caché Room se conserva en la app, aunque el informe no la usa.
 
-Cada gráfico del historial usa siempre una línea de la media con una banda entre el mínimo y el máximo,
-aunque en vivo sea circular o de barras. En la cabecera se muestra el último valor; en el pie, el mínimo y el
-máximo del periodo y las horas locales de inicio y fin (`HH:mm` en 1 h y 6 h; `dd/MM HH:mm` en 24 h y 7 días).
-El rango se elige con los botones `1 h`, `6 h`, `24 h` y `7 días`; cada uno fija la resolución pedida al PC
-(60, 300, 900 y 3600 segundos) y la ventana se alinea hacia abajo con esa resolución. El rango de 7 días
-depende de la retención configurada en el PC.
+## Informe de historial (T22)
 
-La consulta usa `GET /api/v1/history` con el certificado fijado y `Authorization: Bearer <token>`. Los
-sensores duplicados se eliminan y se piden en lotes de 16. El PC devuelve agregados por minuto; la app valida
-la cabecera, el orden y el alineado de los puntos antes de mostrarlos.
+El botón `Historial` de Monitorización abre directamente este panel, sin gráficos ni pasos intermedios. Está
+disponible con cualquier perfil seleccionado porque no usa sus gráficos. La pantalla permite elegir a mano
+cualquier sensor del catálogo del PC, organizado por hardware y con búsqueda, sin limitarse a los del perfil.
+Se pueden seleccionar hasta 32 sensores; la selección se guarda mientras el formulario siga abierto.
+En horizontal el formulario se divide en dos columnas: sensores y botón de generar a la izquierda, y periodo
+a la derecha, de modo que el botón queda visible sin desplazarse. En vertical las secciones se apilan y la
+pantalla se puede desplazar.
 
-La caché local vive en la base Room `controlpc-history.db` (versión 1) con las tablas `history_series` y
-`history_points`, separadas por rango y sensor. Al abrir el historial se muestran primero los datos guardados
-de ese rango y, mientras tanto, se actualizan desde el PC. Si la red falla y hay caché, se conservan las
-gráficas con un aviso y el botón `Reintentar`; si no hay caché, se muestra la pantalla de error con
-`Reintentar`. Sin puntos para el periodo se muestra `Sin datos en este rango`. Un fallo al escribir la caché no
-oculta los datos recién recibidos, pero deja un aviso. Desvincular el PC borra la caché del historial; si
-falla, se avisa. El esquema de Room se exporta en `src/android/app/schemas`.
+El periodo se elige con los presets `1 h`, `6 h`, `24 h` y `7 días`, o con fechas y horas locales
+personalizadas. La duración mínima es de un minuto, la máxima de 7 días y el final no puede estar en el
+futuro. Al tocar una fecha se abre el selector nativo de Android para fecha y hora; el cambio a una fecha
+personalizada quita la marca del preset activo.
+
+La app calcula la resolución del informe con el primer paso de 60, 300, 900, 1800, 3600, 21600 y 86400
+segundos que deja como máximo 600 puntos por sensor. Después consulta `GET /api/v1/history` con la ventana
+exacta, la resolución elegida y los sensores seleccionados, en lotes de 16. El informe no usa la caché Room:
+necesita el PC encendido y responde con error de red si no está disponible. Si algún sensor no tiene datos
+en el periodo, aparece como `Sin datos`.
+
+El PDF es un informe A4 sin gráficos, con una tabla de cinco columnas por sensor: mínimo, máximo, media y
+hora del pico. La media se calcula ponderada por `sampleCount` y el pico se asigna al primer bloque que
+alcanza el máximo. El documento incluye el nombre del PC, el periodo local, la resolución, el número de
+página y los valores con las unidades actuales de la app. El nombre del archivo es
+`Informe-ControlPC-aaaaMMdd-HHmm.pdf`, con la hora local de generación.
+
+En Android 10 o superior el PDF se publica directamente en `Descargas` con MediaStore. En Android 8 y 9, que
+no permiten publicar en Descargas sin permisos adicionales, se guarda en la carpeta externa privada de la
+app y el mensaje lo indica. El archivo no se sube a la nube. No hay pantalla de vista previa ni de apertura
+del PDF; el resultado se muestra con el nombre del archivo guardado. Los errores de red, permisos,
+emparejamiento, validación o guardado se muestran en español y no borran la selección del formulario.
 
 ## Permisos
 
@@ -253,10 +268,11 @@ temperaturas de CPU y GPU, formato de números, perfiles y su renombrado, gráfi
 rangos —incluido el rango 0–100 de temperaturas y porcentajes, el margen mínimo de los sensores de tamaño y
 los rangos de capacidad de `Unidades`—, disposición, límites de tamaño, título, disposición libre, conversión
 de la rejilla a lienzo libre y posiciones de la vista a pantalla completa, y el historial del PC (API HTTP,
-ventana alineada, lotes de 16, caché y estados del controlador, cierre del cliente fuera del hilo principal y
-formato de horas). En el PC de desarrollo pasan 138 pruebas en 27 suites.
+ventana alineada, lotes de 16, caché Room, cierre del cliente fuera del hilo principal, modelos, resumen,
+selección de sensores, resolución automática y estados del controlador del informe). En el PC de desarrollo
+pasan 144 pruebas en 28 suites.
 
-En el repositorio hay 40 pruebas instrumentadas (8 suites):
+En el repositorio hay 39 pruebas instrumentadas (9 suites):
 
 - `AndroidPairingStoreTest` (4 pruebas): guardado, lectura, cifrado en reposo, borrado y detección de
   corrupción con Android Keystore. Usan preferencias y una clave de prueba propias, no tocan el emparejamiento
@@ -266,7 +282,8 @@ En el repositorio hay 40 pruebas instrumentadas (8 suites):
 - `DashboardScreenTest` (3): tres secciones, apertura de Ajustes, temperaturas en vivo y estado de
   reconexión.
 - `SettingsScreenTest` (2): PC vinculado, apertura de conexión, ajustes de Android y vuelta atrás.
-- `MonitoringScreenTest` (21): estado vacío con el botón inferior de añadir y sin botón superior, apertura del
+- `MonitoringScreenTest` (21): estado vacío con el botón inferior de añadir, sin botón superior de añadir
+  gráfico y con Historial visible, apertura del
   historial desde la barra superior, fila de
   perfil con título, tipo, sensor y valor, mínimo y máximo compactos de un circular, alta de perfil, renombrado
   del perfil seleccionado, búsqueda y alta de gráfico, alta de un gráfico de `Unidades` con rango de
@@ -277,12 +294,14 @@ En el repositorio hay 40 pruebas instrumentadas (8 suites):
   perfil y muestra su lista y segunda que abre el visor, edición de disposición desde el menú de pulsación
   larga, redimensionado libre de un gráfico sin tocar al otro, apertura de la vista de solo gráficos y vuelta
   atrás, salida del modo edición con Atrás y confirmación de borrado de perfil.
-- `HistoryScreenTest` (5): carga con selector de rangos y vuelta atrás, error con reintento, rango vacío,
-  perfil sin gráficos y gráfica con aviso de datos guardados y cambio de rango.
+- `HistoryReportScreenTest` (3): estado inicial y validación, selección de sensores con búsqueda, cambio de
+  periodo y generación de la petición, y estados de guardado, generando, sin datos y error.
+- `AndroidHistoryReportRendererTest` (1): renderiza un PDF válido con `PdfDocument` y comprueba con
+  `PdfRenderer` que se abre y tiene al menos una página.
 - `RoomHistoryCacheTest` (2): guardado, reemplazo y borrado de series, y separación por rango con limpieza
   total.
 
-Las 40 pruebas instrumentadas pasaron en el móvil definitivo con Android 13 (API 33) por ADB inalámbrico. El
+Las 39 pruebas instrumentadas pasaron en el móvil definitivo con Android 13 (API 33) por ADB inalámbrico. El
 comando para ejecutarlas de nuevo, con un móvil real conectado, es:
 
 ```powershell

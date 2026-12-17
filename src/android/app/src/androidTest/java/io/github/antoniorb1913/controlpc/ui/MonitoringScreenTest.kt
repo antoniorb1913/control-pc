@@ -59,7 +59,7 @@ class MonitoringScreenTest {
         composeTestRule.onNodeWithText("Sin gráficos").assertIsDisplayed()
         composeTestRule.onNodeWithText("Añade un gráfico para ver un sensor del PC.").assertIsDisplayed()
         composeTestRule.onNodeWithTag("monitoring-add-chart").assertDoesNotExist()
-        composeTestRule.onNodeWithTag("monitoring-history").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("monitoring-history").assertIsDisplayed()
         composeTestRule.onNodeWithTag("monitoring-empty-add-chart").assertIsDisplayed()
 
         composeTestRule.onNodeWithTag("monitoring-empty-add-chart").performClick()

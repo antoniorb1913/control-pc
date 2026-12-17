@@ -18,6 +18,14 @@ internal interface HistoryRepository {
         sensorIds: List<String>,
     ): HistoryRefreshResult
 
+    suspend fun query(
+        record: PairingRecord,
+        fromUtcMillis: Long,
+        toUtcMillis: Long,
+        resolutionSeconds: Int,
+        sensorIds: List<String>,
+    ): Map<String, HistorySeries>
+
     suspend fun clear()
 }
 
@@ -45,38 +53,15 @@ internal class CachingHistoryRepository(
         val resolutionMillis = range.resolutionSeconds * MILLIS_PER_SECOND
         val toUtcMillis = (now / resolutionMillis) * resolutionMillis
         val fromUtcMillis = toUtcMillis - range.durationMillis
-        val api = apiFactory(record)
-        val fetchedSeries = linkedMapOf<String, HistorySeries>()
-
-        try {
-            requestedIds.chunked(MAX_SERIES_PER_REQUEST).forEach { chunk ->
-                val response =
-                    api.fetch(
-                        HistoryQuery(
-                            fromUtcMillis = fromUtcMillis,
-                            toUtcMillis = toUtcMillis,
-                            resolutionSeconds = range.resolutionSeconds,
-                            sensorIds = chunk,
-                        ),
-                    )
-                chunk.forEach { sensorId ->
-                    fetchedSeries[sensorId] =
-                        HistorySeries(
-                            sensorId = sensorId,
-                            fromUtcMillis = response.fromUtcMillis,
-                            toUtcMillis = response.toUtcMillis,
-                            resolutionSeconds = response.resolutionSeconds,
-                            fetchedAtMillis = now,
-                            points = response.series[sensorId].orEmpty(),
-                        )
-                }
-            }
-        } finally {
-            // Cerrar el pool puede escribir en la red; Android no lo permite en el hilo principal.
-            withContext(NonCancellable + Dispatchers.IO) {
-                api.close()
-            }
-        }
+        val fetchedSeries =
+            fetchSeries(
+                record = record,
+                sensorIds = requestedIds,
+                fromUtcMillis = fromUtcMillis,
+                toUtcMillis = toUtcMillis,
+                resolutionSeconds = range.resolutionSeconds,
+                fetchedAtMillis = now,
+            )
 
         val cacheSaved =
             try {
@@ -91,8 +76,72 @@ internal class CachingHistoryRepository(
         return HistoryRefreshResult(series = fetchedSeries, cacheSaved = cacheSaved)
     }
 
+    override suspend fun query(
+        record: PairingRecord,
+        fromUtcMillis: Long,
+        toUtcMillis: Long,
+        resolutionSeconds: Int,
+        sensorIds: List<String>,
+    ): Map<String, HistorySeries> =
+        fetchSeries(
+            record = record,
+            sensorIds = sensorIds.distinct(),
+            fromUtcMillis = fromUtcMillis,
+            toUtcMillis = toUtcMillis,
+            resolutionSeconds = resolutionSeconds,
+            fetchedAtMillis = nowMillis(),
+        )
+
     override suspend fun clear() {
         cache.clear()
+    }
+
+    private suspend fun fetchSeries(
+        record: PairingRecord,
+        sensorIds: List<String>,
+        fromUtcMillis: Long,
+        toUtcMillis: Long,
+        resolutionSeconds: Int,
+        fetchedAtMillis: Long,
+    ): Map<String, HistorySeries> {
+        if (sensorIds.isEmpty()) {
+            return emptyMap()
+        }
+
+        val api = apiFactory(record)
+        val fetchedSeries = linkedMapOf<String, HistorySeries>()
+
+        try {
+            sensorIds.chunked(MAX_SERIES_PER_REQUEST).forEach { chunk ->
+                val response =
+                    api.fetch(
+                        HistoryQuery(
+                            fromUtcMillis = fromUtcMillis,
+                            toUtcMillis = toUtcMillis,
+                            resolutionSeconds = resolutionSeconds,
+                            sensorIds = chunk,
+                        ),
+                    )
+                chunk.forEach { sensorId ->
+                    fetchedSeries[sensorId] =
+                        HistorySeries(
+                            sensorId = sensorId,
+                            fromUtcMillis = response.fromUtcMillis,
+                            toUtcMillis = response.toUtcMillis,
+                            resolutionSeconds = response.resolutionSeconds,
+                            fetchedAtMillis = fetchedAtMillis,
+                            points = response.series[sensorId].orEmpty(),
+                        )
+                }
+            }
+        } finally {
+            // Cerrar el pool puede escribir en la red; Android no lo permite en el hilo principal.
+            withContext(NonCancellable + Dispatchers.IO) {
+                api.close()
+            }
+        }
+
+        return fetchedSeries
     }
 
     private companion object {

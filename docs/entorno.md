@@ -1,6 +1,6 @@
 # Entorno de desarrollo
 
-Estado del PC actualizado tras la implementación de T11, el **17 de diciembre de 2026**.
+Estado del PC actualizado tras la implementación y validación de T22, el **17 de diciembre de 2026**.
 
 ## Herramientas instaladas
 
@@ -13,7 +13,7 @@ Estado del PC actualizado tras la implementación de T11, el **17 de diciembre d
 | Android SDK | Command-line tools 24.0; platform-tools 37.0.3; plataforma Android 37.2; build-tools 36.0.0 | `%LOCALAPPDATA%\Android\Sdk`; licencias aceptadas; `ANDROID_HOME` y `ANDROID_SDK_ROOT` definidos |
 | Android Studio | No instalado | Opcional: el proyecto se compila con Gradle desde PowerShell |
 | Gradle | 9.9.4 mediante wrapper | Distribución verificada con SHA-256 en `gradle-wrapper.properties` |
-| Móviles Android de pruebas | Android 15 (API 35) y Android 13 (API 33) | Pruebas instrumentadas y validación manual de T08 y T09 en Android 15; 40 pruebas instrumentadas y validación manual de T20, T21 y T11 en Android 13 por ADB inalámbrico; queda la prueba del permiso de Android 17 |
+| Móviles Android de pruebas | Android 15 (API 35) y Android 13 (API 33) | Pruebas instrumentadas y validación manual de T08 y T09 en Android 15; 39 pruebas instrumentadas y validación manual de T20, T21, T11 y T22 en Android 13 por ADB inalámbrico; queda la prueba del permiso de Android 17 |
 | PawnIO | 2.2.0.0, en ejecución | Ya instalado por Remote System Monitor Server; LHM 0.9.6 lo usa para sensores de bajo nivel |
 | Inno Setup o WiX | Pendiente de decisión | Se decide en ADR dentro de T18 |
 
@@ -83,10 +83,10 @@ Push-Location .\src\android
 Pop-Location
 ```
 
-En el PC de desarrollo pasan 160 pruebas .NET y 138 pruebas JVM de Android. Las 40 pruebas instrumentadas
+En el PC de desarrollo pasan 160 pruebas .NET y 144 pruebas JVM de Android. Las 39 pruebas instrumentadas
 actuales pasaron en un móvil Android 13 (API 33) por ADB inalámbrico; el panel de T20 y la monitorización de
-T21, y el historial de T11, se validaron manualmente en ese móvil. La CI ejecuta comprobaciones equivalentes
-en Windows y Ubuntu y compila el APK de pruebas.
+T21, el historial de T11 y el informe de T22 se validaron manualmente en ese móvil. La CI ejecuta
+comprobaciones equivalentes en Windows y Ubuntu y compila el APK de pruebas.
 
 ## Instalación realizada
 
@@ -130,8 +130,11 @@ título personalizado, rangos, unidad automática, historial de 60 segundos y un
 pantalla completa sobre fondo negro con disposición libre editable dentro. La gestión permite crear, renombrar
 y eliminar perfiles, quitar gráficos desde la lista y muestra la lista de gráficos de cada uno. La tarjeta de
 Monitorización del panel muestra las temperaturas de CPU y GPU y las otras dos secciones están pendientes de
-sus tareas. En T11 se añade el historial del PC en la gestión de Monitorización, con los gráficos del perfil,
-rangos de 1 h, 6 h, 24 h y 7 días, caché Room y estados de carga, error y datos guardados. El detalle está en
+sus tareas. En T11 se añadió el historial del PC en la gestión de Monitorización, con los gráficos del perfil,
+rangos de 1 h, 6 h, 24 h y 7 días, caché Room y estados de carga, error y datos guardados. En T22, el botón
+Historial abre directamente un informe de historial en PDF con selección manual de sensores, presets o fechas
+personalizadas, resolución automática, guardado en Descargas y sin gráficos; la pantalla de gráficos de T11 ya
+no está accesible y el botón Historial se muestra también con perfiles vacíos. El detalle está en
 [android-app.md](android-app.md).
 
 La app declara `CAMERA` y `ACCESS_LOCAL_NETWORK`; este último se solicita en tiempo de ejecución en Android
@@ -145,9 +148,10 @@ Pop-Location
 
 El archivo queda en `src/android/app/build/outputs/apk/debug/app-debug.apk`. La dirección y el puerto del PC
 se guardan del QR; la app no los sustituye automáticamente con mDNS si cambia la IP. La validación manual de
-T08 y T09 se completó en un móvil real (Android 15); las 40 pruebas instrumentadas pasaron en Android 13, el
-panel de T20 y la monitorización de T21, y el historial de T11 se validaron manualmente en ese móvil; la
-prueba del permiso de red local de Android 17 sigue pendiente.
+T08 y T09 se completó en un móvil real (Android 15); las 39 pruebas instrumentadas pasaron en Android 13, el
+panel de T20 y la monitorización de T21, y el historial de T11 se validaron manualmente en ese móvil; el
+informe de T22 también se validó manualmente en ese móvil; la prueba del permiso de red local de Android 17
+sigue pendiente.
 
 ## Notas
 

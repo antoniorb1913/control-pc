@@ -7,11 +7,12 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.antoniorb1913.controlpc.R
 import io.github.antoniorb1913.controlpc.dashboard.DashboardMapper
+import io.github.antoniorb1913.controlpc.history.AndroidHistoryReportFileStore
 import io.github.antoniorb1913.controlpc.history.CachingHistoryRepository
-import io.github.antoniorb1913.controlpc.history.HistoryController
 import io.github.antoniorb1913.controlpc.history.HistoryDatabase
-import io.github.antoniorb1913.controlpc.history.HistoryRange
-import io.github.antoniorb1913.controlpc.history.HistoryUiState
+import io.github.antoniorb1913.controlpc.history.HistoryReportController
+import io.github.antoniorb1913.controlpc.history.HistoryReportRequest
+import io.github.antoniorb1913.controlpc.history.HistoryReportUiState
 import io.github.antoniorb1913.controlpc.history.HttpHistoryApi
 import io.github.antoniorb1913.controlpc.history.RoomHistoryCache
 import io.github.antoniorb1913.controlpc.monitoring.AndroidMonitoringStore
@@ -80,7 +81,13 @@ internal class MainViewModel(
             },
             cache = RoomHistoryCache(HistoryDatabase.getInstance(application)),
         )
-    private val historyController = HistoryController(historyRepository, viewModelScope)
+    private val historyReportController =
+        HistoryReportController(
+            repository = historyRepository,
+            renderer = AndroidHistoryReportRenderer(application),
+            fileStore = AndroidHistoryReportFileStore(application),
+            scope = viewModelScope,
+        )
     private val telemetryController =
         TelemetryController(
             onUpdate = { snapshot ->
@@ -106,7 +113,7 @@ internal class MainViewModel(
 
     val uiState: StateFlow<ControlPcUiState> = _uiState.asStateFlow()
     val monitoringState: StateFlow<MonitoringUiState> = monitoringController.state
-    val historyState: StateFlow<HistoryUiState> = historyController.state
+    val historyReportState: StateFlow<HistoryReportUiState> = historyReportController.state
 
     init {
         monitoringController.load()
@@ -201,7 +208,7 @@ internal class MainViewModel(
             viewModelScope.launch {
                 try {
                     withContext(Dispatchers.IO) { store.clear() }
-                    historyController.reset()
+                    historyReportController.reset()
                     var historyCacheClearFailed = false
                     try {
                         withContext(Dispatchers.IO) { historyRepository.clear() }
@@ -253,18 +260,12 @@ internal class MainViewModel(
         monitoringController.handle(action)
     }
 
-    fun openHistory() {
-        val monitoring = monitoringController.state.value
-        val profile = monitoring.profiles.firstOrNull { it.id == monitoring.selectedProfileId }
-        historyController.open(profile, _uiState.value.pairing)
+    fun generateHistoryReport(request: HistoryReportRequest) {
+        historyReportController.generate(_uiState.value.pairing, request)
     }
 
-    fun onHistoryRangeSelected(range: HistoryRange) {
-        historyController.selectRange(range)
-    }
-
-    fun retryHistory() {
-        historyController.retry()
+    fun resetHistoryReport() {
+        historyReportController.reset()
     }
 
     override fun onCleared() {
