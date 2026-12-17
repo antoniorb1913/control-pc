@@ -64,6 +64,8 @@
 
     <string name="pairing_load_error">No se pudo leer el emparejamiento guardado en este móvil.</string>
     <string name="unpair_error">No se pudo borrar el emparejamiento guardado. Inténtalo de nuevo.</string>
+    <string name="monitoring_load_error">No se pudieron leer los perfiles de monitorización. Se ha creado un perfil nuevo.</string>
+    <string name="monitoring_save_error">No se pudieron guardar los cambios de monitorización en este móvil.</string>
 
     <string name="qr_error_malformed">El QR no contiene un emparejamiento de Control PC.</string>
     <string name="qr_error_unsupported_version">El QR es de una versión de Control PC no compatible.</string>
@@ -90,7 +92,6 @@
     <string name="dashboard_section_cleanup">Limpieza</string>
     <string name="dashboard_transfers_title">Transferencia</string>
     <string name="dashboard_coming_soon">Próximamente</string>
-    <string name="dashboard_monitoring_body">Aquí podrás crear perfiles y añadir gráficos configurables.</string>
     <string name="dashboard_transfers_body">Aquí verás tus transferencias con el PC y podrás iniciar otras nuevas.</string>
     <string name="dashboard_cleanup_body">Aquí verás la basura acumulada y podrás revisar y limpiar por categorías.</string>
     <string name="dashboard_transfers_preview">Transferencias con el PC.</string>

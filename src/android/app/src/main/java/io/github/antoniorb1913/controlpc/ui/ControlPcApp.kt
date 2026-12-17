@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.antoniorb1913.controlpc.R
+import io.github.antoniorb1913.controlpc.monitoring.MonitoringUiState
 import io.github.antoniorb1913.controlpc.network.LocalNetworkPermission
 import io.github.antoniorb1913.controlpc.network.hasCameraPermission
 import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
@@ -99,6 +100,7 @@ private fun PairedNavigation(
         PairedDestination.entries.firstOrNull { it.name == destinationName }
             ?: PairedDestination.Dashboard
     val context = LocalContext.current
+    val monitoringState by viewModel.monitoringState.collectAsStateWithLifecycle()
 
     LaunchedEffect(state.pairing?.deviceId) {
         destinationName = PairedDestination.Dashboard.name
@@ -110,19 +112,24 @@ private fun PairedNavigation(
 
     when (destination) {
         PairedDestination.Dashboard -> {
-            DashboardScreen(
+            PairedDashboardDestination(
                 state = state,
-                onOpenMonitoring = { destinationName = PairedDestination.Monitoring.name },
-                onOpenTransfers = { destinationName = PairedDestination.Transfers.name },
-                onOpenCleanup = { destinationName = PairedDestination.Cleanup.name },
-                onOpenSettings = { destinationName = PairedDestination.Settings.name },
+                viewModel = viewModel,
+                onNavigate = { target -> destinationName = target.name },
                 onRequestLocalNetwork = requestLocalNetwork,
                 onOpenAppSettings = { openAppSettings(context) },
-                onDismissMessage = viewModel::dismissMessage,
             )
         }
 
-        PairedDestination.Monitoring,
+        PairedDestination.Monitoring -> {
+            PairedMonitoringDestination(
+                state = state,
+                monitoringState = monitoringState,
+                viewModel = viewModel,
+                onBack = { destinationName = PairedDestination.Dashboard.name },
+            )
+        }
+
         PairedDestination.Transfers,
         PairedDestination.Cleanup,
         -> {
@@ -155,23 +162,47 @@ private fun PairedNavigation(
 }
 
 @Composable
+private fun PairedDashboardDestination(
+    state: ControlPcUiState,
+    viewModel: MainViewModel,
+    onNavigate: (PairedDestination) -> Unit,
+    onRequestLocalNetwork: () -> Unit,
+    onOpenAppSettings: () -> Unit,
+) {
+    DashboardScreen(
+        state = state,
+        onOpenMonitoring = { onNavigate(PairedDestination.Monitoring) },
+        onOpenTransfers = { onNavigate(PairedDestination.Transfers) },
+        onOpenCleanup = { onNavigate(PairedDestination.Cleanup) },
+        onOpenSettings = { onNavigate(PairedDestination.Settings) },
+        onRequestLocalNetwork = onRequestLocalNetwork,
+        onOpenAppSettings = onOpenAppSettings,
+        onDismissMessage = viewModel::dismissMessage,
+    )
+}
+
+@Composable
+private fun PairedMonitoringDestination(
+    state: ControlPcUiState,
+    monitoringState: MonitoringUiState,
+    viewModel: MainViewModel,
+    onBack: () -> Unit,
+) {
+    MonitoringScreen(
+        state = state,
+        monitoringState = monitoringState,
+        onAction = viewModel::onMonitoringAction,
+        onBack = onBack,
+        onDismissMessage = viewModel::dismissMessage,
+    )
+}
+
+@Composable
 private fun PairedSectionPlaceholder(
     destination: PairedDestination,
     onBack: () -> Unit,
 ) {
     when (destination) {
-        PairedDestination.Monitoring -> {
-            SectionPlaceholderScreen(
-                title = stringResource(R.string.dashboard_section_monitoring),
-                description = stringResource(R.string.dashboard_monitoring_body),
-                accent = ControlPcColors.Cyan,
-                illustration = { illustrationModifier ->
-                    MonitoringIllustration(illustrationModifier)
-                },
-                onBack = onBack,
-            )
-        }
-
         PairedDestination.Transfers -> {
             SectionPlaceholderScreen(
                 title = stringResource(R.string.dashboard_section_transfers),

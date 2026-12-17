@@ -1,9 +1,10 @@
 # App Android
 
 Estado: base de T08 validada en un móvil real con Android 15 (API 35). El panel principal de T20 está
-implementado y validado manualmente en el móvil definitivo con Android 13 (API 33); sus 12 pruebas
-instrumentadas pasaron en ese móvil. La ruta del permiso de red local de Android 17 queda pendiente de
-probar en un dispositivo con esa versión.
+implementado y validado manualmente en el móvil definitivo con Android 13 (API 33). La monitorización con
+perfiles de T21 está implementada y confirmada manualmente en ese móvil. Las 32 pruebas instrumentadas
+pasaron en ese móvil. La ruta del permiso de red local de Android 17 queda pendiente de probar en un
+dispositivo con esa versión.
 
 La app Android es el cliente Kotlin/Compose que se empareja con el agente de escritorio y recibe su
 telemetría por WebSocket. Cuando hay un PC emparejado, el panel principal es la pantalla de inicio; el botón
@@ -36,9 +37,12 @@ desplazar la pantalla.
   que existan sus funciones.
 - **Ajustes** en la esquina superior derecha, con acceso a `Conexión y emparejamiento` y a los ajustes de
   Android de la app.
-- **Secciones provisionales** de Monitorización, Transferencia de archivos y Limpieza. Las tres tienen ya
-  pantalla con vuelta atrás; la Monitorización detallada con perfiles llegará en T21 y las otras dos cuando
-  se implementen sus tareas.
+- **Monitorización T21** con perfiles, selector de hardware y sensor, gráficos circulares con el estilo del
+  panel, barras y líneas, color con degradado, título personalizado, rangos, unidad automática, historial de
+  60 segundos y disposición libre editable y persistente, además de una vista de solo gráficos a pantalla
+  completa con la edición dentro.
+- **Secciones provisionales** de Transferencia de archivos y Limpieza, con su pantalla y vuelta atrás; sus
+  funciones llegarán con sus tareas.
 - **Pantalla de conexión** en español, accesible desde `Ajustes` → `Conexión y emparejamiento`, con el
   permiso de red local, el permiso de cámara, el nombre del móvil, el QR, el PC vinculado, los permisos del
   PC, la conexión, el recuento de sensores, el descubrimiento y la desvinculación con confirmación.
@@ -66,7 +70,7 @@ nueva, sin barra de pestañas. La navegación es jerárquica: panel principal �
   `Reconectando…`, `Sin datos` o `Sin conexión`) y el botón de Ajustes.
 - La tarjeta de **Monitorización** muestra dos indicadores circulares con la temperatura de la CPU y de la
   GPU. Se alimentan de la telemetría en vivo; si los datos no están disponibles muestran el estado
-  correspondiente. Al pulsarla se abre la pantalla de Monitorización, todavía provisional.
+  correspondiente. Al pulsarla se abre la pantalla de Monitorización de T21.
 - Las tarjetas de **Transferencia de archivos** y **Limpieza** muestran `Próximamente` y una ilustración.
   Al pulsarlas se abre su pantalla provisional. Las funciones reales llegarán con las tareas T14–T17.
 - Si falta el permiso de red local, el panel muestra la tarjeta para concederlo o abrir los ajustes en lugar
@@ -75,16 +79,97 @@ nueva, sin barra de pestañas. La navegación es jerárquica: panel principal �
 - Los fondos y las ilustraciones son degradados y dibujos vectoriales propios hechos con Compose; no se
   añadieron dependencias de iconos ni imágenes externas.
 - En T09 la disposición se guardaba en `SharedPreferences` con preferencias `controlpc_dashboard`. T20 retira
-  ese editor y esa disposición; los perfiles y su persistencia se diseñarán en T21. El almacén antiguo no se
-  usa ni se migra.
+  ese editor y esa disposición; T21 usa un almacén de perfiles independiente. El almacén antiguo no se usa
+  ni se migra.
 
 ## Monitorización (T21)
 
-La pantalla actual de Monitorización es provisional. La tarea T21 añadirá la barra lateral de perfiles, el
-alta y baja de perfiles, el selector en árbol de hardware y sensor, gráficos circulares, barras y líneas,
-selector de color con degradado, rangos, unidades y una distribución editable y persistente. El último perfil
-abierto se recordará y la disposición se respetará hasta que el usuario la cambie. La visualización de
-gráficos usará fondo negro; el panel principal conserva el fondo degradado.
+Monitorización ya no es provisional. El perfil inicial es `General`, vacío, y se pueden tener hasta 16
+perfiles con nombres únicos de 1 a 40 caracteres. Se crean, se renombran y se eliminan desde la pantalla, y no
+se puede borrar el último. El último perfil abierto se guarda en `SharedPreferences` (`controlpc_monitoring`,
+clave `state`) y se recupera al volver a abrir la app. Cada perfil admite hasta 32 gráficos.
+
+Un perfil con gráficos tiene una vista de solo gráficos a pantalla completa. En reposo esta vista oculta la
+cabecera, la barra lateral y los controles, usa un fondo negro de borde a borde y dibuja cada gráfico sin el
+fondo ni el borde de la tarjeta. Para volver se usa el botón o gesto Atrás del sistema. Un perfil sin gráficos
+no abre esta vista: al tocarlo queda seleccionado en la pantalla de gestión para añadirle gráficos.
+
+Toda la edición de los gráficos se hace dentro de esa vista negra. Una pulsación larga sobre un gráfico abre
+el menú junto al punto pulsado, con `Parámetros`, `Editar` y `Eliminar gráfico`. `Parámetros` abre el diálogo
+de título, tipo, color y rango; la unidad se muestra como automática del sensor y no se edita. La cabecera
+resume el sensor en una tarjeta compacta con su nombre, hardware, unidad y el botón `Cambiar sensor`; debajo,
+título y tipo quedan a la izquierda y color y rango a la derecha. Los campos de mínimo y máximo se ven siempre
+y quedan desactivados cuando el rango es automático, con los valores calculados. `Cambiar sensor` abre el
+selector para sustituir el sensor del gráfico; conserva título, tipo, color, posición y tamaño, y la unidad
+pasa a ser la del sensor nuevo. El rango se ajusta al sensor nuevo: automático para los sensores normales y
+0–capacidad o 0–100 % para los de `Unidades`. `Eliminar gráfico` quita el gráfico directamente. El título
+personalizado sustituye al nombre del sensor en la cabecera o dentro del anillo; si se deja vacío se usa el
+nombre del sensor. `Editar` entra en el modo de disposición libre, con asas pequeñas en cada gráfico: la
+superior izquierda mueve y la inferior derecha cambia el tamaño. Se sale con `Listo` o con Atrás.
+
+La pantalla de gestión mantiene la barra lateral de perfiles. El perfil seleccionado muestra a la derecha
+una lista vertical de tarjetas rectangulares, una por gráfico, con su título, el tipo de gráfico, el sensor
+cuando el título es personalizado y el valor actual; no muestra la gráfica completa y las tarjetas no usan el
+fondo negro de la vista a pantalla completa. Si se toca un perfil distinto, primero se selecciona y muestra su
+lista; para abrir la vista a pantalla completa hay que tocar de nuevo el perfil ya seleccionado. Si el perfil
+ya estaba seleccionado, su lista se muestra directamente y un toque abre el visor. La pantalla de gestión no
+permite configurar los gráficos: crea, renombra y elimina perfiles, permite añadir y quitar gráficos y muestra
+la lista. Cada perfil se renombra desde el botón `Renombrar` de su cabecera. Cada fila de gráfico tiene un
+botón `Quitar` que lo elimina del perfil, igual que `Eliminar gráfico` del menú de pulsación larga.
+
+En horizontal los perfiles están en una barra lateral; en vertical pasan a una tira horizontal. Cuando el
+perfil no tiene gráficos, solo se muestra el botón `Añadir gráfico` del estado vacío, en la parte inferior;
+en cuanto el perfil tiene al menos un gráfico, ese botón desaparece y el de añadir queda arriba a la derecha.
+`Añadir gráfico` abre un selector agrupado por hardware con búsqueda por nombre de sensor o de hardware.
+Al elegir un sensor se abre automáticamente el diálogo `Configurar gráfico` del nuevo gráfico, con las
+mismas opciones de título, tipo, color y rango que desde el visor; `Guardar` aplica la configuración y
+`Cancelar` descarta el alta. El sensor ya está elegido en ese primer paso; `Cambiar sensor` sigue estando
+disponible después en `Parámetros` desde el visor. El visor mantiene sin cambios la edición de los gráficos
+ya existentes.
+Además de los sensores del PC, incluye el grupo `Unidades` con los volúmenes lógicos: `C:\ libre`,
+`C:\ usado`, `C:\ total`, `C:\ usado %` y `C:\ libre %`, y lo mismo para las demás unidades como `D:\`.
+Los de tamaño van en GB y los de porcentaje en %. Los discos físicos siguen apareciendo como grupos propios,
+por ejemplo `CT1000P5PSSD8`. El `Free Space` de un disco físico no usa la capacidad del volumen como rango;
+para el espacio libre de C: o D: se usan los sensores de `Unidades` (o se cambia el sensor del gráfico con
+`Cambiar sensor` desde `Parámetros`).
+
+La unidad se toma siempre del sensor y no se convierte; los sensores de tamaño del PC llegan en GB o MB y se
+respetan. Las temperaturas y los porcentajes usan por defecto un rango de 0–100: `0 °C–100 °C` y
+`0 %–100 %`. El resto de rangos automáticos usa el mínimo y el máximo de los datos con un margen. En sensores
+de tamaño (B, KB, MB, GB, TB y PB) el margen mínimo es del 5 % del valor (con un mínimo de 1 en su unidad),
+para que variaciones mínimas del espacio libre no hagan oscilar el gráfico. Los sensores de `Unidades` se crean
+con rango fijo 0–capacidad total, o 0–100 % en los de porcentaje, para que el espacio libre se represente
+frente al total y no frente a los últimos 60 segundos. Los números de mínimo y máximo (bajo el arco en los
+circulares y en el pie en barras y líneas) son los extremos del rango en temperaturas, porcentajes y gráficos
+con rango fijado; en el resto de gráficos con rango automático son los del historial. En los rangos con unidad
+GB, el extremo 0 se muestra como `0 MB`; el resto de valores sigue en GB. El historial vive solo en memoria y
+cubre los últimos 60 segundos, con hasta 360 muestras por sensor; la pantalla solo recibe el historial de los
+sensores usados por el perfil abierto, pero un gráfico añadido después puede usar las muestras ya guardadas.
+
+Los gráficos circulares usan el mismo anillo de 270° del panel principal, con la etiqueta del gráfico (su
+título o, si falta, el nombre del sensor) y el valor con su unidad dentro del anillo. El título, el número y
+la unidad parten de un tamaño proporcional al anillo, con un mínimo legible para el título. Si el número y la
+unidad no caben, se reduce el valor lo justo para que quepan completos en una sola línea. No tienen fila de
+mínimo y máximo: el mínimo se muestra solo como número y unidad bajo el inicio del arco, y el máximo bajo el
+final, sin `mín.` ni `máx.`; ambos textos crecen con el anillo. La falta de historial se indica en la parte
+inferior del anillo. Los de barras y líneas conservan la cabecera con título y valor y el pie con `mín.` y
+`máx.`; sin historial se muestra `Sin datos en los últimos 60 s`. Los de barras agrupan los últimos 60 s en
+15–30 columnas según el ancho disponible, con barras más anchas, pistas de fondo a altura completa y relleno
+degradado desde la base; así se leen como columnas y no como una fila de líneas finas.
+
+La primera vez que se abre un perfil, la app convierte su disposición inicial por rejilla en un lienzo libre
+que conserva la colocación actual de los gráficos. Desde ese momento cada gráfico tiene posición y tamaño
+propios e independientes del resto. Al arrastrar el asa inferior derecha, el tamaño cambia en directo mientras
+se mueve el dedo, y al soltar se guarda. El asa superior izquierda mueve el gráfico con el mismo
+comportamiento. Los demás gráficos no se reordenan ni cambian de tamaño. El tamaño mínimo es el necesario
+para que el título y el valor sigan siendo legibles; el máximo permite ocupar la pantalla. Los gráficos pueden
+superponerse y se colocan a mano. Un gráfico nuevo se coloca en un hueco libre con un tamaño inicial; si no hay
+hueco para ese tamaño, se añade encima para que se pueda mover.
+
+En la vista a pantalla completa la disposición ocupa toda la pantalla física, sin rejilla ni barras de
+desplazamiento; los gráficos pueden llegar hasta los bordes. Las asas de mover y redimensionar quedan
+excluidas de los gestos del sistema para poder agarrarlas también junto a los bordes. La pantalla de gestión
+no muestra el lienzo: muestra la lista de tarjetas descrita arriba.
 
 ## Permisos
 
@@ -134,9 +219,13 @@ Pop-Location
 Las pruebas JVM cubren el parseo del QR, nombres de dispositivo, validación de red, huella SHA-256, TLS
 fijado, API de emparejamiento, registro y rotación del QR, reconexión del WebSocket, cabecera
 `Authorization`, redacción de secretos, acumulación de catálogo, lecturas y volúmenes, selección de las
-temperaturas de CPU y GPU y formato de números. En el PC de desarrollo pasan 75 pruebas en 15 suites.
+temperaturas de CPU y GPU, formato de números, perfiles y su renombrado, gráficos, historial, rangos
+—incluido el rango 0–100 de temperaturas y porcentajes, el margen mínimo de los sensores de tamaño y los
+rangos de capacidad de `Unidades`—, disposición, límites de tamaño, título, disposición libre, conversión de
+la rejilla a lienzo libre y posiciones de la vista a pantalla completa. En el PC de desarrollo pasan 122
+pruebas en 23 suites.
 
-En el repositorio hay 12 pruebas instrumentadas (5 suites):
+En el repositorio hay 32 pruebas instrumentadas (6 suites):
 
 - `AndroidPairingStoreTest` (4 pruebas): guardado, lectura, cifrado en reposo, borrado y detección de
   corrupción con Android Keystore. Usan preferencias y una clave de prueba propias, no tocan el emparejamiento
@@ -146,8 +235,18 @@ En el repositorio hay 12 pruebas instrumentadas (5 suites):
 - `DashboardScreenTest` (3): tres secciones, apertura de Ajustes, temperaturas en vivo y estado de
   reconexión.
 - `SettingsScreenTest` (2): PC vinculado, apertura de conexión, ajustes de Android y vuelta atrás.
+- `MonitoringScreenTest` (20): estado vacío con el botón inferior de añadir y sin botón superior, fila de
+  perfil con título, tipo, sensor y valor, mínimo y máximo compactos de un circular, alta de perfil, renombrado
+  del perfil seleccionado, búsqueda y alta de gráfico, alta de un gráfico de `Unidades` con rango de
+  capacidad, quitar un gráfico desde la lista, configurar un gráfico nuevo al añadirlo, cancelar ese alta,
+  cambiar el sensor desde `Parámetros`, cambio de tipo y título desde el menú de parámetros, eliminar un
+  gráfico desde el menú de pulsación larga, etiquetas de rango de capacidad con el mínimo en MB, etiquetas
+  0–100 °C en un circular, campos de rango automático desactivados, primera pulsación que selecciona un
+  perfil y muestra su lista y segunda que abre el visor, edición de disposición desde el menú de pulsación
+  larga, redimensionado libre de un gráfico sin tocar al otro, apertura de la vista de solo gráficos y vuelta
+  atrás, salida del modo edición con Atrás y confirmación de borrado de perfil.
 
-Las 12 pruebas instrumentadas pasaron en el móvil definitivo con Android 13 (API 33) por ADB inalámbrico. El
+Las 32 pruebas instrumentadas pasaron en el móvil definitivo con Android 13 (API 33) por ADB inalámbrico. El
 comando para ejecutarlas de nuevo, con un móvil real conectado, es:
 
 ```powershell
