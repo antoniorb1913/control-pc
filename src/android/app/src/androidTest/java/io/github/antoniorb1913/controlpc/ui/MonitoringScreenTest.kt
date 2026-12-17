@@ -59,6 +59,7 @@ class MonitoringScreenTest {
         composeTestRule.onNodeWithText("Sin gráficos").assertIsDisplayed()
         composeTestRule.onNodeWithText("Añade un gráfico para ver un sensor del PC.").assertIsDisplayed()
         composeTestRule.onNodeWithTag("monitoring-add-chart").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("monitoring-history").assertDoesNotExist()
         composeTestRule.onNodeWithTag("monitoring-empty-add-chart").assertIsDisplayed()
 
         composeTestRule.onNodeWithTag("monitoring-empty-add-chart").performClick()
@@ -116,6 +117,19 @@ class MonitoringScreenTest {
         composeTestRule.onNodeWithText("100 °C").assertIsDisplayed()
         composeTestRule.onNodeWithText("mín. 0 °C").assertDoesNotExist()
         composeTestRule.onNodeWithText("máx. 100 °C").assertDoesNotExist()
+    }
+
+    @Test
+    fun opensHistoryFromMonitoringTopBar() {
+        var historyOpened = false
+        setMonitoringContent(
+            profiles = listOf(profile(charts = listOf(chart()))),
+            onOpenHistory = { historyOpened = true },
+        )
+
+        composeTestRule.onNodeWithTag("monitoring-history").assertIsDisplayed().performClick()
+
+        composeTestRule.runOnIdle { assertTrue(historyOpened) }
     }
 
     @Test
@@ -523,6 +537,7 @@ class MonitoringScreenTest {
         profiles: List<MonitoringProfile>,
         history: Map<String, List<SensorHistorySample>> = emptyMap(),
         onAction: (MonitoringAction) -> Unit = {},
+        onOpenHistory: () -> Unit = {},
     ) {
         composeTestRule.setContent {
             ControlPcTheme {
@@ -538,6 +553,7 @@ class MonitoringScreenTest {
                     onAction = onAction,
                     onBack = {},
                     onDismissMessage = {},
+                    onOpenHistory = onOpenHistory,
                 )
             }
         }

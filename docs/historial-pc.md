@@ -176,4 +176,5 @@ La lógica está cubierta en `tests/pc/DesktopAgent.Tests` por:
 
 Con el agente en marcha, las consultas de la API requieren un dispositivo emparejado con
 permiso `monitor`; la comprobación de extremo a extremo y la pantalla de historial en
-Android llegan en T11.
+Android se añadieron en T11, que está confirmada. El detalle de la
+pantalla, los rangos y la caché está en [android-app.md](android-app.md).

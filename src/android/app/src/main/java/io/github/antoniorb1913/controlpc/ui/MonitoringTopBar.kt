@@ -22,8 +22,10 @@ internal fun MonitoringTopBar(
     compact: Boolean,
     showAddChart: Boolean,
     canAddChart: Boolean,
+    showHistory: Boolean,
     onBack: () -> Unit,
     onAddChart: () -> Unit,
+    onOpenHistory: () -> Unit,
 ) {
     if (compact) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -36,15 +38,18 @@ internal fun MonitoringTopBar(
                 }
                 MonitoringTitle(Modifier.weight(1f))
             }
-            if (showAddChart) {
+            if (showHistory || showAddChart) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End,
                 ) {
                     MonitoringHeaderActions(
                         compact = true,
+                        showHistory = showHistory,
+                        showAddChart = showAddChart,
                         canAddChart = canAddChart,
                         onAddChart = onAddChart,
+                        onOpenHistory = onOpenHistory,
                     )
                 }
             }
@@ -58,11 +63,14 @@ internal fun MonitoringTopBar(
                 Text(stringResource(R.string.back))
             }
             MonitoringTitle(Modifier.weight(1f))
-            if (showAddChart) {
+            if (showHistory || showAddChart) {
                 MonitoringHeaderActions(
                     compact = false,
+                    showHistory = showHistory,
+                    showAddChart = showAddChart,
                     canAddChart = canAddChart,
                     onAddChart = onAddChart,
+                    onOpenHistory = onOpenHistory,
                 )
             }
         }
@@ -84,18 +92,31 @@ private fun MonitoringTitle(modifier: Modifier = Modifier) {
 @Composable
 private fun MonitoringHeaderActions(
     compact: Boolean,
+    showHistory: Boolean,
+    showAddChart: Boolean,
     canAddChart: Boolean,
     onAddChart: () -> Unit,
+    onOpenHistory: () -> Unit,
 ) {
-    TextButton(
-        onClick = onAddChart,
-        enabled = canAddChart,
-        modifier = Modifier.testTag("monitoring-add-chart"),
-    ) {
-        Text(
-            stringResource(
-                if (compact) R.string.monitoring_add_chart_short else R.string.monitoring_add_chart,
-            ),
-        )
+    if (showHistory) {
+        TextButton(
+            onClick = onOpenHistory,
+            modifier = Modifier.testTag("monitoring-history"),
+        ) {
+            Text(stringResource(R.string.history_title))
+        }
+    }
+    if (showAddChart) {
+        TextButton(
+            onClick = onAddChart,
+            enabled = canAddChart,
+            modifier = Modifier.testTag("monitoring-add-chart"),
+        ) {
+            Text(
+                stringResource(
+                    if (compact) R.string.monitoring_add_chart_short else R.string.monitoring_add_chart,
+                ),
+            )
+        }
     }
 }

@@ -98,6 +98,7 @@ internal fun MonitoringScreen(
     onBack: () -> Unit,
     onDismissMessage: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenHistory: () -> Unit = {},
 ) {
     val ui = rememberSaveable(saver = MonitoringScreenUiState.saver) { MonitoringScreenUiState() }
     val selectedProfile =
@@ -140,6 +141,7 @@ internal fun MonitoringScreen(
         ui = ui,
         onAction = onAction,
         onBack = onBack,
+        onOpenHistory = onOpenHistory,
         modifier = modifier,
     )
     MonitoringScreenDialogs(
@@ -161,6 +163,7 @@ private fun MonitoringScreenScaffold(
     ui: MonitoringScreenUiState,
     onAction: (MonitoringAction) -> Unit,
     onBack: () -> Unit,
+    onOpenHistory: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -175,6 +178,7 @@ private fun MonitoringScreenScaffold(
         ) {
             MonitoringTopBar(
                 compact = compactTopBar,
+                showHistory = monitoringState.loaded && selectedProfile?.charts?.isNotEmpty() == true,
                 showAddChart =
                     monitoringState.loaded &&
                         selectedProfile != null &&
@@ -185,6 +189,7 @@ private fun MonitoringScreenScaffold(
                         selectedProfile.charts.size < MONITORING_MAX_CHARTS_PER_PROFILE,
                 onBack = onBack,
                 onAddChart = { ui.showSensorPicker = true },
+                onOpenHistory = onOpenHistory,
             )
             Spacer(modifier = Modifier.height(TOP_BAR_GAP))
             MonitoringBody(

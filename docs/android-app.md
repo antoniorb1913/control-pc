@@ -2,9 +2,10 @@
 
 Estado: base de T08 validada en un móvil real con Android 15 (API 35). El panel principal de T20 está
 implementado y validado manualmente en el móvil definitivo con Android 13 (API 33). La monitorización con
-perfiles de T21 está implementada y confirmada manualmente en ese móvil. Las 32 pruebas instrumentadas
-pasaron en ese móvil. La ruta del permiso de red local de Android 17 queda pendiente de probar en un
-dispositivo con esa versión.
+perfiles de T21 está implementada y confirmada manualmente en ese móvil. El historial de T11 está
+implementado y confirmado manualmente en ese móvil. Las 40 pruebas instrumentadas pasaron en ese
+móvil. La ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa
+versión.
 
 La app Android es el cliente Kotlin/Compose que se empareja con el agente de escritorio y recibe su
 telemetría por WebSocket. Cuando hay un PC emparejado, el panel principal es la pantalla de inicio; el botón
@@ -41,6 +42,9 @@ desplazar la pantalla.
   panel, barras y líneas, color con degradado, título personalizado, rangos, unidad automática, historial de
   60 segundos y disposición libre editable y persistente, además de una vista de solo gráficos a pantalla
   completa con la edición dentro.
+- **Historial T11** accesible desde la gestión de Monitorización, con los gráficos del perfil seleccionado,
+  rangos de 1 h, 6 h, 24 h y 7 días, gráficas de líneas con banda de mínimo y máximo, caché local Room y
+  estados de carga, vacío, error y datos guardados.
 - **Secciones provisionales** de Transferencia de archivos y Limpieza, con su pantalla y vuelta atrás; sus
   funciones llegarán con sus tareas.
 - **Pantalla de conexión** en español, accesible desde `Ajustes` → `Conexión y emparejamiento`, con el
@@ -171,6 +175,32 @@ desplazamiento; los gráficos pueden llegar hasta los bordes. Las asas de mover 
 excluidas de los gestos del sistema para poder agarrarlas también junto a los bordes. La pantalla de gestión
 no muestra el lienzo: muestra la lista de tarjetas descrita arriba.
 
+## Historial (T11)
+
+El botón `Historial` de la barra superior de la gestión de Monitorización solo aparece cuando el perfil
+seleccionado tiene al menos un gráfico. Para consultar un sensor hay que añadirlo antes como gráfico; un
+perfil vacío no abre el historial. La pantalla muestra los gráficos de ese perfil con su título, color y
+rango, y vuelve a Monitorización con el botón de volver o con Atrás.
+
+Cada gráfico del historial usa siempre una línea de la media con una banda entre el mínimo y el máximo,
+aunque en vivo sea circular o de barras. En la cabecera se muestra el último valor; en el pie, el mínimo y el
+máximo del periodo y las horas locales de inicio y fin (`HH:mm` en 1 h y 6 h; `dd/MM HH:mm` en 24 h y 7 días).
+El rango se elige con los botones `1 h`, `6 h`, `24 h` y `7 días`; cada uno fija la resolución pedida al PC
+(60, 300, 900 y 3600 segundos) y la ventana se alinea hacia abajo con esa resolución. El rango de 7 días
+depende de la retención configurada en el PC.
+
+La consulta usa `GET /api/v1/history` con el certificado fijado y `Authorization: Bearer <token>`. Los
+sensores duplicados se eliminan y se piden en lotes de 16. El PC devuelve agregados por minuto; la app valida
+la cabecera, el orden y el alineado de los puntos antes de mostrarlos.
+
+La caché local vive en la base Room `controlpc-history.db` (versión 1) con las tablas `history_series` y
+`history_points`, separadas por rango y sensor. Al abrir el historial se muestran primero los datos guardados
+de ese rango y, mientras tanto, se actualizan desde el PC. Si la red falla y hay caché, se conservan las
+gráficas con un aviso y el botón `Reintentar`; si no hay caché, se muestra la pantalla de error con
+`Reintentar`. Sin puntos para el periodo se muestra `Sin datos en este rango`. Un fallo al escribir la caché no
+oculta los datos recién recibidos, pero deja un aviso. Desvincular el PC borra la caché del historial; si
+falla, se avisa. El esquema de Room se exporta en `src/android/app/schemas`.
+
 ## Permisos
 
 - `INTERNET`: necesario para los sockets locales; la app no hace tráfico fuera de la LAN.
@@ -219,13 +249,14 @@ Pop-Location
 Las pruebas JVM cubren el parseo del QR, nombres de dispositivo, validación de red, huella SHA-256, TLS
 fijado, API de emparejamiento, registro y rotación del QR, reconexión del WebSocket, cabecera
 `Authorization`, redacción de secretos, acumulación de catálogo, lecturas y volúmenes, selección de las
-temperaturas de CPU y GPU, formato de números, perfiles y su renombrado, gráficos, historial, rangos
-—incluido el rango 0–100 de temperaturas y porcentajes, el margen mínimo de los sensores de tamaño y los
-rangos de capacidad de `Unidades`—, disposición, límites de tamaño, título, disposición libre, conversión de
-la rejilla a lienzo libre y posiciones de la vista a pantalla completa. En el PC de desarrollo pasan 122
-pruebas en 23 suites.
+temperaturas de CPU y GPU, formato de números, perfiles y su renombrado, gráficos, historial de 60 segundos,
+rangos —incluido el rango 0–100 de temperaturas y porcentajes, el margen mínimo de los sensores de tamaño y
+los rangos de capacidad de `Unidades`—, disposición, límites de tamaño, título, disposición libre, conversión
+de la rejilla a lienzo libre y posiciones de la vista a pantalla completa, y el historial del PC (API HTTP,
+ventana alineada, lotes de 16, caché y estados del controlador, cierre del cliente fuera del hilo principal y
+formato de horas). En el PC de desarrollo pasan 138 pruebas en 27 suites.
 
-En el repositorio hay 32 pruebas instrumentadas (6 suites):
+En el repositorio hay 40 pruebas instrumentadas (8 suites):
 
 - `AndroidPairingStoreTest` (4 pruebas): guardado, lectura, cifrado en reposo, borrado y detección de
   corrupción con Android Keystore. Usan preferencias y una clave de prueba propias, no tocan el emparejamiento
@@ -235,7 +266,8 @@ En el repositorio hay 32 pruebas instrumentadas (6 suites):
 - `DashboardScreenTest` (3): tres secciones, apertura de Ajustes, temperaturas en vivo y estado de
   reconexión.
 - `SettingsScreenTest` (2): PC vinculado, apertura de conexión, ajustes de Android y vuelta atrás.
-- `MonitoringScreenTest` (20): estado vacío con el botón inferior de añadir y sin botón superior, fila de
+- `MonitoringScreenTest` (21): estado vacío con el botón inferior de añadir y sin botón superior, apertura del
+  historial desde la barra superior, fila de
   perfil con título, tipo, sensor y valor, mínimo y máximo compactos de un circular, alta de perfil, renombrado
   del perfil seleccionado, búsqueda y alta de gráfico, alta de un gráfico de `Unidades` con rango de
   capacidad, quitar un gráfico desde la lista, configurar un gráfico nuevo al añadirlo, cancelar ese alta,
@@ -245,8 +277,12 @@ En el repositorio hay 32 pruebas instrumentadas (6 suites):
   perfil y muestra su lista y segunda que abre el visor, edición de disposición desde el menú de pulsación
   larga, redimensionado libre de un gráfico sin tocar al otro, apertura de la vista de solo gráficos y vuelta
   atrás, salida del modo edición con Atrás y confirmación de borrado de perfil.
+- `HistoryScreenTest` (5): carga con selector de rangos y vuelta atrás, error con reintento, rango vacío,
+  perfil sin gráficos y gráfica con aviso de datos guardados y cambio de rango.
+- `RoomHistoryCacheTest` (2): guardado, reemplazo y borrado de series, y separación por rango con limpieza
+  total.
 
-Las 32 pruebas instrumentadas pasaron en el móvil definitivo con Android 13 (API 33) por ADB inalámbrico. El
+Las 40 pruebas instrumentadas pasaron en el móvil definitivo con Android 13 (API 33) por ADB inalámbrico. El
 comando para ejecutarlas de nuevo, con un móvil real conectado, es:
 
 ```powershell
