@@ -20,8 +20,8 @@ Protobuf y `protobuf-javalite`; no se editan a mano y comparten el mismo `.proto
 - El servidor no usa compresión. Los mensajes pueden llegar fragmentados y el receptor debe ensamblarlos.
 - El servidor configura el keep-alive de WebSocket con 20 segundos. No hay mensajes `Ping`/`Pong` propios.
 
-El agente inicia el sondeo de sensores al recibir la primera conexión autenticada y lo mantiene mientras
-sigue activo. Si el servicio de sensores todavía está arrancando, la primera instantánea puede llegar con
+El agente inicia el sondeo de sensores al arrancar y lo mantiene mientras sigue activo, aunque no haya
+clientes WebSocket, para alimentar el historial. Si el servicio de sensores todavía está arrancando, la primera instantánea puede llegar con
 estado `starting` y catálogo vacío; cuando haya datos llegará una instantánea completa.
 
 Si se revoca el dispositivo, el agente cierra sus conexiones WebSocket activas. Cualquier intento posterior
@@ -171,7 +171,8 @@ almacenada en caché: cada instantánea y cada delta reflejan el muestreo actual
 - El panel Android de T20 consume este contrato: usa un acumulador de catálogo, lecturas y volúmenes para
   mostrar las temperaturas de CPU y GPU en la tarjeta de Monitorización. El resto de tarjetas todavía no
   consume nuevos mensajes.
-- T10 se encargará del historial; este protocolo solo transporta la telemetría en vivo.
+- T10 añade el historial en el PC: este protocolo solo transporta la telemetría en vivo y las consultas
+  históricas se hacen por la API REST descrita en [historial-pc.md](historial-pc.md).
 
 ## Comprobaciones
 

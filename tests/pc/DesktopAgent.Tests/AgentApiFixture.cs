@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http;
 using ControlPc.DesktopAgent.Api;
 using ControlPc.DesktopAgent.Devices;
+using ControlPc.DesktopAgent.History;
 using ControlPc.DesktopAgent.Pairing;
 using ControlPc.DesktopAgent.Security;
 using ControlPc.DesktopAgent.Telemetry;
@@ -20,6 +21,7 @@ internal sealed class AgentApiFixture : IAsyncDisposable
         AgentStorage storage,
         FakeTimeProvider time,
         DeviceService devices,
+        HistoryQueryService history,
         PairingManager pairing,
         FakeTelemetrySource telemetrySource,
         FakeLogicalVolumeSource telemetryVolumes,
@@ -34,6 +36,7 @@ internal sealed class AgentApiFixture : IAsyncDisposable
         Storage = storage;
         Time = time;
         Devices = devices;
+        History = history;
         Pairing = pairing;
         TelemetrySource = telemetrySource;
         TelemetryVolumes = telemetryVolumes;
@@ -48,6 +51,8 @@ internal sealed class AgentApiFixture : IAsyncDisposable
     public AgentStorage Storage { get; }
 
     public DeviceService Devices { get; }
+
+    public HistoryQueryService History { get; }
 
     public PairingManager Pairing { get; }
 
@@ -81,6 +86,7 @@ internal sealed class AgentApiFixture : IAsyncDisposable
             await storage.InitializeAsync(CancellationToken.None).ConfigureAwait(false);
             var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 15, 12, 0, 0, TimeSpan.Zero));
             var devices = new DeviceService(storage, time);
+            var history = new HistoryQueryService(storage, time);
             pairing = new PairingManager(devices, time);
             var telemetrySource = new FakeTelemetrySource();
             var telemetryVolumes = new FakeLogicalVolumeSource();
@@ -99,7 +105,8 @@ internal sealed class AgentApiFixture : IAsyncDisposable
                 certificate.Certificate,
                 pairing,
                 devices,
-                telemetryHub);
+                telemetryHub,
+                history);
             var baseAddress = await server.StartAsync(CancellationToken.None).ConfigureAwait(false);
             var expectedFingerprint = certificate.FingerprintSha256;
 
@@ -122,6 +129,7 @@ internal sealed class AgentApiFixture : IAsyncDisposable
                 storage,
                 time,
                 devices,
+                history,
                 pairing,
                 telemetrySource,
                 telemetryVolumes,

@@ -5,9 +5,9 @@ using Microsoft.Data.Sqlite;
 
 namespace ControlPc.DesktopAgent.Storage;
 
-internal sealed class AgentStorage
+internal sealed partial class AgentStorage
 {
-    private const int CurrentSchemaVersion = 1;
+    private const int CurrentSchemaVersion = 2;
 
     private readonly string _connectionString;
 
@@ -59,6 +59,11 @@ internal sealed class AgentStorage
         if (version < 1)
         {
             await ApplyVersion1Async(connection, transaction, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (version < 2)
+        {
+            await ApplyVersion2Async(connection, transaction, cancellationToken).ConfigureAwait(false);
         }
 
         await SetSchemaVersionAsync(connection, transaction, CurrentSchemaVersion, cancellationToken).ConfigureAwait(false);

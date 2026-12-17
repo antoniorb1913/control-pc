@@ -24,7 +24,7 @@ dotnet run --project .\src\pc\DesktopAgent\ControlPc.DesktopAgent.csproj -c Rele
 
 ### Estado
 
-- Muestra si la API local está activa, la dirección HTTPS, la red seleccionada y el estado de mDNS.
+- Muestra si la API local está activa, la dirección HTTPS, la red seleccionada y el estado de mDNS. Si falla el guardado del historial, aparece un aviso en esta pestaña.
 - Consulta el estado del servicio de sensores a través de su named pipe local con un tiempo máximo de 750 ms. Si el servicio no responde, la pantalla lo indica sin bloquear la ventana.
 - Muestra el nombre del servicio, la fuente, el número de sensores, el intervalo de muestreo, la ejecución como administrador, PawnIO, la última lectura correcta y el último error si existe.
 - Avisa cuando falta el servicio, cuando no se ejecuta como administrador o cuando PawnIO no está instalado.

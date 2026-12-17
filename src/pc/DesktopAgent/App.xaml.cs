@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using ControlPc.Core;
+using ControlPc.DesktopAgent.History;
 using ControlPc.DesktopAgent.Ui;
 using ControlPc.DesktopAgent.Ui.Services;
 using ControlPc.DesktopAgent.Ui.ViewModels;
@@ -28,7 +29,8 @@ public partial class App : Application
 
         try
         {
-            var runtime = new AgentRuntime();
+            var historyOptions = HistoryConfiguration.Load(AppContext.BaseDirectory);
+            var runtime = new AgentRuntime(historyOptions: historyOptions);
             _runtime = runtime;
             var viewModel = new MainViewModel(runtime, new WpfDialogService(), new SensorStatusService());
             _viewModel = viewModel;

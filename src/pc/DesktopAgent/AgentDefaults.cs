@@ -26,4 +26,6 @@ internal static class AgentDefaults
     public static string PairingCompletePath => $"{ApiBasePath}/pairing/complete";
 
     public static string TelemetryPath => $"{ApiBasePath}/telemetry";
+
+    public static string HistoryPath => $"{ApiBasePath}/history";
 }

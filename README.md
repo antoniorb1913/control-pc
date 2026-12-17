@@ -2,7 +2,7 @@
 
 Aplicación personal para monitorizar el hardware de un PC Windows y gestionar sus archivos y limpieza desde dos móviles Android (uno fijo en el escritorio y otro personal), conectados a la misma red local.
 
-> **Estado:** base técnica con la sonda, el servicio de sensores, la API local de emparejamiento, el agente de escritorio WPF (bandeja, emparejamiento por QR, dispositivos, revocación y red), la telemetría WebSocket con Protobuf y la base de la app Android (descubrimiento, QR, TLS fijado, credencial en Keystore y conexión) validada en un móvil real con Android 15. El panel principal Android se ha rediseñado en T20 y la monitorización con perfiles (T21) está implementada y validada manualmente en Android 13; las transferencias, la limpieza, el historial y las alertas están pendientes de sus tareas. La ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa versión. "Control PC" es el nombre provisional.
+> **Estado:** base técnica con la sonda, el servicio de sensores, la API local de emparejamiento, el agente de escritorio WPF (bandeja, emparejamiento por QR, dispositivos, revocación y red), la telemetría WebSocket con Protobuf y la base de la app Android (descubrimiento, QR, TLS fijado, credencial en Keystore y conexión) validada en un móvil real con Android 15. El panel principal Android se ha rediseñado en T20 y la monitorización con perfiles (T21) está implementada y validada manualmente en Android 13. El historial del PC (T10) está implementado y validado; la pantalla de historial Android (T11), las transferencias, la limpieza y las alertas están pendientes de sus tareas. La ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa versión. "Control PC" es el nombre provisional.
 
 ## Alcance del MVP
 
@@ -39,6 +39,7 @@ El servicio de sensores usa LibreHardwareMonitor y PawnIO. Los móviles se empar
 - [Servicio de sensores e IPC](docs/servicio-sensores.md)
 - [API local y emparejamiento](docs/api-emparejamiento.md)
 - [Protocolo de telemetría](docs/protocol.md)
+- [Historial en el PC](docs/historial-pc.md)
 - [Agente de escritorio](docs/app-escritorio.md)
 - [App Android](docs/android-app.md)
 - [Plantilla de ADR](docs/adr/0000-plantilla.md)
@@ -76,7 +77,7 @@ Push-Location .\src\android
 Pop-Location
 ```
 
-En el PC de desarrollo pasan las 143 pruebas .NET y las 122 pruebas JVM de Android. Las 32 pruebas
+En el PC de desarrollo pasan las 160 pruebas .NET y las 122 pruebas JVM de Android. Las 32 pruebas
 instrumentadas de Android pasaron en el móvil definitivo con Android 13 (API 33) por ADB inalámbrico; la
 validación manual de T20 se completó en ese móvil y la de T21 está confirmada.
 La CI ejecuta las comprobaciones automáticas en cada push a `main` y en cada PR y compila el APK de pruebas.
@@ -109,6 +110,11 @@ y pruebas está en [docs/android-app.md](docs/android-app.md).
 La telemetría en vivo viaja por `wss://<host>:54444/api/v1/telemetry` con un token de un dispositivo que
 tenga permiso `monitor`; el contrato de mensajes, suscripciones, volúmenes lógicos y reconexión está en
 [docs/protocol.md](docs/protocol.md).
+
+El historial del PC guarda resúmenes por minuto (mínimo, máximo, media y número de muestras) en SQLite y los
+expone en `GET /api/v1/history` con el permiso `monitor`. La retención se configura en `appsettings.json`
+junto al ejecutable del agente; el contrato, los límites de resolución y los identificadores de volúmenes
+están en [docs/historial-pc.md](docs/historial-pc.md).
 
 ## Seguridad y privacidad
 
