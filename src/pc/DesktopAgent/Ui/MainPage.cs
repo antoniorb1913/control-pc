@@ -5,5 +5,6 @@ internal enum MainPage
     Status = 0,
     Pairing = 1,
     Devices = 2,
-    Network = 3
+    Network = 3,
+    Files = 4
 }

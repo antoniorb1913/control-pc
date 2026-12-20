@@ -19,11 +19,13 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     public MainViewModel(
         AgentRuntime runtime,
         IDialogService dialogService,
-        ISensorStatusService sensorStatusService)
+        ISensorStatusService sensorStatusService,
+        IFolderPicker folderPicker)
     {
         ArgumentNullException.ThrowIfNull(runtime);
         ArgumentNullException.ThrowIfNull(dialogService);
         ArgumentNullException.ThrowIfNull(sensorStatusService);
+        ArgumentNullException.ThrowIfNull(folderPicker);
 
         _runtime = runtime;
         _dispatcher = Dispatcher.CurrentDispatcher;
@@ -32,6 +34,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         Pairing = new PairingViewModel(runtime);
         Devices = new DevicesViewModel(runtime, dialogService);
         Network = new NetworkViewModel(runtime, dialogService);
+        Files = new FilesViewModel(runtime, dialogService, folderPicker);
 
         _runtime.StatusChanged += OnRuntimeStatusChanged;
     }
@@ -43,6 +46,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     public DevicesViewModel Devices { get; }
 
     public NetworkViewModel Network { get; }
+
+    public FilesViewModel Files { get; }
 
     public bool IsReady
     {
@@ -203,6 +208,9 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                 break;
             case MainPage.Network:
                 await Network.ActivateAsync().ConfigureAwait(true);
+                break;
+            case MainPage.Files:
+                await Files.ActivateAsync().ConfigureAwait(true);
                 break;
         }
     }
