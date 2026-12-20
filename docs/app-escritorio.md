@@ -3,7 +3,7 @@
 Estado: interfaz WPF implementada en T06. El cliente Android que escanea el QR se implementó en T08 y se
 validó en un móvil real con Android 15.
 
-El agente de escritorio es la aplicación Windows que el usuario abre para ver el estado del PC, emparejar un móvil, gestionar los dispositivos autorizados y comprobar la red. Corre con permisos normales y la API solo escucha en una interfaz local privada. Desde T12 incluye el motor de alertas del PC; su configuración y su API están en [alertas-pc.md](alertas-pc.md).
+El agente de escritorio es la aplicación Windows que el usuario abre para ver el estado del PC, emparejar un móvil, gestionar los dispositivos autorizados, comprobar la red y autorizar carpetas para archivos. Corre con permisos normales y la API solo escucha en una interfaz local privada. Desde T12 incluye el motor de alertas del PC; su configuración y su API están en [alertas-pc.md](alertas-pc.md). Desde T14 permite autorizar y retirar carpetas para la API de archivos; el contrato está en [archivos-pc.md](archivos-pc.md).
 
 ## Arranque y bandeja
 
@@ -56,6 +56,15 @@ dotnet run --project .\src\pc\DesktopAgent\ControlPc.DesktopAgent.csproj -c Rele
 - Muestra la huella SHA-256 y la caducidad del certificado TLS.
 - Regenerar certificado pide confirmación, detiene la API, revoca todos los dispositivos, borra el certificado anterior y crea uno nuevo si la red sigue siendo válida. Todos los móviles tendrán que emparejarse de nuevo.
 
+### Archivos
+
+- Lista las carpetas autorizadas para la API de archivos, con su nombre y su ruta absoluta.
+- **Añadir carpeta** abre el selector de carpetas de Windows y pide confirmación antes de autorizarla. La confirmación avisa de que los móviles emparejados con permiso `files` podrán leer, descargar, subir y enviar a la papelera archivos de esa ubicación. Si se elige una unidad completa, el aviso lo indica de forma explícita.
+- Solo se pueden autorizar carpetas de discos locales fijos. Los enlaces simbólicos, los puntos de unión, las unidades de red y los archivos se rechazan con un error en español.
+- **Quitar** pide confirmación, avisa de que las transferencias en curso pueden fallar y retira la raíz. El móvil no tiene ninguna ruta para añadir o quitar raíces.
+- Incluye estados de carga, lista vacía, error y mensaje de confirmación. La API exige el permiso `files` para todas sus rutas.
+- La pestaña no lee ni descarga archivos; solo gestiona las raíces. Las pruebas de listado, descarga, subida, borrado e historial están cubiertas por las pruebas de API con Kestrel real.
+
 ## Vigilancia de red y certificado
 
 El runtime evalúa la red y el firewall al arrancar y cada cinco segundos mientras la aplicación está abierta:
@@ -69,14 +78,15 @@ El runtime evalúa la red y el firewall al arrancar y cada cinco segundos mientr
 ## Cómo está organizado
 
 - `src/pc/DesktopAgent/AgentRuntime.cs`: ciclo de vida de la API, certificado, mDNS, dispositivos, red y vigilante.
+- `src/pc/DesktopAgent/Files`: raíces autorizadas, resolución segura de rutas, catálogo, descarga con `Range`, subida reanudable, papelera de reciclaje y auditoría de archivos.
 - `src/pc/DesktopAgent/App.xaml` y `App.xaml.cs`: recursos visuales, arranque, bandeja y cierre ordenado.
 - `src/pc/DesktopAgent/MainWindow.xaml` y `MainWindow.xaml.cs`: ventana principal, pestañas y comportamiento de ocultar/minimizar.
 - `src/pc/DesktopAgent/Ui/ViewModels`: estado de cada pestaña, comandos y refresco.
-- `src/pc/DesktopAgent/Ui/Views`: interfaz XAML de Estado, Emparejar, Dispositivos y Red.
-- `src/pc/DesktopAgent/Ui/Services`: QR vectorial, estado del servicio de sensores, diálogos y bandeja.
+- `src/pc/DesktopAgent/Ui/Views`: interfaz XAML de Estado, Emparejar, Dispositivos, Red y Archivos.
+- `src/pc/DesktopAgent/Ui/Services`: QR vectorial, estado del servicio de sensores, selector de carpetas, diálogos y bandeja.
 - `src/pc/DesktopAgent/Alerts`: configuración, motor y consulta de eventos de alerta.
 
-La interfaz WPF no tiene pruebas automatizadas de clics. Las pruebas unitarias cubren el runtime (incluida la vigilancia de red y el cambio de certificado) y la generación de la geometría del QR; las pestañas se comprueban a mano durante la validación de T06. El emparejamiento completo con la app Android de T08 se validó en un móvil real.
+La interfaz WPF no tiene pruebas automatizadas de clics. Las pruebas unitarias cubren el runtime (incluida la vigilancia de red y el cambio de certificado), la generación de la geometría del QR y la API de archivos; las pestañas se comprueban a mano. El emparejamiento completo con la app Android de T08 se validó en un móvil real. La pestaña Archivos y la papelera real de T14 se validaron manualmente.
 
 ## Comprobaciones
 
@@ -88,7 +98,8 @@ dotnet build .\src\pc\ControlPc.sln -c Release --no-restore -warnaserror
 dotnet test .\src\pc\ControlPc.sln -c Release --no-build --no-restore
 ```
 
-En T06 las pruebas del PC pasan a 107: 50 de SensorService, 12 de SensorProbe, 11 de Core y 34 de DesktopAgent.
+En T14 las pruebas del PC pasan a 241: 50 de SensorService, 12 de SensorProbe, 11 de Core y 168 de
+DesktopAgent.
 
 ## Límites conocidos
 

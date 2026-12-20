@@ -1,6 +1,6 @@
 # API local y emparejamiento
 
-Estado: base de la API local, TLS, emparejamiento y tokens implementada en T05; la pantalla WPF con el QR, la lista de dispositivos, la revocación desde la interfaz y la configuración de red se añadió en T06; la telemetría WebSocket con Protobuf se añadió en T07 y el historial REST en T10. La base de la app Android con escáner QR, certificado fijado y Keystore está implementada en T08 y validada en un móvil real con Android 15; la ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa versión. El contrato de telemetría está en [protocol.md](protocol.md), el del historial en [historial-pc.md](historial-pc.md), el uso de la ventana en [app-escritorio.md](app-escritorio.md) y el cliente Android en [android-app.md](android-app.md).
+Estado: base de la API local, TLS, emparejamiento y tokens implementada en T05; la pantalla WPF con el QR, la lista de dispositivos, la revocación desde la interfaz y la configuración de red se añadió en T06; la telemetría WebSocket con Protobuf se añadió en T07 y el historial REST en T10. La base de la app Android con escáner QR, certificado fijado y Keystore está implementada en T08 y validada en un móvil real con Android 15; la ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa versión. La API de archivos del PC se añadió en T14 y está validada manualmente. El contrato de telemetría está en [protocol.md](protocol.md), el del historial en [historial-pc.md](historial-pc.md), el de archivos en [archivos-pc.md](archivos-pc.md), el uso de la ventana en [app-escritorio.md](app-escritorio.md) y el cliente Android en [android-app.md](android-app.md).
 
 ## Alcance
 
@@ -56,6 +56,15 @@ WebSocket binario con Protobuf. Las rutas de esta tabla están bajo `/api/v1`.
 | `GET` | `/me` | `Authorization: Bearer <token>` | Ninguno; basta con que el token sea válido |
 | `GET` (WebSocket) | `/telemetry` | `Authorization: Bearer <token>` | `monitor` |
 | `GET` | `/history` | `Authorization: Bearer <token>` | `monitor` |
+| `GET` | `/alerts/events` | `Authorization: Bearer <token>` | `monitor` |
+| `GET` | `/files/roots` | `Authorization: Bearer <token>` | `files` |
+| `GET` | `/files/roots/{rootId}/entries` | `Authorization: Bearer <token>` | `files` |
+| `GET` | `/files/roots/{rootId}/metadata` | `Authorization: Bearer <token>` | `files` |
+| `GET` | `/files/roots/{rootId}/content` | `Authorization: Bearer <token>` | `files` |
+| `DELETE` | `/files/roots/{rootId}/entries` | `Authorization: Bearer <token>` | `files` |
+| `POST` | `/files/uploads` | `Authorization: Bearer <token>` | `files` |
+| `GET`, `PUT`, `DELETE` | `/files/uploads/{uploadId}` | `Authorization: Bearer <token>` | `files` |
+| `GET` | `/files/transfers` | `Authorization: Bearer <token>` | `files` |
 
 ### Emparejamiento
 
@@ -141,7 +150,9 @@ parámetros, límites, series de volúmenes y errores está en [historial-pc.md]
 
 Las rutas de esta versión sin token, o con un token corrupto o revocado, devuelven `401 unauthorized` con `WWW-Authenticate: Bearer`. Un token válido sin el permiso que exige la ruta devuelve `403 forbidden`. La API no usa cookies, CORS ni redirecciones.
 
-El límite de tamaño de petición de esta base es de 1 MiB. Las transferencias de archivos de T14 podrán definir límites propios.
+El límite de tamaño de petición de esta base es de 1 MiB. La subida de archivos eleva el límite solo en
+la petición de cada bloque, hasta `maxChunkBytes` (4 MiB por defecto); el detalle está en
+[archivos-pc.md](archivos-pc.md).
 
 ## Sesión de emparejamiento y QR
 
@@ -185,14 +196,14 @@ El QR se muestra en la pantalla de escritorio, no en la API. T06 lo dibuja como 
 - En SQLite se guarda solo el SHA-256 en hexadecimal; nunca el token en claro.
 - El token viaja en `Authorization: Bearer <token>`. No se acepta por query string ni por cookie.
 - Permisos separados: `monitor`, `files` y `cleanup`. El emparejamiento debe conceder al menos uno.
-- `GET /health`, `/telemetry`, `/history` y `/alerts/events` exigen `monitor`. Las rutas de archivos y limpieza de tareas posteriores exigirán `files` y `cleanup`.
+- `GET /health`, `/telemetry`, `/history` y `/alerts/events` exigen `monitor`. Las rutas `/files/...` exigen `files`; la limpieza, cuando se implemente en T16, exigirá `cleanup`.
 - La revocación marca el dispositivo como revocado. Cualquier petición posterior con su token recibe `401` y las conexiones WebSocket activas del dispositivo se cierran.
 - La lista de dispositivos y la revocación son operaciones locales del PC; no se exponen por la API.
 - Ni los tokens ni los códigos de emparejamiento se escriben en la auditoría ni en logs.
 
 ## SQLite y auditoría
 
-La base está en `%LOCALAPPDATA%\ControlPc\Agent\controlpc-agent.db`, en modo WAL y con `PRAGMA user_version = 3`.
+La base está en `%LOCALAPPDATA%\ControlPc\Agent\controlpc-agent.db`, en modo WAL y con `PRAGMA user_version = 4`.
 
 Tabla `devices`:
 
@@ -215,11 +226,15 @@ Tabla `audit_log`:
 | `device_id` | `TEXT NULL` | Dispositivo relacionado, si existe |
 | `detail` | `TEXT NULL` | Contexto sin secretos |
 
-Eventos actuales: `pairing_started`, `pairing_failed`, `pairing_succeeded`, `pairing_cancelled` y `device_revoked`. Un fallo de código solo se audita si la sesión activa se identifica; no se audita cada intento con un `pairingId` desconocido, para no llenar la base desde la red.
+Eventos actuales: `pairing_started`, `pairing_failed`, `pairing_succeeded`, `pairing_cancelled`, `device_revoked`, `file_root_added`, `file_root_removed`, `file_downloaded`, `file_uploaded` y `file_deleted`. Un fallo de código solo se audita si la sesión activa se identifica; no se audita cada intento con un `pairingId` desconocido, para no llenar la base desde la red.
 
 La versión 2 añade la tabla `history_buckets` para los agregados por minuto del historial. Su esquema, retención y API se describen en [historial-pc.md](historial-pc.md); la migración desde la versión 1 conserva `devices` y `audit_log`.
 
 La versión 3 añade la tabla `alert_events` para las transiciones del motor de alertas: `raised` y `cleared`, con regla, sensor, comparación, umbral, valor, fecha UTC y marca de horas de silencio. Su esquema, configuración y API se describen en [alertas-pc.md](alertas-pc.md). La migración desde v1 o v2 conserva las tablas anteriores.
+
+La versión 4 añade `file_roots` y `file_transfers` para las raíces autorizadas y el historial de
+transferencias. Las rutas de archivos, la configuración de la pestaña Archivos y los límites están en
+[archivos-pc.md](archivos-pc.md). La migración desde v1, v2 o v3 conserva las tablas anteriores.
 
 Las sesiones de emparejamiento no se guardan en SQLite porque no deben sobrevivir al cierre de la pantalla ni a un reinicio. El esquema se versiona con `PRAGMA user_version`; una base de una versión más nueva hace que el agente se niegue a usarla.
 
@@ -240,7 +255,7 @@ El nombre de host no usa el nombre del equipo ni datos personales. El identifica
 `App.xaml.cs` crea el `AgentRuntime`, la ventana principal y el icono de bandeja, y llama a `StartAsync`. El runtime:
 
 1. Crea o actualiza la base SQLite.
-2. Crea los servicios de dispositivos y emparejamiento, el historial y el hub de telemetría. El hub empieza a sondear el pipe al arrancar para alimentar el historial, aunque no haya clientes WebSocket.
+2. Crea los servicios de dispositivos y emparejamiento, el historial, el hub de telemetría y los servicios de archivos. El hub empieza a sondear el pipe al arrancar para alimentar el historial, aunque no haya clientes WebSocket.
 3. Evalúa la red y el firewall.
 4. Si la red no es válida, guarda el motivo y no inicia la API.
 5. Si es válida, carga o crea el certificado, inicia Kestrel y publica mDNS en la interfaz elegida.
@@ -269,7 +284,7 @@ ASP.NET Core y Kestrel se usan desde el framework compartido `Microsoft.AspNetCo
 
 ## Pruebas y comprobaciones
 
-El proyecto `tests/pc/DesktopAgent.Tests` reúne 106 pruebas:
+El proyecto `tests/pc/DesktopAgent.Tests` reúne 168 pruebas:
 
 - almacenamiento SQLite WAL, versión de esquema, migración desde la versión 1 y rechazo de una base más nueva;
 - certificado persistido con DPAPI, reutilización de la huella y ausencia de texto de clave privada;
@@ -279,6 +294,7 @@ El proyecto `tests/pc/DesktopAgent.Tests` reúne 106 pruebas:
 - runtime con sonda de red simulada: arranque y parada de la API, vigilancia automática, fallo cerrado, recuperación y rotación de certificado con revocación de dispositivos;
 - historial: agregados por minuto, volúmenes, retención configurable, resolución automática, consultas reducidas, migración SQLite y API autenticada con permiso `monitor`;
 - alertas: configuración y límites, motor con duración, histéresis, cooldown, horas de silencio y datos ausentes, reglas sobre volúmenes sintéticos, persistencia y API de eventos autenticada con permiso `monitor`;
+- archivos: normalización de rutas y nombres reservados, raíces autorizadas, bloqueo de reparse points, migración a v4, listado y metadatos, descargas con `Range`, subidas por bloques con reanudación, SHA-256, conflictos, cancelación, límites, transferencias aisladas por dispositivo, papelera simulada, auditoría y API autenticada con permiso `files`;
 - generación de la geometría vectorial del QR con el generador de `Net.Codecrete.QrCodeGenerator`;
 - telemetría: saludo, instantáneas, deltas, filtros de suscripción, altas y bajas de catálogo, fallo y recuperación del servicio de sensores, fallo de volúmenes, unidades, asociación de C:/D: con la temperatura de su disco y cierre de conexiones WebSocket al revocar el dispositivo;
 - WebSocket real sobre Kestrel y TLS: autenticación, permiso `monitor`, rechazo del token en la URL, transporte binario, suscripción, petición de instantánea y errores de suscripción.
@@ -292,7 +308,9 @@ dotnet build .\src\pc\ControlPc.sln -c Release --no-restore -warnaserror
 dotnet test .\src\pc\ControlPc.sln -c Release --no-build --no-restore
 ```
 
-Con T12 el total debe ser de 179 pruebas superadas: 50 de SensorService, 12 de SensorProbe, 11 de Core y 106 de DesktopAgent. Las pruebas de API usan loopback, certificados temporales y puertos efímeros; no necesitan móvil ni la red real.
+Con T14 el total debe ser de 241 pruebas superadas: 50 de SensorService, 12 de SensorProbe, 11 de Core y
+168 de DesktopAgent. Las pruebas de API usan loopback, certificados temporales y puertos efímeros; no
+necesitan móvil ni la red real.
 
 Comprobación manual realizada durante T07 en el PC de desarrollo:
 
@@ -314,5 +332,7 @@ También se comprobó en el entorno local que el `.exe` directo no encuentra el 
 
 - T08: escáner QR, fijado de certificado, Keystore y cliente Android. El detalle está en
   [android-app.md](android-app.md).
+- T15: explorador de archivos Android, descarga, subida con cola y reanudación. El contrato que consumirá
+  está en [archivos-pc.md](archivos-pc.md).
 - T18: instalador, regla de firewall limitada a perfil privado y subred local, y decisión sobre el runtime .NET.
 - T19: avisos de terceros, endurecimiento de límites y revisión final de seguridad.

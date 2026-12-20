@@ -1,6 +1,7 @@
 using System.IO;
 using ControlPc.DesktopAgent.Alerts;
 using ControlPc.DesktopAgent.Devices;
+using ControlPc.DesktopAgent.Files;
 using ControlPc.DesktopAgent.History;
 using ControlPc.DesktopAgent.Storage;
 using Microsoft.Data.Sqlite;
@@ -34,7 +35,7 @@ public sealed class AgentStorageTests
         var version = Convert.ToInt32(await versionCommand.ExecuteScalarAsync(), System.Globalization.CultureInfo.InvariantCulture);
 
         Assert.Equal("wal", journalMode, ignoreCase: true);
-        Assert.Equal(3, version);
+        Assert.Equal(4, version);
     }
 
     [Fact]
@@ -52,7 +53,7 @@ public sealed class AgentStorageTests
         {
             await connection.OpenAsync();
             await using var command = connection.CreateCommand();
-            command.CommandText = "PRAGMA user_version = 4;";
+            command.CommandText = "PRAGMA user_version = 5;";
             await command.ExecuteNonQueryAsync();
         }
 
@@ -89,6 +90,8 @@ public sealed class AgentStorageTests
             command.CommandText = """
                 DROP TABLE alert_events;
                 DROP TABLE history_buckets;
+                DROP TABLE file_transfers;
+                DROP TABLE file_roots;
                 PRAGMA user_version = 1;
                 """;
             await command.ExecuteNonQueryAsync();
@@ -132,6 +135,8 @@ public sealed class AgentStorageTests
             await using var command = connection.CreateCommand();
             command.CommandText = """
                 DROP TABLE alert_events;
+                DROP TABLE file_transfers;
+                DROP TABLE file_roots;
                 PRAGMA user_version = 2;
                 """;
             await command.ExecuteNonQueryAsync();
@@ -161,5 +166,43 @@ public sealed class AgentStorageTests
         var alertEvent = Assert.Single(events);
         Assert.Equal("cpu-high", alertEvent.RuleId);
         Assert.Equal(AlertEventKind.Raised, alertEvent.Kind);
+    }
+
+    [Fact]
+    public async Task MigratesVersion3DatabaseAndAddsFileTables()
+    {
+        using var directory = new TemporaryDirectory();
+        var databasePath = Path.Combine(directory.Path, "agent.db");
+        var storage = new AgentStorage(databasePath);
+        await storage.InitializeAsync(CancellationToken.None);
+
+        await using (var connection = new SqliteConnection(new SqliteConnectionStringBuilder
+        {
+            DataSource = databasePath
+        }.ToString()))
+        {
+            await connection.OpenAsync();
+            await using var command = connection.CreateCommand();
+            command.CommandText = """
+                DROP TABLE file_transfers;
+                DROP TABLE file_roots;
+                PRAGMA user_version = 3;
+                """;
+            await command.ExecuteNonQueryAsync();
+        }
+
+        var reopenedStorage = new AgentStorage(databasePath);
+        await reopenedStorage.InitializeAsync(CancellationToken.None);
+        var root = new AuthorizedRoot(
+            "root-1",
+            "Descargas",
+            directory.Path,
+            new DateTimeOffset(2026, 12, 15, 12, 0, 0, TimeSpan.Zero));
+        var added = await reopenedStorage.AddFileRootAsync(root, CancellationToken.None);
+        var roots = await reopenedStorage.ListFileRootsAsync(CancellationToken.None);
+
+        Assert.True(added);
+        var saved = Assert.Single(roots);
+        Assert.Equal("Descargas", saved.Name);
     }
 }

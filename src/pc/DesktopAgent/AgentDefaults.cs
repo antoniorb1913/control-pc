@@ -30,4 +30,18 @@ internal static class AgentDefaults
     public static string HistoryPath => $"{ApiBasePath}/history";
 
     public static string AlertsEventsPath => $"{ApiBasePath}/alerts/events";
+
+    public static string FileRootsPath => $"{ApiBasePath}/files/roots";
+
+    public static string FileRootEntriesPath => $"{FileRootsPath}/{{rootId}}/entries";
+
+    public static string FileRootMetadataPath => $"{FileRootsPath}/{{rootId}}/metadata";
+
+    public static string FileRootContentPath => $"{FileRootsPath}/{{rootId}}/content";
+
+    public static string FileUploadsPath => $"{ApiBasePath}/files/uploads";
+
+    public static string FileUploadPath => $"{FileUploadsPath}/{{uploadId}}";
+
+    public static string FileTransfersPath => $"{ApiBasePath}/files/transfers";
 }

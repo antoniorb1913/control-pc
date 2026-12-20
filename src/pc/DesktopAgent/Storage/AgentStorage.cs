@@ -7,7 +7,7 @@ namespace ControlPc.DesktopAgent.Storage;
 
 internal sealed partial class AgentStorage
 {
-    private const int CurrentSchemaVersion = 3;
+    private const int CurrentSchemaVersion = 4;
 
     private readonly string _connectionString;
 
@@ -69,6 +69,11 @@ internal sealed partial class AgentStorage
         if (version < 3)
         {
             await ApplyVersion3Async(connection, transaction, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (version < 4)
+        {
+            await ApplyVersion4Async(connection, transaction, cancellationToken).ConfigureAwait(false);
         }
 
         await SetSchemaVersionAsync(connection, transaction, CurrentSchemaVersion, cancellationToken).ConfigureAwait(false);

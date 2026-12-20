@@ -1,8 +1,10 @@
+using System.Diagnostics;
 using System.IO;
 using System.Net;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using ControlPc.DesktopAgent.Devices;
+using ControlPc.DesktopAgent.Files;
 using ControlPc.DesktopAgent.Pairing;
 using ControlPc.DesktopAgent.Storage;
 
@@ -58,12 +60,66 @@ internal sealed class TemporaryDirectory : IDisposable
     }
 }
 
+internal sealed class FakeRecycleBin : IRecycleBin
+{
+    public List<string> DeletedPaths { get; } = [];
+
+    public bool Succeeds { get; set; } = true;
+
+    public bool DeleteToRecycleBin(string fullPath)
+    {
+        DeletedPaths.Add(fullPath);
+        return Succeeds;
+    }
+}
+
 internal static class TestCertificate
 {
     public static string Fingerprint(X509Certificate2 certificate)
     {
         ArgumentNullException.ThrowIfNull(certificate);
         return Convert.ToHexStringLower(SHA256.HashData(certificate.RawData));
+    }
+}
+
+internal static class TestJunctions
+{
+    public static bool TryCreate(string linkPath, string targetPath)
+    {
+        var startInfo = new ProcessStartInfo("cmd.exe")
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+        startInfo.ArgumentList.Add("/c");
+        startInfo.ArgumentList.Add("mklink");
+        startInfo.ArgumentList.Add("/J");
+        startInfo.ArgumentList.Add(linkPath);
+        startInfo.ArgumentList.Add(targetPath);
+
+        try
+        {
+            using var process = Process.Start(startInfo);
+
+            if (process is null)
+            {
+                return false;
+            }
+
+            if (!process.WaitForExit(5000))
+            {
+                process.Kill();
+                return false;
+            }
+
+            return process.ExitCode == 0;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            return false;
+        }
     }
 }
 

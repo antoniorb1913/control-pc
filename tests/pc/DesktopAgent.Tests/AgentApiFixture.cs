@@ -3,6 +3,7 @@ using System.Net.Http;
 using ControlPc.DesktopAgent.Alerts;
 using ControlPc.DesktopAgent.Api;
 using ControlPc.DesktopAgent.Devices;
+using ControlPc.DesktopAgent.Files;
 using ControlPc.DesktopAgent.History;
 using ControlPc.DesktopAgent.Pairing;
 using ControlPc.DesktopAgent.Security;
@@ -28,6 +29,8 @@ internal sealed class AgentApiFixture : IAsyncDisposable
         FakeLogicalVolumeSource telemetryVolumes,
         TelemetryHub telemetryHub,
         AgentCertificate certificate,
+        FileServices files,
+        FakeRecycleBin recycleBin,
         AgentApiServer server,
         HttpClientHandler handler,
         HttpClient client,
@@ -38,6 +41,8 @@ internal sealed class AgentApiFixture : IAsyncDisposable
         Time = time;
         Devices = devices;
         History = history;
+        Files = files;
+        RecycleBin = recycleBin;
         Pairing = pairing;
         TelemetrySource = telemetrySource;
         TelemetryVolumes = telemetryVolumes;
@@ -55,6 +60,12 @@ internal sealed class AgentApiFixture : IAsyncDisposable
 
     public HistoryQueryService History { get; }
 
+    public FileServices Files { get; }
+
+    public FakeRecycleBin RecycleBin { get; }
+
+    public string WorkingDirectory => _directory.Path;
+
     public PairingManager Pairing { get; }
 
     public FakeTelemetrySource TelemetrySource { get; }
@@ -71,7 +82,7 @@ internal sealed class AgentApiFixture : IAsyncDisposable
 
     public AgentEndpoint Endpoint { get; }
 
-    public static async Task<AgentApiFixture> CreateAsync()
+    public static async Task<AgentApiFixture> CreateAsync(FileTransferOptions? fileOptions = null)
     {
         var directory = new TemporaryDirectory();
         var handler = new HttpClientHandler();
@@ -89,6 +100,8 @@ internal sealed class AgentApiFixture : IAsyncDisposable
             var devices = new DeviceService(storage, time);
             var history = new HistoryQueryService(storage, time);
             var alerts = new AlertQueryService(storage);
+            var recycleBin = new FakeRecycleBin();
+            var files = new FileServices(storage, time, fileOptions, recycleBin);
             pairing = new PairingManager(devices, time);
             var telemetrySource = new FakeTelemetrySource();
             var telemetryVolumes = new FakeLogicalVolumeSource();
@@ -109,7 +122,8 @@ internal sealed class AgentApiFixture : IAsyncDisposable
                 devices,
                 telemetryHub,
                 history,
-                alerts);
+                alerts,
+                files);
             var baseAddress = await server.StartAsync(CancellationToken.None).ConfigureAwait(false);
             var expectedFingerprint = certificate.FingerprintSha256;
 
@@ -138,6 +152,8 @@ internal sealed class AgentApiFixture : IAsyncDisposable
                 telemetryVolumes,
                 telemetryHub,
                 certificate,
+                files,
+                recycleBin,
                 server,
                 handler,
                 client,

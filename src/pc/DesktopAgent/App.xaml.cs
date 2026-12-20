@@ -35,7 +35,11 @@ public partial class App : Application
             var runtime =
                 new AgentRuntime(historyOptions: historyOptions, alertOptions: alertOptions);
             _runtime = runtime;
-            var viewModel = new MainViewModel(runtime, new WpfDialogService(), new SensorStatusService());
+            var viewModel = new MainViewModel(
+                runtime,
+                new WpfDialogService(),
+                new SensorStatusService(),
+                new WpfFolderPicker());
             _viewModel = viewModel;
             _window = new MainWindow(viewModel);
             _window.HiddenToTray += OnWindowHiddenToTray;

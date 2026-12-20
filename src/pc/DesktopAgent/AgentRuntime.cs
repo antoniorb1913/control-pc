@@ -3,6 +3,7 @@ using ControlPc.Core;
 using ControlPc.DesktopAgent.Alerts;
 using ControlPc.DesktopAgent.Api;
 using ControlPc.DesktopAgent.Devices;
+using ControlPc.DesktopAgent.Files;
 using ControlPc.DesktopAgent.History;
 using ControlPc.DesktopAgent.Network;
 using ControlPc.DesktopAgent.Pairing;
@@ -34,6 +35,7 @@ internal sealed class AgentRuntime : IAsyncDisposable
     private HistoryQueryService? _historyQuery;
     private AlertEngine? _alertEngine;
     private AlertQueryService? _alertQuery;
+    private FileServices? _files;
     private AgentMdnsAdvertiser? _mdns;
     private AgentNetworkEvaluation? _network;
     private AgentEndpoint? _endpoint;
@@ -266,6 +268,21 @@ internal sealed class AgentRuntime : IAsyncDisposable
         return await devices.RevokeAsync(deviceId, cancellationToken).ConfigureAwait(false);
     }
 
+    public async Task<IReadOnlyList<AuthorizedRoot>> ListFileRootsAsync(CancellationToken cancellationToken)
+    {
+        return await RequireFiles().Roots.ListAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<AuthorizedRoot> AddFileRootAsync(string selectedPath, CancellationToken cancellationToken)
+    {
+        return await RequireFiles().Roots.AddAsync(selectedPath, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<bool> RemoveFileRootAsync(string id, CancellationToken cancellationToken)
+    {
+        return await RequireFiles().Roots.RemoveAsync(id, cancellationToken).ConfigureAwait(false);
+    }
+
     public async Task StopAsync(CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
@@ -311,6 +328,7 @@ internal sealed class AgentRuntime : IAsyncDisposable
             var alertEngine = _alertEngine;
             _alertEngine = null;
             _alertQuery = null;
+            _files = null;
 
             try
             {
@@ -366,6 +384,7 @@ internal sealed class AgentRuntime : IAsyncDisposable
         _historyQuery = new HistoryQueryService(storage, _timeProvider);
         _alertEngine = new AlertEngine(storage, _alertOptions, _timeProvider);
         _alertQuery = new AlertQueryService(storage);
+        _files = new FileServices(storage, _timeProvider);
         _telemetry = new TelemetryHub(
             new SensorPipeTelemetrySource(),
             new WindowsLogicalVolumeSource(_timeProvider),
@@ -444,7 +463,8 @@ internal sealed class AgentRuntime : IAsyncDisposable
                 _devices!,
                 telemetry,
                 _historyQuery!,
-                _alertQuery!);
+                _alertQuery!,
+                _files!);
             var baseAddress = await api.StartAsync(cancellationToken).ConfigureAwait(false);
             _api = api;
             _endpoint = new AgentEndpoint(listenAddress, baseAddress.Port, certificate.FingerprintSha256);
@@ -717,4 +737,9 @@ internal sealed class AgentRuntime : IAsyncDisposable
         bool IsApiRunning,
         bool IsMdnsRunning,
         string? CertificateFingerprint);
+
+    private FileServices RequireFiles()
+    {
+        return _files ?? throw new InvalidOperationException("El agente todavía no está iniciado.");
+    }
 }
