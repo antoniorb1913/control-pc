@@ -35,6 +35,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         Devices = new DevicesViewModel(runtime, dialogService);
         Network = new NetworkViewModel(runtime, dialogService);
         Files = new FilesViewModel(runtime, dialogService, folderPicker);
+        Cleanup = new CleanupViewModel(runtime, dialogService);
 
         _runtime.StatusChanged += OnRuntimeStatusChanged;
     }
@@ -48,6 +49,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     public NetworkViewModel Network { get; }
 
     public FilesViewModel Files { get; }
+
+    public CleanupViewModel Cleanup { get; }
 
     public bool IsReady
     {
@@ -211,6 +214,9 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                 break;
             case MainPage.Files:
                 await Files.ActivateAsync().ConfigureAwait(true);
+                break;
+            case MainPage.Cleanup:
+                await Cleanup.ActivateAsync().ConfigureAwait(true);
                 break;
         }
     }

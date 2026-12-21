@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http;
 using ControlPc.DesktopAgent.Alerts;
 using ControlPc.DesktopAgent.Api;
+using ControlPc.DesktopAgent.Cleanup;
 using ControlPc.DesktopAgent.Devices;
 using ControlPc.DesktopAgent.Files;
 using ControlPc.DesktopAgent.History;
@@ -31,6 +32,10 @@ internal sealed class AgentApiFixture : IAsyncDisposable
         AgentCertificate certificate,
         FileServices files,
         FakeRecycleBin recycleBin,
+        CleanupService cleanup,
+        CleanupPaths cleanupPaths,
+        FakeRecycleBinMaintenance cleanupRecycleBin,
+        FakeWindowsTempCleanup cleanupWindowsTemp,
         AgentApiServer server,
         HttpClientHandler handler,
         HttpClient client,
@@ -43,6 +48,10 @@ internal sealed class AgentApiFixture : IAsyncDisposable
         History = history;
         Files = files;
         RecycleBin = recycleBin;
+        Cleanup = cleanup;
+        CleanupPaths = cleanupPaths;
+        CleanupRecycleBin = cleanupRecycleBin;
+        CleanupWindowsTemp = cleanupWindowsTemp;
         Pairing = pairing;
         TelemetrySource = telemetrySource;
         TelemetryVolumes = telemetryVolumes;
@@ -63,6 +72,14 @@ internal sealed class AgentApiFixture : IAsyncDisposable
     public FileServices Files { get; }
 
     public FakeRecycleBin RecycleBin { get; }
+
+    public CleanupService Cleanup { get; }
+
+    public CleanupPaths CleanupPaths { get; }
+
+    public FakeRecycleBinMaintenance CleanupRecycleBin { get; }
+
+    public FakeWindowsTempCleanup CleanupWindowsTemp { get; }
 
     public string WorkingDirectory => _directory.Path;
 
@@ -102,6 +119,19 @@ internal sealed class AgentApiFixture : IAsyncDisposable
             var alerts = new AlertQueryService(storage);
             var recycleBin = new FakeRecycleBin();
             var files = new FileServices(storage, time, fileOptions, recycleBin);
+            var downloadsPath = Path.Combine(directory.Path, "Downloads");
+            var userTempPath = Path.Combine(directory.Path, "UserTemp");
+            Directory.CreateDirectory(downloadsPath);
+            Directory.CreateDirectory(userTempPath);
+            var cleanupPaths = new CleanupPaths(downloadsPath, userTempPath);
+            var cleanupRecycleBin = new FakeRecycleBinMaintenance();
+            var cleanupWindowsTemp = new FakeWindowsTempCleanup();
+            var cleanup = new CleanupService(
+                storage,
+                time,
+                cleanupPaths,
+                cleanupRecycleBin,
+                cleanupWindowsTemp);
             pairing = new PairingManager(devices, time);
             var telemetrySource = new FakeTelemetrySource();
             var telemetryVolumes = new FakeLogicalVolumeSource();
@@ -123,7 +153,8 @@ internal sealed class AgentApiFixture : IAsyncDisposable
                 telemetryHub,
                 history,
                 alerts,
-                files);
+                files,
+                cleanup);
             var baseAddress = await server.StartAsync(CancellationToken.None).ConfigureAwait(false);
             var expectedFingerprint = certificate.FingerprintSha256;
 
@@ -154,6 +185,10 @@ internal sealed class AgentApiFixture : IAsyncDisposable
                 certificate,
                 files,
                 recycleBin,
+                cleanup,
+                cleanupPaths,
+                cleanupRecycleBin,
+                cleanupWindowsTemp,
                 server,
                 handler,
                 client,

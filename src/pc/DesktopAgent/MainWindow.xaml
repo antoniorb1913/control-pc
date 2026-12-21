@@ -80,6 +80,9 @@
                 <TabItem Header="Archivos">
                     <views:FilesView DataContext="{Binding Files}" />
                 </TabItem>
+                <TabItem Header="Limpieza">
+                    <views:CleanupView DataContext="{Binding Cleanup}" />
+                </TabItem>
             </TabControl>
 
             <Border Background="{StaticResource SurfaceBrush}"

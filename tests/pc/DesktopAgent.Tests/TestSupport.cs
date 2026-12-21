@@ -3,6 +3,7 @@ using System.IO;
 using System.Net;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using ControlPc.DesktopAgent.Cleanup;
 using ControlPc.DesktopAgent.Devices;
 using ControlPc.DesktopAgent.Files;
 using ControlPc.DesktopAgent.Pairing;
@@ -70,6 +71,68 @@ internal sealed class FakeRecycleBin : IRecycleBin
     {
         DeletedPaths.Add(fullPath);
         return Succeeds;
+    }
+}
+
+internal sealed class FakeRecycleBinMaintenance : IRecycleBinMaintenance
+{
+    public RecycleBinStats Stats { get; set; } = new(0, 0);
+
+    public RecycleBinEmptyOutcome EmptyOutcome { get; set; } = new(true, 0, 0, 0, 0, null);
+
+    public Exception? QueryFailure { get; set; }
+
+    public Exception? EmptyFailure { get; set; }
+
+    public int QueryCalls { get; private set; }
+
+    public int EmptyCalls { get; private set; }
+
+    public RecycleBinStats Query()
+    {
+        QueryCalls++;
+
+        if (QueryFailure is not null)
+        {
+            throw QueryFailure;
+        }
+
+        return Stats;
+    }
+
+    public RecycleBinEmptyOutcome Empty()
+    {
+        EmptyCalls++;
+
+        if (EmptyFailure is not null)
+        {
+            throw EmptyFailure;
+        }
+
+        return EmptyOutcome;
+    }
+}
+
+internal sealed class FakeWindowsTempCleanup : IWindowsTempCleanup
+{
+    public WindowsTempPreview PreviewResult { get; set; } = new(true, 0, 0, null);
+
+    public WindowsTempCleanupOutcome CleanOutcome { get; set; } = new(true, true, 0, 0, 0, 0, null);
+
+    public int PreviewCalls { get; private set; }
+
+    public int CleanCalls { get; private set; }
+
+    public Task<WindowsTempPreview> PreviewAsync(CancellationToken cancellationToken)
+    {
+        PreviewCalls++;
+        return Task.FromResult(PreviewResult);
+    }
+
+    public Task<WindowsTempCleanupOutcome> CleanAsync(CancellationToken cancellationToken)
+    {
+        CleanCalls++;
+        return Task.FromResult(CleanOutcome);
     }
 }
 

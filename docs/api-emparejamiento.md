@@ -196,7 +196,7 @@ El QR se muestra en la pantalla de escritorio, no en la API. T06 lo dibuja como 
 - En SQLite se guarda solo el SHA-256 en hexadecimal; nunca el token en claro.
 - El token viaja en `Authorization: Bearer <token>`. No se acepta por query string ni por cookie.
 - Permisos separados: `monitor`, `files` y `cleanup`. El emparejamiento debe conceder al menos uno.
-- `GET /health`, `/telemetry`, `/history` y `/alerts/events` exigen `monitor`. Las rutas `/files/...` exigen `files`; la limpieza, cuando se implemente en T16, exigirá `cleanup`.
+- `GET /health`, `/telemetry`, `/history` y `/alerts/events` exigen `monitor`. Las rutas `/files/...` exigen `files` y las rutas `/cleanup/...` exigen `cleanup`. El flujo de limpieza está en [limpieza-pc.md](limpieza-pc.md).
 - La revocación marca el dispositivo como revocado. Cualquier petición posterior con su token recibe `401` y las conexiones WebSocket activas del dispositivo se cierran.
 - La lista de dispositivos y la revocación son operaciones locales del PC; no se exponen por la API.
 - Ni los tokens ni los códigos de emparejamiento se escriben en la auditoría ni en logs.
@@ -226,7 +226,7 @@ Tabla `audit_log`:
 | `device_id` | `TEXT NULL` | Dispositivo relacionado, si existe |
 | `detail` | `TEXT NULL` | Contexto sin secretos |
 
-Eventos actuales: `pairing_started`, `pairing_failed`, `pairing_succeeded`, `pairing_cancelled`, `device_revoked`, `file_root_added`, `file_root_removed`, `file_downloaded`, `file_uploaded` y `file_deleted`. Un fallo de código solo se audita si la sesión activa se identifica; no se audita cada intento con un `pairingId` desconocido, para no llenar la base desde la red.
+Eventos actuales: `pairing_started`, `pairing_failed`, `pairing_succeeded`, `pairing_cancelled`, `device_revoked`, `file_root_added`, `file_root_removed`, `file_downloaded`, `file_uploaded`, `file_deleted` y `cleanup_completed`. Un fallo de código solo se audita si la sesión activa se identifica; no se audita cada intento con un `pairingId` desconocido, para no llenar la base desde la red.
 
 La versión 2 añade la tabla `history_buckets` para los agregados por minuto del historial. Su esquema, retención y API se describen en [historial-pc.md](historial-pc.md); la migración desde la versión 1 conserva `devices` y `audit_log`.
 
@@ -295,6 +295,7 @@ El proyecto `tests/pc/DesktopAgent.Tests` reúne 170 pruebas:
 - historial: agregados por minuto, volúmenes, retención configurable, resolución automática, consultas reducidas, migración SQLite y API autenticada con permiso `monitor`;
 - alertas: configuración y límites, motor con duración, histéresis, cooldown, horas de silencio y datos ausentes, reglas sobre volúmenes sintéticos, persistencia y API de eventos autenticada con permiso `monitor`;
 - archivos: normalización de rutas y nombres reservados, raíces autorizadas, bloqueo de reparse points, migración a v4, listado y metadatos, descargas con `Range`, subidas por bloques con reanudación, SHA-256, conflictos, cancelación, límites, transferencias aisladas por dispositivo, borrado individual y total del historial terminado, papelera simulada, auditoría y API autenticada con permiso `files`;
+- limpieza: categorías fijas, recuento y borrado sin seguir enlaces, omisión de bloqueados, papelera simulada, aislamiento y caducidad de la confirmación, aislamiento por dispositivo, ayudante simulado, errores de la API y auditoría con `cleanup_completed`;
 - generación de la geometría vectorial del QR con el generador de `Net.Codecrete.QrCodeGenerator`;
 - telemetría: saludo, instantáneas, deltas, filtros de suscripción, altas y bajas de catálogo, fallo y recuperación del servicio de sensores, fallo de volúmenes, unidades, asociación de C:/D: con la temperatura de su disco y cierre de conexiones WebSocket al revocar el dispositivo;
 - WebSocket real sobre Kestrel y TLS: autenticación, permiso `monitor`, rechazo del token en la URL, transporte binario, suscripción, petición de instantánea y errores de suscripción.
@@ -308,8 +309,8 @@ dotnet build .\src\pc\ControlPc.sln -c Release --no-restore -warnaserror
 dotnet test .\src\pc\ControlPc.sln -c Release --no-build --no-restore
 ```
 
-Tras T23, el total es de 243 pruebas superadas: 50 de SensorService, 12 de SensorProbe, 11 de Core y
-170 de DesktopAgent. Las pruebas de API usan loopback, certificados temporales y puertos efímeros; no
+Tras T16, el total es de 261 pruebas superadas: 50 de SensorService, 12 de SensorProbe, 11 de Core y
+188 de DesktopAgent. Las pruebas de API usan loopback, certificados temporales y puertos efímeros; no
 necesitan móvil ni la red real.
 
 Comprobación manual realizada durante T07 en el PC de desarrollo:
@@ -338,5 +339,7 @@ También se comprobó en el entorno local que el `.exe` directo no encuentra el 
 - T23: pestañas y navegador compacto en Transferencias Android, y borrado del historial terminado. El
   detalle está en [archivos-android.md](archivos-android.md) y el contrato en
   [archivos-pc.md](archivos-pc.md).
+- T16: motor de limpieza del PC con vista previa, confirmación, categorías fijas y ayudante elevado para
+  Windows Temp. El contrato está en [limpieza-pc.md](limpieza-pc.md).
 - T18: instalador, regla de firewall limitada a perfil privado y subred local, y decisión sobre el runtime .NET.
 - T19: avisos de terceros, endurecimiento de límites y revisión final de seguridad.

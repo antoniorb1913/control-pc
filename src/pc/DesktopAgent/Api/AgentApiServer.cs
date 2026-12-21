@@ -4,6 +4,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using ControlPc.Core;
 using ControlPc.DesktopAgent.Alerts;
+using ControlPc.DesktopAgent.Cleanup;
 using ControlPc.DesktopAgent.Devices;
 using ControlPc.DesktopAgent.Files;
 using ControlPc.DesktopAgent.History;
@@ -34,6 +35,7 @@ internal sealed class AgentApiServer : IAsyncDisposable
     private readonly HistoryQueryService _history;
     private readonly AlertQueryService _alerts;
     private readonly FileServices _files;
+    private readonly CleanupService _cleanup;
     private WebApplication? _application;
     private bool _disposed;
 
@@ -46,7 +48,8 @@ internal sealed class AgentApiServer : IAsyncDisposable
         TelemetryHub telemetry,
         HistoryQueryService history,
         AlertQueryService alerts,
-        FileServices files)
+        FileServices files,
+        CleanupService cleanup)
     {
         ArgumentNullException.ThrowIfNull(address);
         ArgumentOutOfRangeException.ThrowIfLessThan(port, 0);
@@ -58,6 +61,7 @@ internal sealed class AgentApiServer : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(history);
         ArgumentNullException.ThrowIfNull(alerts);
         ArgumentNullException.ThrowIfNull(files);
+        ArgumentNullException.ThrowIfNull(cleanup);
 
         _address = address;
         _port = port;
@@ -68,6 +72,7 @@ internal sealed class AgentApiServer : IAsyncDisposable
         _history = history;
         _alerts = alerts;
         _files = files;
+        _cleanup = cleanup;
     }
 
     public Uri? BaseAddress { get; private set; }
@@ -119,7 +124,7 @@ internal sealed class AgentApiServer : IAsyncDisposable
         });
 
         MapPairingEndpoints(application);
-        MapAuthenticatedEndpoints(application, _telemetry, _history, _alerts, _files);
+        MapAuthenticatedEndpoints(application, _telemetry, _history, _alerts, _files, _cleanup);
 
         try
         {
@@ -223,7 +228,8 @@ internal sealed class AgentApiServer : IAsyncDisposable
         TelemetryHub telemetry,
         HistoryQueryService history,
         AlertQueryService alerts,
-        FileServices files)
+        FileServices files,
+        CleanupService cleanup)
     {
         application.MapGet(AgentDefaults.HealthPath, (HttpContext context) =>
         {
@@ -270,6 +276,7 @@ internal sealed class AgentApiServer : IAsyncDisposable
             (HttpContext context) => AlertEventsEndpoint.HandleAsync(context, alerts));
 
         FilesApi.Map(application, files);
+        CleanupApi.Map(application, cleanup);
     }
 
     private static async Task<PairingCompleteRequest?> ReadPairingRequestAsync(

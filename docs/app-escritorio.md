@@ -3,7 +3,7 @@
 Estado: interfaz WPF implementada en T06. El cliente Android que escanea el QR se implementó en T08 y se
 validó en un móvil real con Android 15.
 
-El agente de escritorio es la aplicación Windows que el usuario abre para ver el estado del PC, emparejar un móvil, gestionar los dispositivos autorizados, comprobar la red y autorizar carpetas para archivos. Corre con permisos normales y la API solo escucha en una interfaz local privada. Desde T12 incluye el motor de alertas del PC; su configuración y su API están en [alertas-pc.md](alertas-pc.md). Desde T14 permite autorizar y retirar carpetas para la API de archivos; el contrato está en [archivos-pc.md](archivos-pc.md).
+El agente de escritorio es la aplicación Windows que el usuario abre para ver el estado del PC, emparejar un móvil, gestionar los dispositivos autorizados, comprobar la red, autorizar carpetas para archivos y revisar la limpieza. Corre con permisos normales y la API solo escucha en una interfaz local privada. Desde T12 incluye el motor de alertas del PC; su configuración y su API están en [alertas-pc.md](alertas-pc.md). Desde T14 permite autorizar y retirar carpetas para la API de archivos; el contrato está en [archivos-pc.md](archivos-pc.md). Desde T16 incluye la pestaña Limpieza y el contrato de la limpieza está en [limpieza-pc.md](limpieza-pc.md).
 
 ## Arranque y bandeja
 
@@ -65,6 +65,13 @@ dotnet run --project .\src\pc\DesktopAgent\ControlPc.DesktopAgent.csproj -c Rele
 - Incluye estados de carga, lista vacía, error y mensaje de confirmación. La API exige el permiso `files` para todas sus rutas.
 - La pestaña no lee ni descarga archivos; solo gestiona las raíces. Las pruebas de listado, descarga, subida, borrado e historial están cubiertas por las pruebas de API con Kestrel real.
 
+### Limpieza
+
+- Lista las cuatro categorías fijas: papelera de reciclaje, Descargas, temporales del usuario y temporales de Windows. Cada una muestra su tamaño y número de archivos; si no está disponible aparece desactivada con el motivo.
+- **Actualizar** consulta una vista previa nueva. **Limpiar seleccionadas** pide confirmación y avisa de que la eliminación es permanente, de que las carpetas raíz se conservan y de que los archivos en uso se omitirán.
+- Al terminar muestra los archivos y bytes eliminados, los omitidos y los errores por categoría. No borra archivos si no hubo confirmación en la ventana.
+- Los temporales de Windows necesitan el ayudante elevado de limpieza. Si no está en ejecución, esa categoría aparece no disponible y el resto sigue funcionando.
+
 ## Vigilancia de red y certificado
 
 El runtime evalúa la red y el firewall al arrancar y cada cinco segundos mientras la aplicación está abierta:
@@ -79,10 +86,12 @@ El runtime evalúa la red y el firewall al arrancar y cada cinco segundos mientr
 
 - `src/pc/DesktopAgent/AgentRuntime.cs`: ciclo de vida de la API, certificado, mDNS, dispositivos, red y vigilante.
 - `src/pc/DesktopAgent/Files`: raíces autorizadas, resolución segura de rutas, catálogo, descarga con `Range`, subida reanudable, papelera de reciclaje y auditoría de archivos.
+- `src/pc/DesktopAgent/Cleanup`: categorías fijas, vista previa, confirmación, limpieza de Descargas y temporales del usuario, papelera y cliente del ayudante de Windows Temp.
+- `src/pc/CleanupHelper`: ayudante elevado, sin red, que solo limpia `%SystemRoot%\Temp` a través de un named pipe local.
 - `src/pc/DesktopAgent/App.xaml` y `App.xaml.cs`: recursos visuales, arranque, bandeja y cierre ordenado.
 - `src/pc/DesktopAgent/MainWindow.xaml` y `MainWindow.xaml.cs`: ventana principal, pestañas y comportamiento de ocultar/minimizar.
 - `src/pc/DesktopAgent/Ui/ViewModels`: estado de cada pestaña, comandos y refresco.
-- `src/pc/DesktopAgent/Ui/Views`: interfaz XAML de Estado, Emparejar, Dispositivos, Red y Archivos.
+- `src/pc/DesktopAgent/Ui/Views`: interfaz XAML de Estado, Emparejar, Dispositivos, Red, Archivos y Limpieza.
 - `src/pc/DesktopAgent/Ui/Services`: QR vectorial, estado del servicio de sensores, selector de carpetas, diálogos y bandeja.
 - `src/pc/DesktopAgent/Alerts`: configuración, motor y consulta de eventos de alerta.
 
@@ -98,8 +107,9 @@ dotnet build .\src\pc\ControlPc.sln -c Release --no-restore -warnaserror
 dotnet test .\src\pc\ControlPc.sln -c Release --no-build --no-restore
 ```
 
-Tras T23, las pruebas del PC pasan a 243: 50 de SensorService, 12 de SensorProbe, 11 de Core y 170 de
-DesktopAgent.
+Tras T16, las pruebas del PC pasan a 261: 50 de SensorService, 12 de SensorProbe, 11 de Core y 188 de
+DesktopAgent. La pestaña Limpieza y el ayudante elevado se validaron a mano el 2026-12-21; el resto del motor
+y la API tienen pruebas automáticas.
 
 ## Límites conocidos
 
@@ -107,4 +117,6 @@ DesktopAgent.
   el detalle de la app está en [android-app.md](android-app.md).
 - La regla de firewall restringida al perfil privado y a la subred local se añade en T18. T06 sigue exigiendo que el firewall esté activado, pero no crea reglas.
 - El agente no se inicia con Windows ni se instala como servicio; eso corresponde a T18.
+- El ayudante de limpieza de T16 no se instala automáticamente; mientras T18 no lo haga, para limpiar los
+  temporales de Windows hay que iniciarlo a mano con permisos de administrador.
 - No se exportan diagnósticos ni registros desde la interfaz en esta tarea.

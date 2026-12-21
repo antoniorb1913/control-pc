@@ -2,6 +2,7 @@ using System.Net.Sockets;
 using ControlPc.Core;
 using ControlPc.DesktopAgent.Alerts;
 using ControlPc.DesktopAgent.Api;
+using ControlPc.DesktopAgent.Cleanup;
 using ControlPc.DesktopAgent.Devices;
 using ControlPc.DesktopAgent.Files;
 using ControlPc.DesktopAgent.History;
@@ -36,6 +37,7 @@ internal sealed class AgentRuntime : IAsyncDisposable
     private AlertEngine? _alertEngine;
     private AlertQueryService? _alertQuery;
     private FileServices? _files;
+    private CleanupService? _cleanup;
     private AgentMdnsAdvertiser? _mdns;
     private AgentNetworkEvaluation? _network;
     private AgentEndpoint? _endpoint;
@@ -283,6 +285,18 @@ internal sealed class AgentRuntime : IAsyncDisposable
         return await RequireFiles().Roots.RemoveAsync(id, cancellationToken).ConfigureAwait(false);
     }
 
+    public async Task<CleanupPreview> PreviewCleanupAsync(CancellationToken cancellationToken)
+    {
+        return await RequireCleanup().PreviewAsync(null, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<CleanupExecutionResult> ExecuteCleanupAsync(
+        CleanupExecutionRequest request,
+        CancellationToken cancellationToken)
+    {
+        return await RequireCleanup().ExecuteAsync(null, request, cancellationToken).ConfigureAwait(false);
+    }
+
     public async Task StopAsync(CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
@@ -329,6 +343,7 @@ internal sealed class AgentRuntime : IAsyncDisposable
             _alertEngine = null;
             _alertQuery = null;
             _files = null;
+            _cleanup = null;
 
             try
             {
@@ -385,6 +400,7 @@ internal sealed class AgentRuntime : IAsyncDisposable
         _alertEngine = new AlertEngine(storage, _alertOptions, _timeProvider);
         _alertQuery = new AlertQueryService(storage);
         _files = new FileServices(storage, _timeProvider);
+        _cleanup = new CleanupService(storage, _timeProvider);
         _telemetry = new TelemetryHub(
             new SensorPipeTelemetrySource(),
             new WindowsLogicalVolumeSource(_timeProvider),
@@ -464,7 +480,8 @@ internal sealed class AgentRuntime : IAsyncDisposable
                 telemetry,
                 _historyQuery!,
                 _alertQuery!,
-                _files!);
+                _files!,
+                _cleanup!);
             var baseAddress = await api.StartAsync(cancellationToken).ConfigureAwait(false);
             _api = api;
             _endpoint = new AgentEndpoint(listenAddress, baseAddress.Port, certificate.FingerprintSha256);
@@ -741,5 +758,10 @@ internal sealed class AgentRuntime : IAsyncDisposable
     private FileServices RequireFiles()
     {
         return _files ?? throw new InvalidOperationException("El agente todavía no está iniciado.");
+    }
+
+    private CleanupService RequireCleanup()
+    {
+        return _cleanup ?? throw new InvalidOperationException("El agente todavía no está iniciado.");
     }
 }
