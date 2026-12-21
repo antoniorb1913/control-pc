@@ -44,12 +44,14 @@ import androidx.compose.ui.unit.dp
 import io.github.antoniorb1913.controlpc.R
 import io.github.antoniorb1913.controlpc.dashboard.DashboardTemperaturePreview
 import io.github.antoniorb1913.controlpc.dashboard.dashboardTemperaturePreview
+import io.github.antoniorb1913.controlpc.files.FilesUiState
 import io.github.antoniorb1913.controlpc.telemetry.TelemetryConnectionState
 import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
 
 @Composable
 internal fun DashboardScreen(
     state: ControlPcUiState,
+    filesState: FilesUiState,
     onOpenMonitoring: () -> Unit,
     onOpenTransfers: () -> Unit,
     onOpenCleanup: () -> Unit,
@@ -89,6 +91,7 @@ internal fun DashboardScreen(
                     modifier = Modifier.fillMaxWidth().weight(1f),
                     preview = preview,
                     live = live,
+                    filesState = filesState,
                     onOpenMonitoring = onOpenMonitoring,
                     onOpenTransfers = onOpenTransfers,
                     onOpenCleanup = onOpenCleanup,
@@ -270,6 +273,7 @@ private fun DashboardSections(
     modifier: Modifier = Modifier,
     preview: DashboardTemperaturePreview,
     live: Boolean,
+    filesState: FilesUiState,
     onOpenMonitoring: () -> Unit,
     onOpenTransfers: () -> Unit,
     onOpenCleanup: () -> Unit,
@@ -297,6 +301,7 @@ private fun DashboardSections(
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                     TransfersSectionCard(
+                        filesState = filesState,
                         onClick = onOpenTransfers,
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
@@ -318,6 +323,7 @@ private fun DashboardSections(
                     modifier = Modifier.fillMaxWidth().height(STACKED_CARD_HEIGHT),
                 )
                 TransfersSectionCard(
+                    filesState = filesState,
                     onClick = onOpenTransfers,
                     modifier = Modifier.fillMaxWidth().height(STACKED_CARD_HEIGHT),
                 )

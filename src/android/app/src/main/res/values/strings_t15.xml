@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfers_detail_title">Detalle</string>
+    <string name="transfers_browser_title">Archivos del PC</string>
+    <string name="transfers_download_action">Descargar del PC</string>
+    <string name="transfers_download_action_description">Explora las carpetas del PC y guarda archivos en el móvil.</string>
+    <string name="transfers_upload_action">Subir al PC</string>
+    <string name="transfers_upload_action_description">Elige archivos del móvil y envíalos a una carpeta del PC.</string>
+
+    <string name="transfers_section_local">En este móvil</string>
+    <string name="transfers_section_recent">Recientes</string>
+    <string name="transfers_refresh">Actualizar</string>
+    <string name="transfers_recent_loading">Cargando transferencias…</string>
+    <string name="transfers_recent_empty">Todavía no hay transferencias con este PC.</string>
+    <string name="transfers_dashboard_empty">Sin transferencias todavía</string>
+    <string name="transfers_dashboard_permission_detail">Vuelve a emparejar con Archivos desde Ajustes.</string>
+    <plurals name="transfers_dashboard_attention">
+        <item quantity="one">%1$d transferencia necesita atención</item>
+        <item quantity="other">%1$d transferencias necesitan atención</item>
+    </plurals>
+    <string name="transfers_dashboard_attention_detail">Conflicto, pausa o error</string>
+    <string name="transfers_dashboard_unavailable">No se pudo consultar el PC</string>
+    <string name="transfers_dashboard_unavailable_detail">Abre Transferencia para reintentar.</string>
+    <string name="transfers_dashboard_latest_upload">Última subida</string>
+    <string name="transfers_dashboard_latest_download">Última descarga</string>
+
+    <string name="transfers_permission_missing_title">Falta el permiso de archivos</string>
+    <string name="transfers_permission_missing_body">Esta vinculación no permite usar los archivos del PC. Vuelve a emparejar este móvil desde Ajustes con el permiso Archivos.</string>
+    <string name="transfers_network_missing_title">Falta el permiso de red local</string>
+    <string name="transfers_network_missing_body">Concede el permiso de red local para transferir archivos con el PC.</string>
+    <string name="transfers_request_local_network">Permitir red local</string>
+
+    <string name="transfers_error_title">No se pudo completar la acción</string>
+    <string name="transfers_retry">Reintentar</string>
+    <string name="transfers_action_remove">Quitar</string>
+    <string name="transfers_action_overwrite">Sobrescribir</string>
+    <string name="transfers_action_download">Descargar</string>
+    <string name="transfers_action_delete">Borrar</string>
+    <string name="transfers_action_open">Abrir</string>
+
+    <string name="transfers_upload_here">Subir aquí</string>
+    <plurals name="transfers_pending_files">
+        <item quantity="one">%1$d archivo seleccionado</item>
+        <item quantity="other">%1$d archivos seleccionados</item>
+    </plurals>
+    <string name="transfers_browser_roots_hint">Elige una carpeta autorizada del PC.</string>
+    <string name="transfers_browser_download_hint">Elige un archivo para descargarlo o una carpeta para entrar.</string>
+    <string name="transfers_browser_select">Seleccionar</string>
+    <string name="transfers_browser_select_hint">Marca los archivos que quieras descargar.</string>
+    <plurals name="transfers_browser_download_selected">
+        <item quantity="one">Descargar %1$d archivo</item>
+        <item quantity="other">Descargar %1$d archivos</item>
+    </plurals>
+    <string name="transfers_browser_upload_hint">Entra en la carpeta de destino y pulsa «Subir aquí».</string>
+    <string name="transfers_browser_roots_empty">El PC no tiene carpetas autorizadas. Añádelas en la pestaña Archivos del PC.</string>
+    <string name="transfers_browser_empty">Esta carpeta está vacía.</string>
+    <string name="transfers_browser_root_kind">Carpeta autorizada</string>
+    <string name="transfers_browser_folder_kind">Carpeta</string>
+    <string name="transfers_browser_file_kind">Archivo</string>
+    <string name="transfers_browser_path_nested">%1$s › %2$s</string>
+    <string name="transfers_meta_format">%1$s · %2$s</string>
+
+    <string name="transfers_delete_title">¿Mover a la papelera?</string>
+    <string name="transfers_delete_file_message">%1$s se enviará a la papelera de reciclaje del PC.</string>
+    <string name="transfers_delete_directory_message">La carpeta %1$s y su contenido se enviarán a la papelera de reciclaje del PC.</string>
+    <string name="transfers_delete_confirm">Mover a la papelera</string>
+    <string name="transfers_delete_in_progress">Moviendo a la papelera…</string>
+
+    <string name="transfers_conflict_title">Ya existe un archivo</string>
+    <string name="transfers_conflict_message">El PC ya tiene «%1$s» en %2$s. Si lo sobrescribes, se reemplazará.</string>
+
+    <string name="transfers_detail_size">Tamaño</string>
+    <string name="transfers_detail_source">Origen</string>
+    <string name="transfers_detail_destination">Destino</string>
+    <string name="transfers_detail_path">Ruta en el PC</string>
+    <string name="transfers_detail_created">Creada</string>
+    <string name="transfers_detail_updated">Actualizada</string>
+    <string name="transfers_detail_finished">Finalizada</string>
+    <string name="transfers_detail_error">Error</string>
+
+    <string name="transfers_direction_download">Descarga</string>
+    <string name="transfers_direction_upload">Subida</string>
+    <string name="transfers_source_mobile">Este móvil</string>
+    <string name="transfers_pc_path_format">PC › %1$s</string>
+    <string name="transfers_pc_path_nested_format">PC › %1$s › %2$s</string>
+    <string name="transfers_saved_public">Guardado en Descargas como %1$s</string>
+    <string name="transfers_saved_private">Guardado en la carpeta privada de la app como %1$s</string>
+    <string name="transfers_saved_unknown">Guardado en el móvil</string>
+    <string name="transfers_progress_format">%1$s de %2$s</string>
+    <string name="transfers_progress_unknown">%1$s transferidos</string>
+    <string name="transfers_percent_format">%1$d %%</string>
+    <string name="transfers_queue_count_format">%1$d en cola</string>
+    <string name="transfers_progress_popup_title">Transferencia en curso</string>
+    <string name="transfers_progress_hide">Ocultar</string>
+    <string name="transfers_relative_just_now">ahora mismo</string>
+    <string name="transfers_relative_minutes">hace %1$d min</string>
+    <string name="transfers_relative_hours">hace %1$d h</string>
+    <plurals name="transfers_relative_days">
+        <item quantity="one">hace %1$d día</item>
+        <item quantity="other">hace %1$d días</item>
+    </plurals>
+
+    <string name="transfers_status_in_progress">En curso</string>
+    <string name="transfers_status_completed">Completada</string>
+    <string name="transfers_status_failed">Fallida</string>
+    <string name="transfers_status_cancelled">Cancelada</string>
+    <string name="transfers_status_queued">En cola</string>
+    <string name="transfers_status_hashing">Calculando SHA-256…</string>
+    <string name="transfers_status_uploading">Subiendo…</string>
+    <string name="transfers_status_conflict">Conflicto</string>
+    <string name="transfers_status_paused">En pausa</string>
+    <string name="transfers_status_starting">Preparando descarga…</string>
+    <string name="transfers_status_downloading">Descargando…</string>
+
+    <string name="transfers_failure_pairing">Vuelve a emparejar este móvil con el PC.</string>
+    <string name="transfers_failure_permission">Esta vinculación no tiene permiso de archivos. Vuelve a emparejar el móvil con el permiso Archivos.</string>
+    <string name="transfers_failure_busy">Ya hay una descarga en curso. Espera a que termine.</string>
+    <string name="transfers_failure_network">No se pudo conectar con el PC. Comprueba que está abierto y en la misma red local.</string>
+    <string name="transfers_failure_secure">No se pudo verificar el certificado del PC. Si lo has regenerado, vuelve a emparejarte.</string>
+    <string name="transfers_failure_unauthorized">El PC no reconoce este emparejamiento. Vuelve a emparejar el móvil.</string>
+    <string name="transfers_failure_forbidden">El PC no permite acceder a esa ubicación.</string>
+    <string name="transfers_failure_invalid_request">El PC rechazó la operación. Revisa la ruta y el nombre del archivo.</string>
+    <string name="transfers_failure_not_found">El archivo o la carpeta ya no está en el PC.</string>
+    <string name="transfers_failure_root_not_found">La carpeta autorizada ya no existe en el PC.</string>
+    <string name="transfers_failure_conflict">La operación entra en conflicto con un archivo existente en el PC.</string>
+    <string name="transfers_failure_file_conflict">Ya existe un archivo o carpeta con ese nombre en el destino.</string>
+    <string name="transfers_failure_gone">La transferencia ya no está disponible en el PC.</string>
+    <string name="transfers_failure_too_large">El archivo supera el tamaño máximo permitido por el PC.</string>
+    <string name="transfers_failure_range">El archivo cambió en el PC. Vuelve a intentar la descarga.</string>
+    <string name="transfers_failure_hash">El archivo cambió durante la subida. Vuelve a intentarlo.</string>
+    <string name="transfers_failure_space">No hay espacio suficiente en el destino.</string>
+    <string name="transfers_failure_unavailable">El servicio de archivos del PC no está disponible. Inténtalo de nuevo más tarde.</string>
+    <string name="transfers_failure_server">El PC devolvió un error. Inténtalo de nuevo.</string>
+    <string name="transfers_failure_invalid_response">El PC devolvió una respuesta no válida.</string>
+    <string name="transfers_failure_local_file">No se pudo leer el archivo del móvil. Vuelve a seleccionarlo.</string>
+    <string name="transfers_failure_local_storage">No se pudo guardar el archivo en el móvil. Revisa el almacenamiento.</string>
+    <string name="transfers_failure_transfer">El PC no pudo completar la transferencia. Vuelve a intentarlo.</string>
+    <string name="transfers_remote_upload_lost">La subida se perdió en el PC. Vuelve a intentarla.</string>
+    <string name="transfers_remote_directory_not_found">La carpeta de destino ya no existe en el PC.</string>
+    <string name="transfers_remote_files_unavailable">El servicio de archivos del PC no está disponible. Inténtalo de nuevo más tarde.</string>
+</resources>

@@ -1,7 +1,8 @@
 # Archivos en el PC
 
 Estado: API implementada en T14 y validada manualmente en el PC de desarrollo. El cliente Android de
-transferencias llega en T15.
+transferencias está implementado y validado manualmente en T15; su detalle está en
+[archivos-android.md](archivos-android.md).
 
 La API de archivos permite que un móvil con permiso `files` consulte las carpetas autorizadas, liste su
 contenido, lea metadatos, descargue archivos, los suba de forma reanudable y los envíe a la papelera de

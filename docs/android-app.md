@@ -5,8 +5,11 @@ implementado y validado manualmente en el móvil definitivo con Android 13 (API 
 perfiles de T21 está implementada y confirmada manualmente en ese móvil. El historial de T11 quedó
 confirmado en ese móvil; desde T22 el botón `Historial` abre directamente el informe de historial,
 implementado y confirmado manualmente. Las alertas locales de T13 están implementadas y validadas
-manualmente en ese móvil. Las 45 pruebas instrumentadas pasan en ese móvil. La ruta del permiso de red local
-de Android 17 queda pendiente de probar en un dispositivo con esa versión.
+manualmente en ese móvil. El explorador de archivos de T15 está implementado y validado manualmente en ese
+móvil; la tarjeta del panel resume el estado de las transferencias y la pantalla muestra un pop-up centrado,
+con el fondo oscurecido y desenfocado, mientras hay actividad. Las 67 pruebas instrumentadas pasan en un móvil
+Android 13 (API 33). La ruta del permiso de red local de Android 17 queda pendiente de probar en un
+dispositivo con esa versión.
 
 La app Android es el cliente Kotlin/Compose que se empareja con el agente de escritorio y recibe su
 telemetría por WebSocket. Cuando hay un PC emparejado, el panel principal es la pantalla de inicio; el botón
@@ -35,8 +38,8 @@ desplazar la pantalla.
   `Conectando`, `Conectado`, `Reconectando`, no autorizado, sin permiso de monitorización, fallo de
   certificado y protocolo incompatible.
 - **Panel principal T20** con tres tarjetas: Monitorización, Transferencia de archivos y Limpieza.
-  Monitorización muestra las temperaturas de CPU y GPU; las otras dos enseñan un estado provisional hasta
-  que existan sus funciones.
+  Monitorización muestra las temperaturas de CPU y GPU; Transferencia muestra un resumen dinámico del
+  estado y abre el explorador de archivos de T15; Limpieza sigue mostrando un estado provisional.
 - **Ajustes** en la esquina superior derecha, con acceso a `Conexión y emparejamiento`, `Alertas locales` y
   los ajustes de Android de la app.
 - **Alertas locales T13** con notificaciones de eventos `raised`/`cleared`, respeto de las horas de silencio
@@ -49,8 +52,12 @@ desplazar la pantalla.
 - **Historial T11/T22**: el botón `Historial` de Monitorización abre directamente el panel de informes de
   T22, con selección manual de sensores, presets de periodo o fechas personalizadas, resumen estadístico sin
   gráficos y PDF guardado en Descargas. La pantalla de gráficos de T11 ya no está accesible.
-- **Secciones provisionales** de Transferencia de archivos y Limpieza, con su pantalla y vuelta atrás; sus
-  funciones llegarán con sus tareas.
+- **Transferencias de archivos T15**: tarjeta del panel con resumen dinámico, pop-up de progreso dentro de
+  Transferencia, pantalla con inicio, detalle y navegador de carpetas del PC, cola de subidas persistente y
+  reanudable, selección múltiple de archivos y descargas simultáneas con `Range`, conflictos y borrado a la
+  papelera de Windows. El detalle está en [archivos-android.md](archivos-android.md).
+- **Sección provisional** de Limpieza, con su pantalla y vuelta atrás; sus funciones llegarán con su
+  tarea.
 - **Pantalla de conexión** en español, accesible desde `Ajustes` → `Conexión y emparejamiento`, con el
   permiso de red local, el permiso de cámara, el nombre del móvil, el QR, el PC vinculado, los permisos del
   PC, la conexión, el recuento de sensores, el descubrimiento y la desvinculación con confirmación.
@@ -80,8 +87,10 @@ nueva, sin barra de pestañas. La navegación es jerárquica: panel principal �
 - La tarjeta de **Monitorización** muestra dos indicadores circulares con la temperatura de la CPU y de la
   GPU. Se alimentan de la telemetría en vivo; si los datos no están disponibles muestran el estado
   correspondiente. Al pulsarla se abre la pantalla de Monitorización de T21.
-- Las tarjetas de **Transferencia de archivos** y **Limpieza** muestran `Próximamente` y una ilustración.
-  Al pulsarlas se abre su pantalla provisional. Las funciones reales llegarán con las tareas T14–T17.
+- La tarjeta de **Transferencia de archivos** muestra un resumen de una sola situación por prioridad (aviso,
+  transferencia activa, error o carga, última transferencia o estado vacío), con la cabecera limitada al
+  título. Toda la tarjeta abre el explorador de archivos de T15. La de **Limpieza** sigue mostrando
+  `Próximamente` y abre su pantalla provisional.
 - Si falta el permiso de red local, el panel muestra la tarjeta para concederlo o abrir los ajustes en lugar
   de las tres tarjetas.
 - Los errores de la app se muestran con un aviso temporal en la parte inferior.
@@ -90,6 +99,39 @@ nueva, sin barra de pestañas. La navegación es jerárquica: panel principal �
 - En T09 la disposición se guardaba en `SharedPreferences` con preferencias `controlpc_dashboard`. T20 retira
   ese editor y esa disposición; T21 usa un almacén de perfiles independiente. El almacén antiguo no se usa
   ni se migra.
+
+## Transferencias de archivos (T15)
+
+La tarjeta **Transferencia** ya no muestra `Próximamente`: abre una pantalla con inicio, detalle y
+navegador de carpetas del PC. Solo hay transferencias entre el móvil y el PC; no hay móvil a móvil.
+
+- El inicio ofrece **Descargar del PC**, **Subir al PC**, la cola de subida y las descargas del móvil, y
+  **Recientes** con hasta 50 transferencias del PC. La lista se refresca al entrar, al terminar una
+  transferencia y con **Actualizar**.
+- El cuerpo de la tarjeta del panel no muestra enlaces ni listas: resume avisos, transferencia activa, error
+  o carga, última transferencia o estado vacío, en ese orden de prioridad, y solo muestra la transferencia
+  más reciente. El estado activo muestra los bytes transferidos del total y la última transferencia incluye su
+  tamaño. El historial se pide al mostrar el panel si aún no estaba cargado; no hay sondeo continuo.
+- Mientras hay una subida o una descarga activa, la pantalla de Transferencia muestra un pop-up modal centrado
+  con el fondo oscurecido y desenfocado. Se cierra con **Ocultar** o con Atrás sin cancelar la transferencia,
+  bloquea la pantalla mientras está visible y desaparece cuando no hay tareas activas. El cuadro incluye el
+  tamaño transferido. Si coinciden subida y descarga, muestra la subida; si hay varias descargas, el inicio
+  muestra todas. El desenfoque se aplica desde Android 12; en versiones anteriores el fondo queda oscurecido.
+- El navegador muestra las raíces autorizadas y sus carpetas. **Abrir** entra en una carpeta, **Descargar**
+  inicia la descarga de un archivo y **Borrar** pide confirmación antes de enviar a la papelera de Windows.
+  En modo descarga, **Seleccionar** permite marcar varios archivos y **Descargar N archivos** los inicia a la
+  vez. En modo subida se elige la carpeta de destino y se confirma con **Subir aquí**.
+- La subida usa el selector múltiple de documentos, guarda el permiso de cada URI y mantiene una cola
+  persistente por emparejamiento con estados `Queued`, `Hashing`, `Uploading`, `Conflict`, `Paused` y
+  `Failed`. Calcula el SHA-256 en streaming, envía bloques con `Content-Range`, reanuda con la sesión del
+  PC y ofrece **Sobrescribir** y **Quitar** ante un conflicto. Al reiniciar la app se recuperan las tareas
+  pendientes.
+- Cada descarga escribe un temporal en la caché y usa `Range` si falla la red. Se pueden descargar varios
+  archivos a la vez; cada uno tiene su tarjeta y se puede reintentar o quitar por separado. Al terminar se
+  guarda en Descargas en Android 10 o superior (`MediaStore`) o en la carpeta privada de la app en versiones
+  anteriores. Las tareas de descarga viven en memoria y no se conservan al cerrar la app.
+- La app muestra estados de carga, vacío, error y reintento, y explica si faltan el permiso `files` o el
+  permiso de red local. El detalle completo está en [archivos-android.md](archivos-android.md).
 
 ## Monitorización (T21)
 
@@ -300,18 +342,21 @@ los rangos de capacidad de `Unidades`—, disposición, límites de tamaño, tí
 de la rejilla a lienzo libre y posiciones de la vista a pantalla completa, y el historial del PC (API HTTP,
 ventana alineada, lotes de 16, caché Room, cierre del cliente fuera del hilo principal, modelos, resumen,
 selección de sensores, resolución automática y estados del controlador del informe), además de la API de
-eventos de alerta, el cursor, la paginación, la política de notificaciones y el formato de números. En el PC
-de desarrollo pasan 157 pruebas en 31 suites.
+eventos de alerta, el cursor, la paginación, la política de notificaciones y el formato de números, y el
+explorador de archivos Android (API HTTP con `Range` y errores, cola persistente, reanudación, conflictos,
+descargas —incluida la descarga simultánea de varios archivos—, navegación y borrado) y el resumen del panel.
+En el PC de desarrollo pasan 184 pruebas en 37 suites.
 
-En el repositorio hay 45 pruebas instrumentadas (11 suites):
+En el repositorio hay 67 pruebas instrumentadas (13 suites):
 
 - `AndroidPairingStoreTest` (4 pruebas): guardado, lectura, cifrado en reposo, borrado y detección de
   corrupción con Android Keystore. Usan preferencias y una clave de prueba propias, no tocan el emparejamiento
   real.
 - `ControlPcHomeTest` (2): tarjeta de emparejamiento y tarjeta de conexión con recuento de sensores.
 - `MainActivityTest` (1): arranque de la actividad y nombre de la app.
-- `DashboardScreenTest` (3): tres secciones, apertura de Ajustes, temperaturas en vivo y estado de
-  reconexión.
+- `DashboardScreenTest` (7): tres secciones, apertura de Ajustes, temperaturas en vivo, estado de
+  reconexión, resumen vacío, progreso y cola, aviso antes que actividad, última transferencia y apertura de
+  la tarjeta de transferencias.
 - `SettingsScreenTest` (5): PC vinculado, apertura de conexión, ajustes de Android, vuelta atrás y la
   tarjeta de alertas con el interruptor de vigilancia, el permiso de notificaciones y la falta de permiso de
   monitorización.
@@ -336,8 +381,13 @@ En el repositorio hay 45 pruebas instrumentadas (11 suites):
   `PdfRenderer` que se abre y tiene al menos una página.
 - `RoomHistoryCacheTest` (2): guardado, reemplazo y borrado de series, y separación por rango con limpieza
   total.
+- `TransfersScreenTest` (16): inicio, carga, estado vacío, permisos, cola, conflicto, detalle, navegador,
+  descarga, borrado y errores, el pop-up de progreso con opción de ocultarlo, varias descargas locales y la
+  selección múltiple de archivos en el navegador.
+- `AndroidTransferQueueStoreTest` (2): persistencia real de la cola, filtrado por dispositivo y cola
+  corrupta.
 
-Las 45 pruebas instrumentadas pasaron en el móvil definitivo con Android 13 (API 33) por ADB inalámbrico. El
+Las 67 pruebas instrumentadas pasaron en un móvil Android 13 (API 33) por ADB inalámbrico. El
 comando para ejecutarlas de nuevo, con un móvil real conectado, es:
 
 ```powershell
@@ -355,8 +405,9 @@ adb install -r .\src\android\app\build\outputs\apk\debug\app-debug.apk
 
 La validación manual de T08 y T09 se hizo en el móvil anterior. La de T20 se completó en el móvil definitivo
 con Android 13: se abrió la app en horizontal, se comprobaron las tres tarjetas, las temperaturas de CPU y
-GPU, el botón de Ajustes, `Conexión y emparejamiento`, la vuelta atrás y los estados de `Próximamente` de
-Transferencia y Limpieza.
+GPU, el botón de Ajustes, `Conexión y emparejamiento`, la vuelta atrás y los estados provisionales de
+Transferencia y Limpieza. La transferencia se sustituyó en T15, que el usuario validó manualmente el 21 de
+diciembre de 2026.
 
 Los móviles usados hasta ahora tienen Android 15 (API 35) y Android 13 (API 33), así que la tarjeta
 `Permiso de red local` de Android 17 no se ha podido probar; esa parte queda pendiente en un dispositivo

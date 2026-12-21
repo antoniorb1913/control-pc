@@ -1,6 +1,6 @@
 # Entorno de desarrollo
 
-Estado del PC actualizado tras la implementación y validación de T14, el **20 de diciembre de 2026**.
+Estado del PC actualizado tras la implementación y validación de T15, el **21 de diciembre de 2026**.
 
 ## Herramientas instaladas
 
@@ -13,7 +13,7 @@ Estado del PC actualizado tras la implementación y validación de T14, el **20 
 | Android SDK | Command-line tools 24.0; platform-tools 37.0.3; plataforma Android 37.2; build-tools 36.0.0 | `%LOCALAPPDATA%\Android\Sdk`; licencias aceptadas; `ANDROID_HOME` y `ANDROID_SDK_ROOT` definidos |
 | Android Studio | No instalado | Opcional: el proyecto se compila con Gradle desde PowerShell |
 | Gradle | 9.9.4 mediante wrapper | Distribución verificada con SHA-256 en `gradle-wrapper.properties` |
-| Móviles Android de pruebas | Android 15 (API 35) y Android 13 (API 33) | Pruebas instrumentadas y validación manual de T08 y T09 en Android 15; 45 pruebas instrumentadas y validación manual de T20, T21, T11, T22 y T13 en Android 13 por ADB inalámbrico; queda la prueba del permiso de Android 17 |
+| Móviles Android de pruebas | Android 15 (API 35) y Android 13 (API 33) | Pruebas instrumentadas y validación manual de T08 y T09 en Android 15; 67 pruebas instrumentadas y validación manual de T20, T21, T11, T22, T13 y T15 en Android 13 por ADB inalámbrico; queda la prueba del permiso de Android 17 |
 | PawnIO | 2.2.0.0, en ejecución | Ya instalado por Remote System Monitor Server; LHM 0.9.6 lo usa para sensores de bajo nivel |
 | Inno Setup o WiX | Pendiente de decisión | Se decide en ADR dentro de T18 |
 
@@ -44,7 +44,7 @@ Motivo: Windows antepone las entradas de `PATH` de todo el sistema a las del usu
 | Kotlin / Compose Compiler Plugin | 2.5.0 |
 | Compose BOM | 2026.12.00 |
 | Android compileSdk / targetSdk / minSdk | 37.2 / 37 / 26 |
-| AndroidX Activity Compose | 1.13.0 |
+| AndroidX Activity Compose | 1.13.1 |
 | AndroidX Core KTX / Lifecycle | 1.20.0 / 2.11.1 |
 | CameraX | 1.7.0 |
 | Kotlinx Coroutines / Kotlinx Serialization | 1.11.0 / 1.13.0 |
@@ -83,10 +83,11 @@ Push-Location .\src\android
 Pop-Location
 ```
 
-En el PC de desarrollo pasan 241 pruebas .NET y 157 pruebas JVM de Android. Las 45 pruebas instrumentadas
+En el PC de desarrollo pasan 241 pruebas .NET y 184 pruebas JVM de Android. Las 67 pruebas instrumentadas
 actuales pasaron en un móvil Android 13 (API 33) por ADB inalámbrico; el panel de T20 y la monitorización de
-T21, el historial de T11, el informe de T22 y las alertas locales de T13 se validaron manualmente en ese
-móvil. La CI ejecuta comprobaciones equivalentes en Windows y Ubuntu y compila el APK de pruebas.
+T21, el historial de T11, el informe de T22, las alertas locales de T13 y T15 se validaron manualmente en ese
+móvil. La CI ejecuta comprobaciones equivalentes en
+Windows y Ubuntu y compila el APK de pruebas.
 
 ## Instalación realizada
 
@@ -151,10 +152,11 @@ Pop-Location
 
 El archivo queda en `src/android/app/build/outputs/apk/debug/app-debug.apk`. La dirección y el puerto del PC
 se guardan del QR; la app no los sustituye automáticamente con mDNS si cambia la IP. La validación manual de
-T08 y T09 se completó en un móvil real (Android 15); las 45 pruebas instrumentadas pasaron en Android 13, el
+T08 y T09 se completó en un móvil real (Android 15); las 67 pruebas instrumentadas pasaron en Android 13, el
 panel de T20 y la monitorización de T21, y el historial de T11 se validaron manualmente en ese móvil; el
-informe de T22 y las alertas locales de T13 también se validaron manualmente en ese móvil; la prueba del
-permiso de red local de Android 17 sigue pendiente.
+informe de T22 y las alertas locales de T13 también se validaron manualmente en ese móvil; T15 está
+implementado y validado manualmente; la prueba del permiso de red local de Android 17 sigue
+pendiente.
 
 ## Notas
 

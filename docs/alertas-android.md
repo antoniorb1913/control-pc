@@ -99,10 +99,10 @@ Push-Location .\src\android
 Pop-Location
 ```
 
-En el PC de desarrollo pasan 157 pruebas JVM en 31 suites. Las nuevas pruebas cubren el cliente HTTP y su
-validación, el cursor, la inicialización, la paginación y la política de notificaciones. Las 45 pruebas
-instrumentadas en 11 suites pasaron en el móvil de pruebas con Android 13 (API 33), incluidas las de canales y
-contenido de notificaciones, el almacén de vigilancia y los cinco casos de Ajustes.
+En el PC de desarrollo pasan 184 pruebas JVM en 37 suites. Las pruebas de esta tarea cubren el cliente HTTP y
+su validación, el cursor, la inicialización, la paginación y la política de notificaciones. Las 67 pruebas
+instrumentadas en 13 suites pasaron en el móvil de pruebas con Android 13 (API 33), incluidas las de canales
+y contenido de notificaciones, el almacén de vigilancia y los cinco casos de Ajustes.
 
 En la comprobación real se emparejó temporalmente el móvil, se activó el modo vigilancia desde Ajustes y se
 verificó que el servicio aparecía en primer plano con su notificación. Después:

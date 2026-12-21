@@ -10,6 +10,12 @@ import io.github.antoniorb1913.controlpc.alerts.AlertWatchController
 import io.github.antoniorb1913.controlpc.alerts.AlertWatchError
 import io.github.antoniorb1913.controlpc.alerts.AndroidAlertWatchStore
 import io.github.antoniorb1913.controlpc.dashboard.DashboardMapper
+import io.github.antoniorb1913.controlpc.files.AndroidTransferFileStore
+import io.github.antoniorb1913.controlpc.files.AndroidTransferQueueStore
+import io.github.antoniorb1913.controlpc.files.FilesController
+import io.github.antoniorb1913.controlpc.files.FilesUiState
+import io.github.antoniorb1913.controlpc.files.HttpFilesApi
+import io.github.antoniorb1913.controlpc.files.TransfersAction
 import io.github.antoniorb1913.controlpc.history.AndroidHistoryReportFileStore
 import io.github.antoniorb1913.controlpc.history.CachingHistoryRepository
 import io.github.antoniorb1913.controlpc.history.HistoryDatabase
@@ -97,6 +103,20 @@ internal class MainViewModel(
             fileStore = AndroidHistoryReportFileStore(application),
             scope = viewModelScope,
         )
+    private val filesController =
+        FilesController(
+            scope = viewModelScope,
+            apiFactory = { record ->
+                HttpFilesApi(
+                    client = AgentTls.createTransferHttpClient(record.fingerprint),
+                    host = record.host,
+                    port = record.port,
+                    token = record.token,
+                )
+            },
+            fileStore = AndroidTransferFileStore(application),
+            queueStore = AndroidTransferQueueStore(application),
+        )
     private val telemetryController =
         TelemetryController(
             onUpdate = { snapshot ->
@@ -123,8 +143,10 @@ internal class MainViewModel(
     val uiState: StateFlow<ControlPcUiState> = _uiState.asStateFlow()
     val monitoringState: StateFlow<MonitoringUiState> = monitoringController.state
     val historyReportState: StateFlow<HistoryReportUiState> = historyReportController.state
+    val filesState: StateFlow<FilesUiState> = filesController.state
 
     init {
+        filesController.setNetworkAvailable(LocalNetworkPermission.isGranted(appContext))
         alertWatchObserver = alertWatchStore.observeUiChanges { refreshAlertWatchState() }
         monitoringController.load()
         viewModelScope.launch {
@@ -151,6 +173,7 @@ internal class MainViewModel(
                     deviceName = record?.deviceName ?: state.deviceName,
                 )
             }
+            filesController.setPairing(record)
             refreshLocalNetworkPermission()
         }
     }
@@ -158,6 +181,7 @@ internal class MainViewModel(
     fun refreshLocalNetworkPermission() {
         val granted = LocalNetworkPermission.isGranted(appContext)
         _uiState.update { it.copy(localNetworkPermissionGranted = granted) }
+        filesController.setNetworkAvailable(granted)
 
         if (granted) {
             discoveryController.start()
@@ -264,6 +288,7 @@ internal class MainViewModel(
                 try {
                     AlertWatchController.stop(appContext)
                     withContext(Dispatchers.IO) { store.clear() }
+                    filesController.setPairing(null)
                     historyReportController.reset()
                     var historyCacheClearFailed = false
                     try {
@@ -318,6 +343,10 @@ internal class MainViewModel(
         monitoringController.handle(action)
     }
 
+    fun onTransfersAction(action: TransfersAction) {
+        filesController.handle(action)
+    }
+
     fun generateHistoryReport(request: HistoryReportRequest) {
         historyReportController.generate(_uiState.value.pairing, request)
     }
@@ -359,6 +388,7 @@ internal class MainViewModel(
                     message = null,
                 )
             }
+            filesController.setPairing(record)
 
             if (_uiState.value.localNetworkPermissionGranted) {
                 monitoringController.clearHistory()

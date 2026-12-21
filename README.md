@@ -2,7 +2,7 @@
 
 Aplicación personal para monitorizar el hardware de un PC Windows y gestionar sus archivos y limpieza desde dos móviles Android (uno fijo en el escritorio y otro personal), conectados a la misma red local.
 
-> **Estado:** base técnica con la sonda, el servicio de sensores, la API local de emparejamiento, el agente de escritorio WPF (bandeja, emparejamiento por QR, dispositivos, revocación y red), la telemetría WebSocket con Protobuf y la base de la app Android (descubrimiento, QR, TLS fijado, credencial en Keystore y conexión) validada en un móvil real con Android 15. El panel principal Android se ha rediseñado en T20 y la monitorización con perfiles (T21) está implementada y validada manualmente en Android 13. El historial del PC (T10) está validado y la pantalla de historial Android (T11) fue implementada y validada manualmente en Android 13. Desde T22, el botón Historial abre directamente el informe de historial Android (T22), que está implementado y validado manualmente en ese móvil. El motor de alertas del PC (T12) está implementado y validado manualmente en el PC de desarrollo. Las alertas locales Android (T13) están implementadas y validadas manualmente. La API de archivos del PC (T14) está implementada y validada manualmente; el explorador de transferencias Android y la limpieza siguen pendientes de sus tareas. La ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa versión. "Control PC" es el nombre provisional.
+> **Estado:** base técnica con la sonda, el servicio de sensores, la API local de emparejamiento, el agente de escritorio WPF (bandeja, emparejamiento por QR, dispositivos, revocación y red), la telemetría WebSocket con Protobuf y la base de la app Android (descubrimiento, QR, TLS fijado, credencial en Keystore y conexión) validada en un móvil real con Android 15. El panel principal Android se ha rediseñado en T20 y la monitorización con perfiles (T21) está implementada y validada manualmente en Android 13. El historial del PC (T10) está validado y la pantalla de historial Android (T11) fue implementada y validada manualmente en Android 13. Desde T22, el botón Historial abre directamente el informe de historial Android (T22), que está implementado y validado manualmente en ese móvil. El motor de alertas del PC (T12) está implementado y validado manualmente en el PC de desarrollo. Las alertas locales Android (T13) están implementadas y validadas manualmente. La API de archivos del PC (T14) está implementada y validada manualmente; el explorador de transferencias Android (T15) está implementado y validado manualmente; la limpieza sigue pendiente de su tarea. La ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa versión. "Control PC" es el nombre provisional.
 
 ## Alcance del MVP
 
@@ -43,6 +43,7 @@ El servicio de sensores usa LibreHardwareMonitor y PawnIO. Los móviles se empar
 - [Alertas en el PC](docs/alertas-pc.md)
 - [Alertas locales en Android](docs/alertas-android.md)
 - [API de archivos en el PC](docs/archivos-pc.md)
+- [Archivos en Android](docs/archivos-android.md)
 - [Agente de escritorio](docs/app-escritorio.md)
 - [App Android](docs/android-app.md)
 - [Plantilla de ADR](docs/adr/0000-plantilla.md)
@@ -80,9 +81,10 @@ Push-Location .\src\android
 Pop-Location
 ```
 
-En el PC de desarrollo pasan las 241 pruebas .NET y las 157 pruebas JVM de Android. Las 45 pruebas
-instrumentadas de Android pasaron en el móvil definitivo con Android 13 (API 33) por ADB inalámbrico; las
-validaciones manuales de T20, T21 y T11 se completaron en ese móvil, y las de T22 y T13 también.
+En el PC de desarrollo pasan las 241 pruebas .NET y las 184 pruebas JVM de Android. Las 67 pruebas
+instrumentadas de Android pasaron en un móvil Android 13 (API 33) por ADB inalámbrico; las validaciones
+manuales de T20, T21 y T11 se completaron en ese móvil, y las de T22 y T13 también. T15 está implementado y
+validado manualmente.
 La CI ejecuta las comprobaciones automáticas en cada push a `main` y en cada PR y compila el APK de pruebas.
 
 Para consultar el inventario real de sensores con la sonda de diagnóstico, abre una terminal de PowerShell como administrador (cobertura completa), carga la toolchain y ejecuta:
@@ -122,7 +124,11 @@ están en [docs/historial-pc.md](docs/historial-pc.md).
 La API de archivos permite listar, descargar, subir de forma reanudable y enviar a la papelera archivos
 de las carpetas autorizadas desde la pestaña **Archivos** del agente. Todas sus rutas exigen el permiso
 `files` y mantienen las transferencias aisladas por dispositivo; el contrato está en
-[docs/archivos-pc.md](docs/archivos-pc.md). El cliente Android que consumirá esta API llega en T15.
+[docs/archivos-pc.md](docs/archivos-pc.md). El cliente Android implementado en T15 permite descargar, subir
+en cola, descargar varios archivos a la vez y borrar a la papelera; su tarjeta del panel resume el estado,
+incluido el tamaño transferido, y la pantalla muestra un pop-up de progreso con el fondo oscurecido y
+desenfocado durante las transferencias activas. El detalle está en
+[docs/archivos-android.md](docs/archivos-android.md) y está validado manualmente.
 
 ## Seguridad y privacidad
 
