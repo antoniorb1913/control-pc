@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\pc\DesktopAgent\ControlPc.DesktopAgent.csproj" />
+    <ProjectReference Include="..\..\..\src\pc\CleanupHelper\ControlPc.CleanupHelper.csproj" />
   </ItemGroup>
 
 </Project>

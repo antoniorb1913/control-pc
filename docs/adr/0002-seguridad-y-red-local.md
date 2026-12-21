@@ -32,3 +32,19 @@ La app puede leer archivos y borrarlos, aunque solo se use desde un móvil propi
 - Si cambia el certificado local, hay que volver a emparejar.
 - Las funciones de archivos y limpieza no existen con la sesión cerrada; la monitorización tampoco.
 - Toda funcionalidad futura que necesite salir de la LAN o elevar el agente deberá pasar por una revisión de seguridad y una actualización de este ADR.
+
+## Actualización T16 — 2026-12-21
+
+- La limpieza de temporales de Windows se delega en `ControlPc.CleanupHelper`, un proceso separado que requiere
+  permisos de administrador, no abre puertos ni hace peticiones de red y solo acepta las operaciones fijas de
+  vista previa y limpieza sobre `%SystemRoot%\Temp` a través de un named pipe local. El agente que atiende la
+  red sigue sin elevarse y la API no puede indicarle rutas ni comandos. El instalador de T18 deberá instalar y
+  arrancar el ayudante.
+- La limpieza es manual, con vista previa y confirmación explícita, y conserva las carpetas raíz. Los archivos
+  bloqueados o sin permiso se omiten y se informan. T16 no implementa umbral de antigüedad ni limpieza
+  programada; una tarea futura que los añada deberá actualizar esta decisión.
+- Las categorías de Descargas, temporales del usuario y temporales de Windows se eliminan de forma permanente
+  tras la confirmación. Esta decisión sustituye, solo para la limpieza por categorías, la frase original que
+  enviaba los archivos de usuario a la papelera; el explorador de archivos sigue enviando a la papelera.
+- El resto de controles de la decisión original siguen vigentes: el agente de red no se eleva, las categorías
+  son fijas, se bloquean los enlaces y rutas fuera de lo permitido y las operaciones quedan auditadas.

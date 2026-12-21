@@ -1,6 +1,6 @@
 # Entorno de desarrollo
 
-Estado del PC actualizado tras la implementación y validación de T23, el **21 de diciembre de 2026**.
+Estado del PC actualizado tras la implementación y validación de T16, el **21 de diciembre de 2026**.
 
 ## Herramientas instaladas
 
@@ -83,11 +83,11 @@ Push-Location .\src\android
 Pop-Location
 ```
 
-En el PC de desarrollo pasan 243 pruebas .NET y 187 pruebas JVM de Android. Las 70 pruebas instrumentadas
+En el PC de desarrollo pasan 261 pruebas .NET y 187 pruebas JVM de Android. Las 70 pruebas instrumentadas
 actuales pasaron en un móvil Android 13 (API 33) por ADB inalámbrico; el panel de T20 y la monitorización de
 T21, el historial de T11, el informe de T22, las alertas locales de T13 y T15 se validaron manualmente en ese
-móvil. T23 está implementado y validado manualmente. La CI ejecuta comprobaciones equivalentes en
-Windows y Ubuntu y compila el APK de pruebas.
+móvil. T23 está implementado y validado manualmente. T16 está implementado y validado manualmente. La CI
+ejecuta comprobaciones equivalentes en Windows y Ubuntu y compila el APK de pruebas.
 
 ## Instalación realizada
 
@@ -95,6 +95,9 @@ Windows y Ubuntu y compila el APK de pruebas.
 - **JDK:** descargado el ZIP oficial de Eclipse Temurin 21 para Windows y extraído en `%LOCALAPPDATA%\Programs\Eclipse Adoptium`.
 - **Android SDK:** descargadas las command-line tools oficiales (compilación 15859902) en `%LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest`; se aceptaron las licencias y se instalaron `platform-tools`, `platforms;android-37.2` y `build-tools;36.0.0`.
 - **Gradle:** se generó el wrapper 9.9.4 y se fijó el SHA-256 de la distribución.
+- **Ayudante de limpieza:** se compila como proyecto `CleanupHelper`, pero T16 no lo instala como servicio. Para
+  probar los temporales de Windows se inicia a mano con permisos de administrador; T18 deberá instalarlo y
+  arrancarlo.
 
 Los enlaces oficiales de descarga son [descargas de .NET](https://dotnet.microsoft.com/download), [Eclipse Temurin](https://adoptium.net/) y [Android Studio / command-line tools](https://developer.android.com/studio).
 
@@ -155,7 +158,8 @@ se guardan del QR; la app no los sustituye automáticamente con mDNS si cambia l
 T08 y T09 se completó en un móvil real (Android 15); las 70 pruebas instrumentadas pasaron en Android 13, el
 panel de T20 y la monitorización de T21, y el historial de T11 se validaron manualmente en ese móvil; el
 informe de T22 y las alertas locales de T13 también se validaron manualmente en ese móvil; T15 y T23 están
-implementados y validados manualmente; la prueba del permiso de red local de Android 17 sigue pendiente.
+implementados y validados manualmente. El motor de limpieza del PC (T16) está implementado y validado
+manualmente; la prueba del permiso de red local de Android 17 sigue pendiente.
 
 ## Notas
 

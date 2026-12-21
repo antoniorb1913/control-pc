@@ -6,5 +6,6 @@ internal enum MainPage
     Pairing = 1,
     Devices = 2,
     Network = 3,
-    Files = 4
+    Files = 4,
+    Cleanup = 5
 }

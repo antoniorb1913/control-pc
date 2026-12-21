@@ -55,4 +55,31 @@ internal static class AgentFormatting
     {
         return value is null ? "pendiente" : LocalTime(value.Value);
     }
+
+    public static string FileCount(long files)
+    {
+        return files == 1
+            ? "1 archivo"
+            : $"{files.ToString("N0", SpanishCulture)} archivos";
+    }
+
+    public static string FileSize(long bytes)
+    {
+        if (bytes < 1024)
+        {
+            return $"{bytes.ToString("N0", SpanishCulture)} B";
+        }
+
+        string[] units = ["KB", "MB", "GB", "TB"];
+        var value = bytes / 1024d;
+        var unit = 0;
+
+        while (value >= 1024 && unit < units.Length - 1)
+        {
+            value /= 1024;
+            unit++;
+        }
+
+        return $"{value.ToString("N1", SpanishCulture)} {units[unit]}";
+    }
 }
