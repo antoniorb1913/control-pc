@@ -3,18 +3,24 @@
 package io.github.antoniorb1913.controlpc.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -29,14 +35,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.antoniorb1913.controlpc.R
+import io.github.antoniorb1913.controlpc.files.BrowserMode
 import io.github.antoniorb1913.controlpc.files.FilesUiState
 import io.github.antoniorb1913.controlpc.files.RemoteEntry
 import io.github.antoniorb1913.controlpc.files.RemoteEntryKind
+import io.github.antoniorb1913.controlpc.files.RemoteFileTransfer
 import io.github.antoniorb1913.controlpc.files.TransfersAction
 import io.github.antoniorb1913.controlpc.files.UploadTask
 import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
@@ -54,6 +64,8 @@ internal fun TransfersScreen(
     var detailId by rememberSaveable { mutableStateOf("") }
     var pendingOverwrite by remember { mutableStateOf<UploadTask?>(null) }
     var pendingDelete by remember { mutableStateOf<RemoteEntry?>(null) }
+    var pendingClearHistory by remember { mutableStateOf(false) }
+    var pendingHistoryEntry by remember { mutableStateOf<RemoteFileTransfer?>(null) }
     var hiddenProgressKey by rememberSaveable { mutableStateOf<String?>(null) }
     val activeTransfer = state.primaryActiveTransfer()
     val activeTransferKey = activeTransfer?.stableKey()
@@ -98,6 +110,8 @@ internal fun TransfersScreen(
             },
             requestOverwrite = { task -> pendingOverwrite = task },
             requestDelete = { entry -> pendingDelete = entry },
+            requestClearHistory = { pendingClearHistory = true },
+            requestDeleteHistory = { transfer -> pendingHistoryEntry = transfer },
         )
 
     LaunchedEffect(state.hasFilesPermission, state.networkAvailable) {
@@ -127,6 +141,13 @@ internal fun TransfersScreen(
     }
 
     val browser = state.browser
+    val activeTab =
+        when (browser?.mode) {
+            BrowserMode.Download -> TransfersTab.Download
+            BrowserMode.UploadDestination -> TransfersTab.Upload
+            null -> TransfersTab.Home
+        }
+    val historyActionsEnabled = !state.recent.loading && !state.recent.mutating
     val gate =
         when {
             !state.hasFilesPermission -> TransfersGate.Permission
@@ -139,10 +160,10 @@ internal fun TransfersScreen(
             hiddenProgressKey != activeTransferKey
     val title =
         stringResource(
-            when {
-                browser != null -> R.string.transfers_browser_title
-                resolvedDetail != null -> R.string.transfers_detail_title
-                else -> R.string.dashboard_section_transfers
+            if (resolvedDetail != null) {
+                R.string.transfers_detail_title
+            } else {
+                R.string.dashboard_section_transfers
             },
         )
     val navigateBack = {
@@ -162,6 +183,7 @@ internal fun TransfersScreen(
         } else {
             Modifier
         }
+    val showModeTabs = gate == null && resolvedDetail == null
 
     Box(modifier = modifier.fillMaxSize().testTag("transfers-screen")) {
         DashboardBackdrop(Modifier.fillMaxSize())
@@ -170,10 +192,43 @@ internal fun TransfersScreen(
                 Modifier
                     .fillMaxSize()
                     .safeDrawingPadding()
-                    .padding(horizontal = 20.dp, vertical = 14.dp)
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
                     .then(progressBlur),
         ) {
-            TransfersTopBar(title = title, onBack = navigateBack)
+            if (showModeTabs) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(
+                        onClick = navigateBack,
+                        modifier = Modifier.testTag("transfers-back"),
+                    ) {
+                        Text(stringResource(R.string.back))
+                    }
+                    TransfersModeTabs(
+                        activeTab = activeTab,
+                        onHome = {
+                            if (browser != null) {
+                                onAction(TransfersAction.CloseBrowser)
+                            }
+                        },
+                        onDownload = {
+                            if (browser?.mode != BrowserMode.Download) {
+                                onAction(TransfersAction.OpenDownloadBrowser)
+                            }
+                        },
+                        onUpload = {
+                            if (browser?.mode != BrowserMode.UploadDestination) {
+                                onAction(TransfersAction.OpenUploadBrowser)
+                            }
+                        },
+                        modifier = Modifier.weight(1f).padding(start = 4.dp),
+                    )
+                }
+            } else {
+                TransfersTopBar(title = title, onBack = navigateBack)
+            }
 
             if (gate == null && state.error != null) {
                 TransfersNoticeCard(
@@ -189,7 +244,7 @@ internal fun TransfersScreen(
                 )
             }
 
-            Box(modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp)) {
+            Box(modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp)) {
                 when {
                     gate == TransfersGate.Permission -> {
                         TransfersGateContent(gate = gate, callbacks = callbacks)
@@ -211,6 +266,7 @@ internal fun TransfersScreen(
                         TransfersDetailContent(
                             detail = resolvedDetail,
                             callbacks = callbacks,
+                            historyDeleteEnabled = historyActionsEnabled,
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
@@ -302,6 +358,142 @@ internal fun TransfersScreen(
             },
         )
     }
+
+    if (pendingClearHistory) {
+        AlertDialog(
+            onDismissRequest = { pendingClearHistory = false },
+            title = { Text(stringResource(R.string.transfers_clear_history_title)) },
+            text = { Text(stringResource(R.string.transfers_clear_history_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingClearHistory = false
+                        onAction(TransfersAction.ClearRecentTransfers)
+                    },
+                    modifier = Modifier.testTag("transfers-confirm-clear-history"),
+                    colors =
+                        ButtonDefaults.textButtonColors(
+                            contentColor = ControlPcColors.Error,
+                        ),
+                ) {
+                    Text(stringResource(R.string.transfers_clear_history))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingClearHistory = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
+    }
+
+    pendingHistoryEntry?.let { transfer ->
+        AlertDialog(
+            onDismissRequest = { pendingHistoryEntry = null },
+            title = { Text(stringResource(R.string.transfers_delete_history_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.transfers_delete_history_message,
+                        transfer.name,
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingHistoryEntry = null
+                        clearDetail()
+                        onAction(TransfersAction.DeleteRecentTransfer(transfer.id))
+                    },
+                    modifier = Modifier.testTag("transfers-confirm-delete-history"),
+                    colors =
+                        ButtonDefaults.textButtonColors(
+                            contentColor = ControlPcColors.Error,
+                        ),
+                ) {
+                    Text(stringResource(R.string.transfers_delete_history_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingHistoryEntry = null }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun TransfersModeTabs(
+    activeTab: TransfersTab,
+    onHome: () -> Unit,
+    onDownload: () -> Unit,
+    onUpload: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(ControlPcColors.Surface)
+                .padding(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        TransfersModeTab(
+            label = stringResource(R.string.transfers_tab_home),
+            selected = activeTab == TransfersTab.Home,
+            onClick = onHome,
+            modifier = Modifier.testTag("transfers-tab-home"),
+        )
+        TransfersModeTab(
+            label = stringResource(R.string.transfers_tab_download),
+            selected = activeTab == TransfersTab.Download,
+            onClick = onDownload,
+            modifier = Modifier.testTag("transfers-tab-download"),
+        )
+        TransfersModeTab(
+            label = stringResource(R.string.transfers_tab_upload),
+            selected = activeTab == TransfersTab.Upload,
+            onClick = onUpload,
+            modifier = Modifier.testTag("transfers-tab-upload"),
+        )
+    }
+}
+
+@Composable
+private fun RowScope.TransfersModeTab(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier =
+            modifier
+                .weight(1f)
+                .height(38.dp)
+                .clip(RoundedCornerShape(9.dp))
+                .then(
+                    if (selected) {
+                        Modifier.background(ControlPcColors.Teal.copy(alpha = 0.18f))
+                    } else {
+                        Modifier
+                    },
+                ).selectable(
+                    selected = selected,
+                    onClick = onClick,
+                    role = Role.Tab,
+                ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (selected) ControlPcColors.Teal else ControlPcColors.TextSecondary,
+        )
+    }
 }
 
 @Composable
@@ -375,6 +567,12 @@ private fun TransfersGateContent(
 private enum class TransfersGate {
     Permission,
     Network,
+}
+
+private enum class TransfersTab {
+    Home,
+    Download,
+    Upload,
 }
 
 private val PROGRESS_OVERLAY_BLUR = 20.dp

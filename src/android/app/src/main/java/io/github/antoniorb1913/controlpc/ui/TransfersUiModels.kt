@@ -69,4 +69,6 @@ internal class TransfersCallbacks(
     val openDetail: (TransferDetailTarget) -> Unit,
     val requestOverwrite: (UploadTask) -> Unit,
     val requestDelete: (RemoteEntry) -> Unit,
+    val requestClearHistory: () -> Unit,
+    val requestDeleteHistory: (RemoteFileTransfer) -> Unit,
 )

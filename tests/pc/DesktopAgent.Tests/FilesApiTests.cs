@@ -367,6 +367,101 @@ public sealed class FilesApiTests
     }
 
     [Fact]
+    public async Task ClearsFinishedHistoryWhileKeepingActiveTransfersAndOtherDevices()
+    {
+        await using var fixture = await AgentApiFixture.CreateAsync();
+        var first = await AuthorizeFilesAsync(fixture, "Primer dispositivo");
+        var root = await AddRootAsync(fixture);
+        await File.WriteAllTextAsync(Path.Combine(root.RootPath, "historial.txt"), "completa");
+
+        using (var downloaded = await fixture.Client.GetAsync(ContentUrl(root.Root, "historial.txt")))
+        {
+            Assert.Equal(HttpStatusCode.OK, downloaded.StatusCode);
+        }
+
+        var active = await CreateUploadAsync(
+            fixture,
+            root.Root,
+            "activo.txt",
+            Encoding.UTF8.GetBytes("en curso"));
+
+        var second = await AuthorizeFilesAsync(fixture, "Segundo dispositivo");
+        using (var downloadedBySecond = await fixture.Client.GetAsync(ContentUrl(root.Root, "historial.txt")))
+        {
+            Assert.Equal(HttpStatusCode.OK, downloadedBySecond.StatusCode);
+        }
+
+        SetToken(fixture, first.Token);
+        using (var clearResponse = await fixture.Client.DeleteAsync(AgentDefaults.FileTransfersPath))
+        {
+            Assert.Equal(HttpStatusCode.NoContent, clearResponse.StatusCode);
+        }
+
+        var ownTransfers = await GetTransfersAsync(fixture);
+        var remaining = Assert.Single(ownTransfers.Transfers);
+        Assert.Equal(active.Id, remaining.Id);
+        Assert.Equal("in_progress", remaining.Status);
+
+        SetToken(fixture, second.Token);
+        var otherTransfers = await GetTransfersAsync(fixture);
+        var other = Assert.Single(otherTransfers.Transfers);
+        Assert.Equal("completed", other.Status);
+        Assert.Equal("historial.txt", other.Name);
+    }
+
+    [Fact]
+    public async Task DeletesFinishedTransferAndRejectsActiveOrForeignTransfers()
+    {
+        await using var fixture = await AgentApiFixture.CreateAsync();
+        var first = await AuthorizeFilesAsync(fixture, "Primer dispositivo");
+        var root = await AddRootAsync(fixture);
+        await File.WriteAllTextAsync(Path.Combine(root.RootPath, "historial.txt"), "completa");
+
+        using (var downloaded = await fixture.Client.GetAsync(ContentUrl(root.Root, "historial.txt")))
+        {
+            Assert.Equal(HttpStatusCode.OK, downloaded.StatusCode);
+        }
+
+        var active = await CreateUploadAsync(
+            fixture,
+            root.Root,
+            "activo.txt",
+            Encoding.UTF8.GetBytes("en curso"));
+        var beforeDelete = await GetTransfersAsync(fixture);
+        var finished = Assert.Single(beforeDelete.Transfers, transfer => transfer.Status == "completed");
+
+        using (var deleteResponse = await fixture.Client.DeleteAsync(
+                   $"{AgentDefaults.FileTransfersPath}/{finished.Id}"))
+        {
+            Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
+        }
+
+        var afterDelete = await GetTransfersAsync(fixture);
+        var remaining = Assert.Single(afterDelete.Transfers);
+        Assert.Equal(active.Id, remaining.Id);
+
+        using (var activeResponse = await fixture.Client.DeleteAsync(
+                   $"{AgentDefaults.FileTransfersPath}/{active.Id}"))
+        {
+            await AssertErrorAsync(activeResponse, HttpStatusCode.Conflict, "file_transfer_in_progress");
+        }
+
+        _ = await AuthorizeFilesAsync(fixture, "Segundo dispositivo");
+        using (var foreignResponse = await fixture.Client.DeleteAsync(
+                   $"{AgentDefaults.FileTransfersPath}/{active.Id}"))
+        {
+            await AssertErrorAsync(foreignResponse, HttpStatusCode.NotFound, "file_transfer_not_found");
+        }
+
+        SetToken(fixture, first.Token);
+        using (var missingResponse = await fixture.Client.DeleteAsync(
+                   $"{AgentDefaults.FileTransfersPath}/no-existe"))
+        {
+            await AssertErrorAsync(missingResponse, HttpStatusCode.NotFound, "file_transfer_not_found");
+        }
+    }
+
+    [Fact]
     public async Task DeletesEntriesThroughTheRecycleBinAndAuditsThem()
     {
         await using var fixture = await AgentApiFixture.CreateAsync();

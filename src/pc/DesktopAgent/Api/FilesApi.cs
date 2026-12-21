@@ -29,6 +29,8 @@ internal static class FilesApi
         application.MapPut(AgentDefaults.FileUploadPath, (HttpContext context) => AppendChunkAsync(context, files));
         application.MapDelete(AgentDefaults.FileUploadPath, (HttpContext context) => CancelUploadAsync(context, files));
         application.MapGet(AgentDefaults.FileTransfersPath, (HttpContext context) => ListTransfersAsync(context, files));
+        application.MapDelete(AgentDefaults.FileTransfersPath, (HttpContext context) => ClearTransfersAsync(context, files));
+        application.MapDelete(AgentDefaults.FileTransferPath, (HttpContext context) => DeleteTransferAsync(context, files));
     }
 
     private static async Task ListRootsAsync(HttpContext context, FileServices files)
@@ -343,6 +345,69 @@ internal static class FilesApi
                     var response = new AgentFileTransfersResponse(
                         transfers.Select(ToApiTransfer).ToArray());
                     await Results.Json(response, AgentJson.Options).ExecuteAsync(context).ConfigureAwait(false);
+                })
+            .ConfigureAwait(false);
+    }
+
+    private static async Task ClearTransfersAsync(HttpContext context, FileServices files)
+    {
+        var device = await AuthorizeAsync(context).ConfigureAwait(false);
+
+        if (device is null)
+        {
+            return;
+        }
+
+        await RunAsync(
+                context,
+                async () =>
+                {
+                    await files.Transfers
+                        .ClearFinishedAsync(device.Id, context.RequestAborted)
+                        .ConfigureAwait(false);
+                    await Results.NoContent().ExecuteAsync(context).ConfigureAwait(false);
+                })
+            .ConfigureAwait(false);
+    }
+
+    private static async Task DeleteTransferAsync(HttpContext context, FileServices files)
+    {
+        var device = await AuthorizeAsync(context).ConfigureAwait(false);
+
+        if (device is null)
+        {
+            return;
+        }
+
+        await RunAsync(
+                context,
+                async () =>
+                {
+                    var transferId = GetRouteValue(context, "transferId");
+                    if (string.IsNullOrWhiteSpace(transferId))
+                    {
+                        throw FileErrors.TransferNotFound();
+                    }
+
+                    var deleted = await files.Transfers
+                        .DeleteFinishedAsync(transferId, device.Id, context.RequestAborted)
+                        .ConfigureAwait(false);
+
+                    if (!deleted)
+                    {
+                        var existing = await files.Transfers
+                            .GetAsync(transferId, device.Id, context.RequestAborted)
+                            .ConfigureAwait(false);
+
+                        if (existing is { Status: FileTransferStatus.InProgress })
+                        {
+                            throw FileErrors.TransferInProgress();
+                        }
+
+                        throw FileErrors.TransferNotFound();
+                    }
+
+                    await Results.NoContent().ExecuteAsync(context).ConfigureAwait(false);
                 })
             .ConfigureAwait(false);
     }

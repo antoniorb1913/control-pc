@@ -98,7 +98,7 @@ dotnet build .\src\pc\ControlPc.sln -c Release --no-restore -warnaserror
 dotnet test .\src\pc\ControlPc.sln -c Release --no-build --no-restore
 ```
 
-En T14 las pruebas del PC pasan a 241: 50 de SensorService, 12 de SensorProbe, 11 de Core y 168 de
+Tras T23, las pruebas del PC pasan a 243: 50 de SensorService, 12 de SensorProbe, 11 de Core y 170 de
 DesktopAgent.
 
 ## Límites conocidos

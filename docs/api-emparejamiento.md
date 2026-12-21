@@ -284,7 +284,7 @@ ASP.NET Core y Kestrel se usan desde el framework compartido `Microsoft.AspNetCo
 
 ## Pruebas y comprobaciones
 
-El proyecto `tests/pc/DesktopAgent.Tests` reúne 168 pruebas:
+El proyecto `tests/pc/DesktopAgent.Tests` reúne 170 pruebas:
 
 - almacenamiento SQLite WAL, versión de esquema, migración desde la versión 1 y rechazo de una base más nueva;
 - certificado persistido con DPAPI, reutilización de la huella y ausencia de texto de clave privada;
@@ -294,7 +294,7 @@ El proyecto `tests/pc/DesktopAgent.Tests` reúne 168 pruebas:
 - runtime con sonda de red simulada: arranque y parada de la API, vigilancia automática, fallo cerrado, recuperación y rotación de certificado con revocación de dispositivos;
 - historial: agregados por minuto, volúmenes, retención configurable, resolución automática, consultas reducidas, migración SQLite y API autenticada con permiso `monitor`;
 - alertas: configuración y límites, motor con duración, histéresis, cooldown, horas de silencio y datos ausentes, reglas sobre volúmenes sintéticos, persistencia y API de eventos autenticada con permiso `monitor`;
-- archivos: normalización de rutas y nombres reservados, raíces autorizadas, bloqueo de reparse points, migración a v4, listado y metadatos, descargas con `Range`, subidas por bloques con reanudación, SHA-256, conflictos, cancelación, límites, transferencias aisladas por dispositivo, papelera simulada, auditoría y API autenticada con permiso `files`;
+- archivos: normalización de rutas y nombres reservados, raíces autorizadas, bloqueo de reparse points, migración a v4, listado y metadatos, descargas con `Range`, subidas por bloques con reanudación, SHA-256, conflictos, cancelación, límites, transferencias aisladas por dispositivo, borrado individual y total del historial terminado, papelera simulada, auditoría y API autenticada con permiso `files`;
 - generación de la geometría vectorial del QR con el generador de `Net.Codecrete.QrCodeGenerator`;
 - telemetría: saludo, instantáneas, deltas, filtros de suscripción, altas y bajas de catálogo, fallo y recuperación del servicio de sensores, fallo de volúmenes, unidades, asociación de C:/D: con la temperatura de su disco y cierre de conexiones WebSocket al revocar el dispositivo;
 - WebSocket real sobre Kestrel y TLS: autenticación, permiso `monitor`, rechazo del token en la URL, transporte binario, suscripción, petición de instantánea y errores de suscripción.
@@ -308,8 +308,8 @@ dotnet build .\src\pc\ControlPc.sln -c Release --no-restore -warnaserror
 dotnet test .\src\pc\ControlPc.sln -c Release --no-build --no-restore
 ```
 
-Con T14 el total debe ser de 241 pruebas superadas: 50 de SensorService, 12 de SensorProbe, 11 de Core y
-168 de DesktopAgent. Las pruebas de API usan loopback, certificados temporales y puertos efímeros; no
+Tras T23, el total es de 243 pruebas superadas: 50 de SensorService, 12 de SensorProbe, 11 de Core y
+170 de DesktopAgent. Las pruebas de API usan loopback, certificados temporales y puertos efímeros; no
 necesitan móvil ni la red real.
 
 Comprobación manual realizada durante T07 en el PC de desarrollo:
@@ -335,5 +335,8 @@ También se comprobó en el entorno local que el `.exe` directo no encuentra el 
 - T15: explorador de archivos Android, descarga simultánea, subida con cola y reanudación. El contrato que
   consume está en [archivos-pc.md](archivos-pc.md) y el detalle del cliente, en
   [archivos-android.md](archivos-android.md).
+- T23: pestañas y navegador compacto en Transferencias Android, y borrado del historial terminado. El
+  detalle está en [archivos-android.md](archivos-android.md) y el contrato en
+  [archivos-pc.md](archivos-pc.md).
 - T18: instalador, regla de firewall limitada a perfil privado y subred local, y decisión sobre el runtime .NET.
 - T19: avisos de terceros, endurecimiento de límites y revisión final de seguridad.
