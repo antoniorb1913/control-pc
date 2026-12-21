@@ -260,6 +260,25 @@ class HttpFilesApiTest {
         }
 
     @Test
+    fun deletesHistoryEntryAndClearsHistory() =
+        runBlocking {
+            server.enqueue(MockResponse().setResponseCode(204))
+            server.enqueue(MockResponse().setResponseCode(204))
+
+            api.deleteTransfer("t1")
+            val deleteRequest = server.takeRequest()
+            api.clearTransfers()
+            val clearRequest = server.takeRequest()
+
+            assertEquals("DELETE", deleteRequest.method)
+            assertEquals("/api/v1/files/transfers/t1", deleteRequest.requestUrl?.encodedPath)
+            assertEquals("DELETE", clearRequest.method)
+            assertEquals("/api/v1/files/transfers", clearRequest.requestUrl?.encodedPath)
+            assertEquals("Bearer $TOKEN", deleteRequest.getHeader("Authorization"))
+            assertEquals("Bearer $TOKEN", clearRequest.getHeader("Authorization"))
+        }
+
+    @Test
     fun downloadsFullAndRangeContent() =
         runBlocking {
             server.enqueue(MockResponse().setResponseCode(200).setBody("abcde"))

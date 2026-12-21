@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="transfers_detail_title">Detalle</string>
-    <string name="transfers_browser_title">Archivos del PC</string>
-    <string name="transfers_download_action">Descargar del PC</string>
-    <string name="transfers_download_action_description">Explora las carpetas del PC y guarda archivos en el móvil.</string>
-    <string name="transfers_upload_action">Subir al PC</string>
-    <string name="transfers_upload_action_description">Elige archivos del móvil y envíalos a una carpeta del PC.</string>
+    <string name="transfers_tab_home">Inicio</string>
+    <string name="transfers_tab_download">Descargar</string>
+    <string name="transfers_tab_upload">Subir</string>
 
     <string name="transfers_section_local">En este móvil</string>
     <string name="transfers_section_recent">Recientes</string>
+    <string name="transfers_clear_history">Borrar historial</string>
+    <string name="transfers_clear_history_title">¿Borrar el historial de transferencias?</string>
+    <string name="transfers_clear_history_message">Se borrarán las transferencias terminadas de este móvil en el PC. Los archivos no se borran y las transferencias en curso se conservarán.</string>
     <string name="transfers_refresh">Actualizar</string>
     <string name="transfers_recent_loading">Cargando transferencias…</string>
     <string name="transfers_recent_empty">Todavía no hay transferencias con este PC.</string>
@@ -44,27 +45,27 @@
         <item quantity="other">%1$d archivos seleccionados</item>
     </plurals>
     <string name="transfers_browser_roots_hint">Elige una carpeta autorizada del PC.</string>
-    <string name="transfers_browser_download_hint">Elige un archivo para descargarlo o una carpeta para entrar.</string>
     <string name="transfers_browser_select">Seleccionar</string>
-    <string name="transfers_browser_select_hint">Marca los archivos que quieras descargar.</string>
+    <string name="transfers_browser_pick_files">Elegir archivos</string>
     <plurals name="transfers_browser_download_selected">
         <item quantity="one">Descargar %1$d archivo</item>
         <item quantity="other">Descargar %1$d archivos</item>
     </plurals>
-    <string name="transfers_browser_upload_hint">Entra en la carpeta de destino y pulsa «Subir aquí».</string>
     <string name="transfers_browser_roots_empty">El PC no tiene carpetas autorizadas. Añádelas en la pestaña Archivos del PC.</string>
     <string name="transfers_browser_empty">Esta carpeta está vacía.</string>
     <string name="transfers_browser_root_kind">Carpeta autorizada</string>
     <string name="transfers_browser_folder_kind">Carpeta</string>
     <string name="transfers_browser_file_kind">Archivo</string>
     <string name="transfers_browser_path_nested">%1$s › %2$s</string>
-    <string name="transfers_meta_format">%1$s · %2$s</string>
-
     <string name="transfers_delete_title">¿Mover a la papelera?</string>
     <string name="transfers_delete_file_message">%1$s se enviará a la papelera de reciclaje del PC.</string>
     <string name="transfers_delete_directory_message">La carpeta %1$s y su contenido se enviarán a la papelera de reciclaje del PC.</string>
     <string name="transfers_delete_confirm">Mover a la papelera</string>
     <string name="transfers_delete_in_progress">Moviendo a la papelera…</string>
+    <string name="transfers_delete_history_entry">Borrar del historial</string>
+    <string name="transfers_delete_history_title">¿Borrar del historial?</string>
+    <string name="transfers_delete_history_message">Se borrará «%1$s» del historial de este móvil. El archivo no se borra.</string>
+    <string name="transfers_delete_history_confirm">Borrar</string>
 
     <string name="transfers_conflict_title">Ya existe un archivo</string>
     <string name="transfers_conflict_message">El PC ya tiene «%1$s» en %2$s. Si lo sobrescribes, se reemplazará.</string>

@@ -59,6 +59,24 @@ internal sealed class FileTransferService
         return await _storage.ListFileTransfersAsync(deviceId, limit, cancellationToken).ConfigureAwait(false);
     }
 
+    public async Task<int> ClearFinishedAsync(
+        string deviceId,
+        CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(deviceId);
+        return await _storage.ClearFileTransfersAsync(deviceId, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<bool> DeleteFinishedAsync(
+        string id,
+        string deviceId,
+        CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        ArgumentException.ThrowIfNullOrWhiteSpace(deviceId);
+        return await _storage.DeleteFileTransferAsync(id, deviceId, cancellationToken).ConfigureAwait(false);
+    }
+
     public async Task<bool> UpdateProgressAsync(
         string id,
         string deviceId,

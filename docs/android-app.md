@@ -6,8 +6,9 @@ perfiles de T21 está implementada y confirmada manualmente en ese móvil. El hi
 confirmado en ese móvil; desde T22 el botón `Historial` abre directamente el informe de historial,
 implementado y confirmado manualmente. Las alertas locales de T13 están implementadas y validadas
 manualmente en ese móvil. El explorador de archivos de T15 está implementado y validado manualmente en ese
-móvil; la tarjeta del panel resume el estado de las transferencias y la pantalla muestra un pop-up centrado,
-con el fondo oscurecido y desenfocado, mientras hay actividad. Las 67 pruebas instrumentadas pasan en un móvil
+móvil; las mejoras de Transferencias de T23 están implementadas y validadas manualmente. La
+tarjeta del panel resume el estado de las transferencias y la pantalla muestra un pop-up centrado, con el
+fondo oscurecido y desenfocado, mientras hay actividad. Las 70 pruebas instrumentadas pasan en un móvil
 Android 13 (API 33). La ruta del permiso de red local de Android 17 queda pendiente de probar en un
 dispositivo con esa versión.
 
@@ -52,10 +53,11 @@ desplazar la pantalla.
 - **Historial T11/T22**: el botón `Historial` de Monitorización abre directamente el panel de informes de
   T22, con selección manual de sensores, presets de periodo o fechas personalizadas, resumen estadístico sin
   gráficos y PDF guardado en Descargas. La pantalla de gráficos de T11 ya no está accesible.
-- **Transferencias de archivos T15**: tarjeta del panel con resumen dinámico, pop-up de progreso dentro de
-  Transferencia, pantalla con inicio, detalle y navegador de carpetas del PC, cola de subidas persistente y
-  reanudable, selección múltiple de archivos y descargas simultáneas con `Range`, conflictos y borrado a la
-  papelera de Windows. El detalle está en [archivos-android.md](archivos-android.md).
+- **Transferencias de archivos (T15 y T23)**: tarjeta del panel con resumen dinámico, pop-up de progreso
+  dentro de Transferencia, pestañas Inicio/Descargar/Subir, navegador compacto, Inicio en dos columnas,
+  cola de subidas persistente y reanudable, selección múltiple de archivos, descargas simultáneas con
+  `Range`, borrado del historial, conflictos y borrado a la papelera de Windows. El detalle está en
+  [archivos-android.md](archivos-android.md).
 - **Sección provisional** de Limpieza, con su pantalla y vuelta atrás; sus funciones llegarán con su
   tarea.
 - **Pantalla de conexión** en español, accesible desde `Ajustes` → `Conexión y emparejamiento`, con el
@@ -100,14 +102,15 @@ nueva, sin barra de pestañas. La navegación es jerárquica: panel principal �
   ese editor y esa disposición; T21 usa un almacén de perfiles independiente. El almacén antiguo no se usa
   ni se migra.
 
-## Transferencias de archivos (T15)
+## Transferencias de archivos (T15 y T23)
 
-La tarjeta **Transferencia** ya no muestra `Próximamente`: abre una pantalla con inicio, detalle y
-navegador de carpetas del PC. Solo hay transferencias entre el móvil y el PC; no hay móvil a móvil.
+La tarjeta **Transferencia** ya no muestra `Próximamente`: abre una pantalla con pestañas **Inicio**,
+**Descargar** y **Subir**, además de detalle y navegador de carpetas del PC. Solo hay transferencias entre el
+móvil y el PC; no hay móvil a móvil.
 
-- El inicio ofrece **Descargar del PC**, **Subir al PC**, la cola de subida y las descargas del móvil, y
-  **Recientes** con hasta 50 transferencias del PC. La lista se refresca al entrar, al terminar una
-  transferencia y con **Actualizar**.
+- **Inicio** reparte en dos columnas la actividad local (cola de subida y descargas del móvil) y **Recientes**
+  con hasta 50 transferencias del PC. Si no hay actividad local, Recientes ocupa todo el ancho. La lista se
+  refresca al entrar, al terminar una transferencia y con **Actualizar**.
 - El cuerpo de la tarjeta del panel no muestra enlaces ni listas: resume avisos, transferencia activa, error
   o carga, última transferencia o estado vacío, en ese orden de prioridad, y solo muestra la transferencia
   más reciente. El estado activo muestra los bytes transferidos del total y la última transferencia incluye su
@@ -117,10 +120,15 @@ navegador de carpetas del PC. Solo hay transferencias entre el móvil y el PC; n
   bloquea la pantalla mientras está visible y desaparece cuando no hay tareas activas. El cuadro incluye el
   tamaño transferido. Si coinciden subida y descarga, muestra la subida; si hay varias descargas, el inicio
   muestra todas. El desenfoque se aplica desde Android 12; en versiones anteriores el fondo queda oscurecido.
-- El navegador muestra las raíces autorizadas y sus carpetas. **Abrir** entra en una carpeta, **Descargar**
-  inicia la descarga de un archivo y **Borrar** pide confirmación antes de enviar a la papelera de Windows.
-  En modo descarga, **Seleccionar** permite marcar varios archivos y **Descargar N archivos** los inicia a la
-  vez. En modo subida se elige la carpeta de destino y se confirma con **Subir aquí**.
+- La cabecera superior combina **Volver** con las pestañas **Inicio**, **Descargar** y **Subir**. **Descargar**
+  y **Subir** comparten un navegador de filas compactas: ruta, **Actualizar** y la acción del modo en una
+  sola fila; **Abrir** entra en una carpeta y **Borrar** pide confirmación antes de enviar a la papelera de
+  Windows. En modo descarga, **Seleccionar** permite marcar varios archivos y **Descargar N archivos** los
+  inicia a la vez. En modo subida, **Elegir archivos** adjunta la selección a la carpeta actual sin perder la
+  ruta y **Subir aquí** la encola.
+- En Recientes, **Borrar historial** pide confirmación y elimina las transferencias terminadas de este móvil;
+  en el detalle de una entrada terminada aparece **Borrar del historial**. No se borran archivos, no se tocan
+  las transferencias en curso y no se afecta al historial del otro móvil.
 - La subida usa el selector múltiple de documentos, guarda el permiso de cada URI y mantiene una cola
   persistente por emparejamiento con estados `Queued`, `Hashing`, `Uploading`, `Conflict`, `Paused` y
   `Failed`. Calcula el SHA-256 en streaming, envía bloques con `Content-Range`, reanuda con la sesión del
@@ -344,10 +352,10 @@ ventana alineada, lotes de 16, caché Room, cierre del cliente fuera del hilo pr
 selección de sensores, resolución automática y estados del controlador del informe), además de la API de
 eventos de alerta, el cursor, la paginación, la política de notificaciones y el formato de números, y el
 explorador de archivos Android (API HTTP con `Range` y errores, cola persistente, reanudación, conflictos,
-descargas —incluida la descarga simultánea de varios archivos—, navegación y borrado) y el resumen del panel.
-En el PC de desarrollo pasan 184 pruebas en 37 suites.
+descargas —incluida la descarga simultánea de varios archivos—, navegación, borrado, borrado del historial y
+rediseño de Transferencias) y el resumen del panel. En el PC de desarrollo pasan 187 pruebas en 38 suites.
 
-En el repositorio hay 67 pruebas instrumentadas (13 suites):
+En el repositorio hay 70 pruebas instrumentadas (13 suites):
 
 - `AndroidPairingStoreTest` (4 pruebas): guardado, lectura, cifrado en reposo, borrado y detección de
   corrupción con Android Keystore. Usan preferencias y una clave de prueba propias, no tocan el emparejamiento
@@ -381,13 +389,14 @@ En el repositorio hay 67 pruebas instrumentadas (13 suites):
   `PdfRenderer` que se abre y tiene al menos una página.
 - `RoomHistoryCacheTest` (2): guardado, reemplazo y borrado de series, y separación por rango con limpieza
   total.
-- `TransfersScreenTest` (16): inicio, carga, estado vacío, permisos, cola, conflicto, detalle, navegador,
-  descarga, borrado y errores, el pop-up de progreso con opción de ocultarlo, varias descargas locales y la
-  selección múltiple de archivos en el navegador.
+- `TransfersScreenTest` (19): inicio con pestañas, carga, estado vacío, permisos, cola, conflicto, detalle,
+  navegador, descarga, borrado y errores, el pop-up de progreso con opción de ocultarlo, varias descargas
+  locales, la selección múltiple de archivos, el cambio de pestañas, la confirmación para borrar el historial
+  y el borrado de una entrada desde el detalle.
 - `AndroidTransferQueueStoreTest` (2): persistencia real de la cola, filtrado por dispositivo y cola
   corrupta.
 
-Las 67 pruebas instrumentadas pasaron en un móvil Android 13 (API 33) por ADB inalámbrico. El
+Las 70 pruebas instrumentadas pasaron en un móvil Android 13 (API 33) por ADB inalámbrico. El
 comando para ejecutarlas de nuevo, con un móvil real conectado, es:
 
 ```powershell

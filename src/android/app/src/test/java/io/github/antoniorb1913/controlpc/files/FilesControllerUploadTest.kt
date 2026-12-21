@@ -83,6 +83,36 @@ class FilesControllerUploadTest {
         }
 
     @Test
+    fun attachesFilesToOpenUploadBrowserAndClosesIt() =
+        runTest {
+            val fileStore = FakeTransferFileStore(temporaryFolder.newFolder())
+            val queueStore = FakeTransferQueueStore()
+            val api = FakeFilesApi()
+            val uri = "content://pruebas/a.txt"
+            fileStore.addSource(uri, "a.txt", "abcd".toByteArray())
+            val controller = filesController(api, fileStore, queueStore)
+            controller.setPairing(testPairing())
+            advanceUntilIdle()
+
+            controller.handle(TransfersAction.OpenUploadBrowser)
+            advanceUntilIdle()
+            controller.handle(TransfersAction.OpenRoot(testRoot()))
+            advanceUntilIdle()
+            controller.handle(TransfersAction.PrepareUpload(listOf(uri)))
+            advanceUntilIdle()
+
+            val browser = requireNotNull(controller.state.value.browser)
+            assertEquals(BrowserMode.UploadDestination, browser.mode)
+            assertEquals(testRoot(), browser.currentRoot)
+            assertEquals(listOf(uri), browser.pendingUploads.map { upload -> upload.uri })
+            assertTrue(browser.loaded)
+
+            controller.handle(TransfersAction.CloseBrowser)
+            advanceUntilIdle()
+            assertNull(controller.state.value.browser)
+        }
+
+    @Test
     fun reportsLocalFileErrorWhenSelectionCannotBeRead() =
         runTest {
             val api = FakeFilesApi()

@@ -51,6 +51,7 @@ internal class FilesController(
     private var pairingGeneration = 0
     private var browserGeneration = 0
     private var historyJob: Job? = null
+    private var historyMutationJob: Job? = null
     private var browserJob: Job? = null
     private var browserDeleteJob: Job? = null
     private var prepareUploadJob: Job? = null
@@ -66,10 +67,12 @@ internal class FilesController(
         when (action) {
             TransfersAction.RefreshRecent -> refreshRecent()
             TransfersAction.OpenDownloadBrowser -> openDownloadBrowser()
+            TransfersAction.OpenUploadBrowser -> openUploadBrowser()
             is TransfersAction.PrepareUpload -> prepareUpload(action.uris)
             is TransfersAction.OpenRoot -> openRoot(action.root)
             is TransfersAction.OpenDirectory -> openDirectory(action.entry)
             TransfersAction.NavigateBrowserBack -> navigateBrowserBack()
+            TransfersAction.CloseBrowser -> closeBrowser()
             TransfersAction.RefreshBrowser -> refreshBrowser()
             is TransfersAction.DeleteEntry -> deleteEntry(action.entry)
             is TransfersAction.StartDownloads -> startDownloads(action.entries)
@@ -79,6 +82,8 @@ internal class FilesController(
             is TransfersAction.RetryUpload -> retryUpload(action.id)
             is TransfersAction.OverwriteUpload -> overwriteUpload(action.id)
             is TransfersAction.RemoveUpload -> removeUpload(action.id)
+            is TransfersAction.DeleteRecentTransfer -> deleteRecentTransfer(action.id)
+            TransfersAction.ClearRecentTransfers -> clearRecentTransfers()
             TransfersAction.DismissError -> _state.update { it.copy(error = null) }
         }
     }
@@ -152,7 +157,7 @@ internal class FilesController(
                     _state.update {
                         it.copy(
                             recent =
-                                RecentTransfersState(
+                                it.recent.copy(
                                     loading = false,
                                     loaded = true,
                                     transfers = transfers,
@@ -180,6 +185,76 @@ internal class FilesController(
             }
     }
 
+    private fun mutateRecent(operation: suspend (FilesApi) -> Unit) {
+        if (_state.value.recent.mutating || !guardUsable()) {
+            return
+        }
+        historyJob?.cancel()
+        historyJob = null
+        val generation = pairingGeneration
+        _state.update {
+            it.copy(
+                recent =
+                    it.recent.copy(
+                        loading = false,
+                        mutating = true,
+                        error = null,
+                    ),
+            )
+        }
+        historyMutationJob?.cancel()
+        historyMutationJob =
+            scope.launch {
+                try {
+                    withApi { api -> operation(api) }
+                    if (generation != pairingGeneration) {
+                        return@launch
+                    }
+                    _state.update { state ->
+                        state.copy(recent = state.recent.copy(mutating = false))
+                    }
+                    refreshRecent()
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (exception: FilesApiException) {
+                    if (generation == pairingGeneration) {
+                        _state.update { state ->
+                            state.copy(
+                                recent =
+                                    state.recent.copy(
+                                        mutating = false,
+                                        error = exception.failure,
+                                    ),
+                            )
+                        }
+                    }
+                } catch (_: Exception) {
+                    if (generation == pairingGeneration) {
+                        _state.update { state ->
+                            state.copy(
+                                recent =
+                                    state.recent.copy(
+                                        mutating = false,
+                                        error = FilesFailure(FilesFailureKind.InvalidResponse),
+                                    ),
+                            )
+                        }
+                    }
+                }
+            }
+    }
+
+    private fun deleteRecentTransfer(id: String) {
+        if (id.isBlank()) {
+            return
+        }
+        mutateRecent { api -> api.deleteTransfer(id) }
+    }
+
+    private fun clearRecentTransfers() {
+        mutateRecent { api -> api.clearTransfers() }
+    }
+
     private fun openDownloadBrowser() {
         if (!guardUsable()) {
             return
@@ -187,6 +262,15 @@ internal class FilesController(
         prepareUploadJob?.cancel()
         prepareUploadJob = null
         startBrowser(mode = BrowserMode.Download, pendingUploads = emptyList())
+    }
+
+    private fun openUploadBrowser() {
+        if (!guardUsable()) {
+            return
+        }
+        prepareUploadJob?.cancel()
+        prepareUploadJob = null
+        startBrowser(mode = BrowserMode.UploadDestination, pendingUploads = emptyList())
     }
 
     private fun prepareUpload(uris: List<String>) {
@@ -217,8 +301,24 @@ internal class FilesController(
                     return@launch
                 }
                 prepareUploadJob = null
-                startBrowser(mode = BrowserMode.UploadDestination, pendingUploads = pending)
+                attachPendingUploads(pending)
             }
+    }
+
+    private fun attachPendingUploads(pending: List<PendingUpload>) {
+        val browser = _state.value.browser
+        if (browser?.mode == BrowserMode.UploadDestination) {
+            _state.update { state ->
+                val current = state.browser
+                if (current?.mode == BrowserMode.UploadDestination) {
+                    state.copy(browser = current.copy(pendingUploads = pending))
+                } else {
+                    state
+                }
+            }
+        } else {
+            startBrowser(mode = BrowserMode.UploadDestination, pendingUploads = pending)
+        }
     }
 
     private fun startBrowser(
@@ -412,6 +512,23 @@ internal class FilesController(
                         error = null,
                     ),
             )
+        }
+    }
+
+    private fun closeBrowser() {
+        browserJob?.cancel()
+        browserJob = null
+        browserDeleteJob?.cancel()
+        browserDeleteJob = null
+        prepareUploadJob?.cancel()
+        prepareUploadJob = null
+        browserGeneration += 1
+        _state.update { state ->
+            if (state.browser == null) {
+                state
+            } else {
+                state.copy(browser = null)
+            }
         }
     }
 
@@ -1375,6 +1492,8 @@ internal class FilesController(
     private fun cancelActiveJobs() {
         historyJob?.cancel()
         historyJob = null
+        historyMutationJob?.cancel()
+        historyMutationJob = null
         browserJob?.cancel()
         browserJob = null
         browserDeleteJob?.cancel()

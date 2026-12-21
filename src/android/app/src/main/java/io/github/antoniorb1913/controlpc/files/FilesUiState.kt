@@ -31,6 +31,7 @@ internal data class RecentTransfersState(
     val loaded: Boolean = false,
     val transfers: List<RemoteFileTransfer> = emptyList(),
     val error: FilesFailure? = null,
+    val mutating: Boolean = false,
 )
 
 internal enum class DownloadTaskStatus {
@@ -69,6 +70,8 @@ internal sealed interface TransfersAction {
 
     data object OpenDownloadBrowser : TransfersAction
 
+    data object OpenUploadBrowser : TransfersAction
+
     data class PrepareUpload(
         val uris: List<String>,
     ) : TransfersAction
@@ -82,6 +85,8 @@ internal sealed interface TransfersAction {
     ) : TransfersAction
 
     data object NavigateBrowserBack : TransfersAction
+
+    data object CloseBrowser : TransfersAction
 
     data object RefreshBrowser : TransfersAction
 
@@ -114,6 +119,12 @@ internal sealed interface TransfersAction {
     data class RemoveUpload(
         val id: String,
     ) : TransfersAction
+
+    data class DeleteRecentTransfer(
+        val id: String,
+    ) : TransfersAction
+
+    data object ClearRecentTransfers : TransfersAction
 
     data object DismissError : TransfersAction
 }

@@ -1,6 +1,6 @@
 # Entorno de desarrollo
 
-Estado del PC actualizado tras la implementación y validación de T15, el **21 de diciembre de 2026**.
+Estado del PC actualizado tras la implementación y validación de T23, el **21 de diciembre de 2026**.
 
 ## Herramientas instaladas
 
@@ -13,7 +13,7 @@ Estado del PC actualizado tras la implementación y validación de T15, el **21 
 | Android SDK | Command-line tools 24.0; platform-tools 37.0.3; plataforma Android 37.2; build-tools 36.0.0 | `%LOCALAPPDATA%\Android\Sdk`; licencias aceptadas; `ANDROID_HOME` y `ANDROID_SDK_ROOT` definidos |
 | Android Studio | No instalado | Opcional: el proyecto se compila con Gradle desde PowerShell |
 | Gradle | 9.9.4 mediante wrapper | Distribución verificada con SHA-256 en `gradle-wrapper.properties` |
-| Móviles Android de pruebas | Android 15 (API 35) y Android 13 (API 33) | Pruebas instrumentadas y validación manual de T08 y T09 en Android 15; 67 pruebas instrumentadas y validación manual de T20, T21, T11, T22, T13 y T15 en Android 13 por ADB inalámbrico; queda la prueba del permiso de Android 17 |
+| Móviles Android de pruebas | Android 15 (API 35) y Android 13 (API 33) | Pruebas instrumentadas y validación manual de T08 y T09 en Android 15; 70 pruebas instrumentadas y validación manual de T20, T21, T11, T22, T13, T15 y T23 en Android 13 por ADB inalámbrico; queda la prueba del permiso de Android 17 |
 | PawnIO | 2.2.0.0, en ejecución | Ya instalado por Remote System Monitor Server; LHM 0.9.6 lo usa para sensores de bajo nivel |
 | Inno Setup o WiX | Pendiente de decisión | Se decide en ADR dentro de T18 |
 
@@ -83,10 +83,10 @@ Push-Location .\src\android
 Pop-Location
 ```
 
-En el PC de desarrollo pasan 241 pruebas .NET y 184 pruebas JVM de Android. Las 67 pruebas instrumentadas
+En el PC de desarrollo pasan 243 pruebas .NET y 187 pruebas JVM de Android. Las 70 pruebas instrumentadas
 actuales pasaron en un móvil Android 13 (API 33) por ADB inalámbrico; el panel de T20 y la monitorización de
 T21, el historial de T11, el informe de T22, las alertas locales de T13 y T15 se validaron manualmente en ese
-móvil. La CI ejecuta comprobaciones equivalentes en
+móvil. T23 está implementado y validado manualmente. La CI ejecuta comprobaciones equivalentes en
 Windows y Ubuntu y compila el APK de pruebas.
 
 ## Instalación realizada
@@ -117,7 +117,7 @@ Al arrancar crea su base SQLite y su certificado local, y solo abre la API HTTPS
 
 En T06 la ventana del agente ya tiene las pestañas de estado, emparejamiento con QR, dispositivos y red. El icono de la bandeja usa `NotifyIcon` de WinForms; cerrar la ventana la oculta sin detener la API y salir desde la bandeja o desde el pie de la ventana detiene el agente. El runtime vigila la red cada cinco segundos y se falla cerrado si no puede comprobarla. La interfaz se describe en [app-escritorio.md](app-escritorio.md).
 
-En T07 el agente añade el contrato Protobuf y el WebSocket de telemetría en `/api/v1/telemetry`. El hub lee el catálogo y las lecturas del servicio de sensores a 1 Hz; desde T10 el sondeo arranca al iniciar el agente para alimentar el historial aunque no haya clientes WebSocket, añade los volúmenes lógicos de Windows con la temperatura de su disco y envía instantáneas y deltas. Las conexiones exigen el permiso `monitor` y se cierran si se revoca el dispositivo. En T10 el agente guarda agregados por minuto en SQLite, aplica una retención configurable desde `appsettings.json` y expone `GET /api/v1/history`; el detalle está en [historial-pc.md](historial-pc.md). En T12 el agente evalúa reglas de alerta sobre las mismas muestras, guarda los eventos en SQLite y los expone en `GET /api/v1/alerts/events`; reglas, semántica y límites están en [alertas-pc.md](alertas-pc.md). En T14 añade la pestaña Archivos y la API de archivos con raíces autorizadas, listado, descarga con `Range`, subida reanudable con SHA-256, borrado a papelera e historial por dispositivo; el contrato está en [archivos-pc.md](archivos-pc.md). Las pruebas del PC pasan a 241 (168 de `DesktopAgent.Tests`), incluidas las de historial, alertas, archivos, telemetría, vigilancia de red, regeneración de certificado y geometría del QR. El `.exe` directo necesita el runtime .NET 10 en una ubicación que Windows encuentre; en desarrollo se usa `dotnet run` con la toolchain local y T18 deberá resolver la instalación del runtime.
+En T07 el agente añade el contrato Protobuf y el WebSocket de telemetría en `/api/v1/telemetry`. El hub lee el catálogo y las lecturas del servicio de sensores a 1 Hz; desde T10 el sondeo arranca al iniciar el agente para alimentar el historial aunque no haya clientes WebSocket, añade los volúmenes lógicos de Windows con la temperatura de su disco y envía instantáneas y deltas. Las conexiones exigen el permiso `monitor` y se cierran si se revoca el dispositivo. En T10 el agente guarda agregados por minuto en SQLite, aplica una retención configurable desde `appsettings.json` y expone `GET /api/v1/history`; el detalle está en [historial-pc.md](historial-pc.md). En T12 el agente evalúa reglas de alerta sobre las mismas muestras, guarda los eventos en SQLite y los expone en `GET /api/v1/alerts/events`; reglas, semántica y límites están en [alertas-pc.md](alertas-pc.md). En T14 añade la pestaña Archivos y la API de archivos con raíces autorizadas, listado, descarga con `Range`, subida reanudable con SHA-256, borrado a papelera e historial por dispositivo; el contrato está en [archivos-pc.md](archivos-pc.md). Las pruebas del PC pasan a 243 (170 de `DesktopAgent.Tests`), incluidas las de historial, alertas, archivos, telemetría, vigilancia de red, regeneración de certificado y geometría del QR. El `.exe` directo necesita el runtime .NET 10 en una ubicación que Windows encuentre; en desarrollo se usa `dotnet run` con la toolchain local y T18 deberá resolver la instalación del runtime.
 
 ## App Android
 
@@ -152,11 +152,10 @@ Pop-Location
 
 El archivo queda en `src/android/app/build/outputs/apk/debug/app-debug.apk`. La dirección y el puerto del PC
 se guardan del QR; la app no los sustituye automáticamente con mDNS si cambia la IP. La validación manual de
-T08 y T09 se completó en un móvil real (Android 15); las 67 pruebas instrumentadas pasaron en Android 13, el
+T08 y T09 se completó en un móvil real (Android 15); las 70 pruebas instrumentadas pasaron en Android 13, el
 panel de T20 y la monitorización de T21, y el historial de T11 se validaron manualmente en ese móvil; el
-informe de T22 y las alertas locales de T13 también se validaron manualmente en ese móvil; T15 está
-implementado y validado manualmente; la prueba del permiso de red local de Android 17 sigue
-pendiente.
+informe de T22 y las alertas locales de T13 también se validaron manualmente en ese móvil; T15 y T23 están
+implementados y validados manualmente; la prueba del permiso de red local de Android 17 sigue pendiente.
 
 ## Notas
 

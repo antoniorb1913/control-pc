@@ -1,7 +1,8 @@
 # Archivos en el PC
 
 Estado: API implementada en T14 y validada manualmente en el PC de desarrollo. El cliente Android de
-transferencias está implementado y validado manualmente en T15; su detalle está en
+transferencias está implementado y validado manualmente en T15. T23 añade el borrado del historial de
+transferencias terminadas y está validado manualmente; su detalle está en
 [archivos-android.md](archivos-android.md).
 
 La API de archivos permite que un móvil con permiso `files` consulte las carpetas autorizadas, liste su
@@ -48,7 +49,8 @@ los mismos límites antes de enviar datos.
 
 No hay caducidad automática de sesiones de subida y T14 no borra temporales abandonados. Una sesión que
 no se completa, cancela o falla se queda en estado `in_progress` hasta que se cancela o el temporal
-desaparezca. El historial de transferencias tampoco se poda automáticamente en T14.
+desaparezca. El historial de transferencias no se poda automáticamente; T23 añade borrado manual de las
+transferencias terminadas mediante la API.
 
 ## Formato común
 
@@ -309,6 +311,15 @@ y 100.
 - Las filas de subida y descarga no se borran al cancelar o fallar. Las sesiones de subida que quedan en
   curso no se limpian automáticamente.
 
+### Borrado del historial
+
+- `DELETE /api/v1/files/transfers/{transferId}` elimina una transferencia terminada del dispositivo
+  autenticado y responde `204 No Content`. Si no existe o pertenece a otro dispositivo, responde
+  `404 file_transfer_not_found`; si sigue en curso, `409 file_transfer_in_progress`.
+- `DELETE /api/v1/files/transfers` elimina todas las transferencias terminadas del dispositivo autenticado
+  y responde `204 No Content`; las que siguen en curso se conservan.
+- No se borran archivos y no se afecta al historial de otro dispositivo. Ambas rutas exigen `files`.
+
 ## Códigos de error
 
 | HTTP | Código | Significado |
@@ -326,9 +337,11 @@ y 100.
 | `404` | `file_not_found` | El archivo o carpeta no existe. |
 | `404` | `directory_not_found` | La carpeta padre no existe. |
 | `404` | `upload_not_found` | La sesión no existe o pertenece a otro dispositivo. |
+| `404` | `file_transfer_not_found` | El registro no existe o pertenece a otro dispositivo. |
 | `409` | `file_root_exists` | La raíz ya estaba autorizada. |
 | `409` | `file_conflict` | El destino ya existe o es una carpeta. |
 | `409` | `upload_conflict` | La sesión no está en el estado o desplazamiento esperados. |
+| `409` | `file_transfer_in_progress` | La transferencia sigue en curso y no se puede borrar. |
 | `410` | `upload_lost` | El temporal ya no existe; hay que reiniciar la subida. |
 | `413` | `file_too_large` | El archivo supera el tamaño máximo permitido. |
 | `416` | `range_not_satisfiable` | El rango de descarga no es válido. |
@@ -371,7 +384,7 @@ dotnet build .\src\pc\ControlPc.sln -c Release -warnaserror
 dotnet test .\src\pc\ControlPc.sln -c Release --no-build
 ```
 
-Las comprobaciones locales de T14 pasan con 241 pruebas .NET: 50 de `SensorService`, 12 de
-`SensorProbe`, 11 de `Core` y 168 de `DesktopAgent`. La pestaña Archivos y la papelera real se
-validaron manualmente en el PC de desarrollo; el flujo completo desde Android se validará con el
-cliente de T15.
+Las comprobaciones locales actuales pasan con 243 pruebas .NET: 50 de `SensorService`, 12 de
+`SensorProbe`, 11 de `Core` y 170 de `DesktopAgent`. La pestaña Archivos y la papelera real se
+validaron manualmente en el PC de desarrollo; el flujo completo desde Android se validó en T15, y T23
+añade el borrado del historial.

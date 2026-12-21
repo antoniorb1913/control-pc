@@ -1,6 +1,6 @@
-# Archivos en Android (T15)
+# Archivos en Android (T15 y T23)
 
-Estado: implementado y validado manualmente en el móvil definitivo el 21 de diciembre de 2026.
+Estado: T15 y T23 implementados y validados manualmente en el móvil definitivo el 21 de diciembre de 2026.
 
 La app consume la API de archivos de T14 con el permiso `files`. Las transferencias son siempre entre el
 móvil y el PC: no hay nube, ni móvil a móvil. El contrato del PC está en
@@ -8,19 +8,21 @@ móvil y el PC: no hay nube, ni móvil a móvil. El contrato del PC está en
 
 ## Entrada y navegación
 
-- La tarjeta **Transferencia** del panel principal abre la pantalla de archivos al pulsarla en cualquier
-  punto y ya no muestra `Próximamente`. Su cabecera solo muestra el título.
-- La pantalla tiene tres vistas internas: inicio, detalle y navegador de carpetas del PC. `Volver` y Atrás
-  retroceden primero dentro de estas vistas; desde el inicio vuelven al panel principal.
-- El inicio muestra las acciones **Descargar del PC** y **Subir al PC**, la cola de subidas y las descargas
-  del móvil, y la lista **Recientes** con el historial del PC. La lista se refresca al entrar, al terminar
-  una transferencia y con **Actualizar**.
-- El navegador muestra las raíces autorizadas y sus carpetas. En modo descarga un archivo se descarga con
-  **Descargar** o se entra en **Seleccionar** para marcar varios archivos de la carpeta actual y usar
-  **Descargar N archivos**; en modo subida se elige una carpeta y se confirma con **Subir aquí**. Las
-  carpetas se abren con **Abrir** y los archivos y carpetas se pueden enviar a la papelera con **Borrar**.
+- La tarjeta **Transferencia** del panel principal abre la pantalla de archivos. La cabecera superior combina
+  **Volver** con las pestañas **Inicio**, **Descargar** y **Subir**; la vista de detalle oculta las pestañas.
+- **Inicio** muestra dos columnas en horizontal: **En este móvil** (descargas y cola de subidas) y
+  **Recientes** (historial). Si no hay actividad local, Recientes ocupa todo el ancho. La lista se refresca
+  al entrar, al terminar una transferencia y con **Actualizar**.
+- **Descargar** y **Subir** comparten un navegador compacto: la ruta, **Actualizar** y la acción del modo
+  están en una sola cabecera; cada archivo o carpeta es una fila con nombre, tamaño o fecha y acciones a la
+  derecha. Las carpetas se abren con **Abrir** y los archivos y carpetas se envían a la papelera con
+  **Borrar**.
+- En **Descargar**, **Seleccionar** marca varios archivos de la carpeta actual y **Descargar N archivos** los
+  inicia a la vez. En **Subir**, **Elegir archivos** lanza el selector múltiple y adjunta la selección a la
+  carpeta actual sin perder la ruta; **Subir aquí** encola los archivos.
 - El detalle de una subida, una descarga o una transferencia del historial muestra estado, progreso, tamaño,
-  origen, destino, fechas y error. Las tareas locales ofrecen las mismas acciones que su tarjeta.
+  origen, destino, fechas y error. Las tareas locales ofrecen las mismas acciones que su tarjeta y las
+  transferencias terminadas del historial ofrecen **Borrar del historial**.
 
 ## Resumen en el panel y progreso emergente
 
@@ -63,8 +65,9 @@ móvil y el PC: no hay nube, ni móvil a móvil. El contrato del PC está en
 
 ### Cola
 
-- **Subir al PC** abre el selector múltiple del sistema. Se guarda el permiso de lectura de cada URI para
-  poder reanudar tras reiniciar la app y se leen el nombre y el tamaño del archivo.
+- La pestaña **Subir** abre el navegador de destino. **Elegir archivos** lanza el selector múltiple del
+  sistema y adjunta la selección a la carpeta actual sin perder la ruta. Se guarda el permiso de lectura de
+  cada URI para poder reanudar tras reiniciar la app y se leen el nombre y el tamaño del archivo.
 - La cola se guarda como JSON en `SharedPreferences` (`controlpc_files`, clave `uploads`) y pertenece al
   `deviceId` del emparejamiento. Al cargar una cola de otro dispositivo se descarta.
 - Las tareas se procesan de una en una. El tamaño de bloque es `min(1 MiB, maxChunkBytes)` y el SHA-256 se
@@ -129,8 +132,12 @@ PC que la cancele. La cancelación remota es de mejor esfuerzo: un fallo de red 
 - **Recientes** llama a `GET /api/v1/files/transfers?limit=50`. Muestra dirección, estado, nombre, ruta en
   el PC y fecha de actualización. El detalle añade el tamaño, el progreso, las fechas de creación,
   actualización y finalización, y el error del PC traducido a un mensaje.
-- Una transferencia del historial no tiene acciones: las acciones locales (reintentar, sobrescribir o
-  quitar) solo aparecen en las tareas que siguen en el móvil.
+- Las tareas locales mantienen sus acciones de reintentar, sobrescribir o quitar. Una transferencia terminada
+  del historial ofrece **Borrar del historial**; las que siguen en curso no muestran borrado.
+- **Borrar historial** en Recientes pide confirmación y borra las transferencias terminadas de este móvil
+  mediante `DELETE /api/v1/files/transfers`; **Borrar del historial** en el detalle usa
+  `DELETE /api/v1/files/transfers/{id}`. No se borran archivos, no se tocan las transferencias en curso y no
+  se afecta al historial de otro dispositivo.
 - Los errores de la API y los códigos del PC se traducen a español y no se muestra el código crudo.
 
 ## Papelera
@@ -166,26 +173,29 @@ PC que la cancele. La cancelación remota es de mejor esfuerzo: un fallo de red 
 
 ## Pruebas
 
-T15 añade 27 pruebas JVM y 22 instrumentadas. En total pasan 184 pruebas JVM (37 suites) y 67 pruebas
-instrumentadas (13 suites).
+T15 añadió 27 pruebas JVM y 22 instrumentadas. T23 añade 3 JVM y 3 instrumentadas. En total pasan 187
+pruebas JVM (38 suites) y 70 pruebas instrumentadas (13 suites).
 
-Pruebas JVM nuevas:
+Pruebas JVM:
 
-- `HttpFilesApiTest` (10): raíces, listados, transferencias, errores HTTP, creación, bloques, cancelación y
-  descargas con `Range`.
+- `HttpFilesApiTest` (11): raíces, listados, transferencias, errores HTTP, creación, bloques, cancelación,
+  descargas con `Range` y borrado del historial.
 - `FilesControllerBrowserTest` (3): raíces, navegación, borrado, error de raíz y permisos.
-- `FilesControllerUploadTest` (5): cola, SHA-256, bloques, error local, reanudación tras reiniciar, pausa y
-  reintento, y conflicto con sobrescritura.
+- `FilesControllerUploadTest` (6): cola, SHA-256, bloques, error local, reanudación tras reiniciar, pausa,
+  reintento, conflicto con sobrescritura y selección de archivos sobre un navegador de subida abierto.
 - `FilesControllerDownloadTest` (2): descarga parcial con `Range`, publicación y dos descargas simultáneas.
+- `FilesControllerHistoryTest` (1): borrado individual, limpieza total, conservación de las transferencias en
+  curso y error de la limpieza.
 - `TransferQueueCodecTest` (3): ida y vuelta de la cola, validación y nombres libres de descarga.
 - `TransfersSummaryTest` (4): prioridad de estados del panel, transferencia activa, contadores de cola y
   avisos, y elección de la última transferencia.
 
-Pruebas instrumentadas nuevas:
+Pruebas instrumentadas:
 
-- `TransfersScreenTest` (16): inicio, carga, estado vacío, permisos, cola, conflicto, detalle, navegador,
-  borrado, error y reintento, el pop-up de progreso con opción de ocultarlo, varias descargas locales y la
-  selección múltiple de archivos.
+- `TransfersScreenTest` (19): inicio con pestañas, carga, estado vacío, permisos, cola, conflicto, detalle,
+  navegador compacto, borrado, error y reintento, el pop-up de progreso con opción de ocultarlo, varias
+  descargas locales, la selección múltiple de archivos, el cambio de pestañas, la confirmación para borrar el
+  historial y el borrado de una entrada desde el detalle.
 - `AndroidTransferQueueStoreTest` (2): persistencia real en `SharedPreferences`, filtrado por dispositivo y
   cola corrupta.
 - `DashboardScreenTest` (7 en total, 4 de T15): progreso y cola en la tarjeta, aviso antes que actividad,
@@ -194,5 +204,5 @@ Pruebas instrumentadas nuevas:
 
 La validación manual de T15 se completó el 21 de diciembre de 2026 en el móvil Android 13 (API 33): el
 usuario comprobó el explorador, las transferencias, la selección y descarga simultánea de varios archivos, la
-tarjeta del panel y el pop-up, y confirmó que funcionaba correctamente. Las mejoras visuales que queden se
-tratarán como una tarea posterior.
+tarjeta del panel y el pop-up, y confirmó que funcionaba correctamente. T23 está implementado y validado
+manualmente.

@@ -44,4 +44,6 @@ internal static class AgentDefaults
     public static string FileUploadPath => $"{FileUploadsPath}/{{uploadId}}";
 
     public static string FileTransfersPath => $"{ApiBasePath}/files/transfers";
+
+    public static string FileTransferPath => $"{FileTransfersPath}/{{transferId}}";
 }

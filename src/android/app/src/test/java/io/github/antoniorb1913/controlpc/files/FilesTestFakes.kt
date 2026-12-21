@@ -107,6 +107,8 @@ internal class FakeFilesApi : FilesApi {
     var deleteFailure: FilesFailure? = null
     var transfers: List<RemoteFileTransfer> = emptyList()
     var transfersFailure: FilesFailure? = null
+    var deleteTransferFailure: FilesFailure? = null
+    var clearTransfersFailure: FilesFailure? = null
     var createUploadHandler: suspend (UploadCreate) -> RemoteFileTransfer = {
         error("No se configuró la creación de subidas.")
     }
@@ -127,6 +129,8 @@ internal class FakeFilesApi : FilesApi {
     val chunkCalls: MutableList<ChunkCall> = mutableListOf()
     val cancelCalls: MutableList<String> = mutableListOf()
     val downloadCalls: MutableList<DownloadCall> = mutableListOf()
+    val deletedTransferIds: MutableList<String> = mutableListOf()
+    var clearTransfersCalls: Int = 0
     var closeCalls: Int = 0
 
     override suspend fun roots(): FileRoots {
@@ -171,6 +175,18 @@ internal class FakeFilesApi : FilesApi {
     override suspend fun transfers(limit: Int): List<RemoteFileTransfer> {
         transfersFailure?.let { failure -> throw FilesApiException(failure) }
         return transfers.take(limit)
+    }
+
+    override suspend fun deleteTransfer(id: String) {
+        deleteTransferFailure?.let { failure -> throw FilesApiException(failure) }
+        deletedTransferIds += id
+        transfers = transfers.filterNot { transfer -> transfer.id == id }
+    }
+
+    override suspend fun clearTransfers() {
+        clearTransfersFailure?.let { failure -> throw FilesApiException(failure) }
+        clearTransfersCalls += 1
+        transfers = transfers.filter { transfer -> transfer.status == FileTransferStatus.InProgress }
     }
 
     override suspend fun createUpload(request: UploadCreate): RemoteFileTransfer {

@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -42,7 +43,7 @@ class TransfersScreenTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun homeShowsActionsEmptyStateAndCallbacks() {
+    fun homeShowsTabsEmptyStateAndCallbacks() {
         val callbacks = ScreenCallbacks()
         render(
             state =
@@ -52,23 +53,27 @@ class TransfersScreenTest {
             callbacks = callbacks,
         )
 
-        composeTestRule.onNodeWithText("Transferencia de archivos").assertIsDisplayed()
         composeTestRule.onNodeWithTag("transfers-progress-popup").assertDoesNotExist()
-        composeTestRule.onNodeWithTag("transfers-download-action").performClick()
-        composeTestRule.onNodeWithTag("transfers-upload-action").performClick()
-        scrollHomeTo("transfers-refresh-recent")
+        composeTestRule.onNodeWithTag("transfers-back").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("transfers-tab-home").performClick()
+        composeTestRule.onNodeWithTag("transfers-tab-download").performClick()
+        composeTestRule.onNodeWithTag("transfers-tab-upload").performClick()
+        scrollRecentTo("transfers-refresh-recent")
         composeTestRule.onNodeWithTag("transfers-refresh-recent").performClick()
-        scrollHomeTo("transfers-recent-empty")
+        scrollRecentTo("transfers-recent-empty")
         composeTestRule
             .onNodeWithText("Todavía no hay transferencias con este PC.")
             .assertIsDisplayed()
 
         composeTestRule.runOnIdle {
             assertEquals(
-                listOf(TransfersAction.OpenDownloadBrowser, TransfersAction.RefreshRecent),
+                listOf(
+                    TransfersAction.OpenDownloadBrowser,
+                    TransfersAction.OpenUploadBrowser,
+                    TransfersAction.RefreshRecent,
+                ),
                 callbacks.actions,
             )
-            assertTrue(callbacks.pickedFiles)
         }
     }
 
@@ -79,8 +84,40 @@ class TransfersScreenTest {
             callbacks = ScreenCallbacks(),
         )
 
-        scrollHomeTo("transfers-recent-loading")
+        scrollRecentTo("transfers-recent-loading")
         composeTestRule.onNodeWithText("Cargando transferencias…").assertIsDisplayed()
+    }
+
+    @Test
+    fun modeTabsNavigateAndCloseBrowser() {
+        val browser =
+            FileBrowserState(
+                mode = BrowserMode.Download,
+                roots = listOf(root),
+                maxUploadBytes = 1_000,
+                maxChunkBytes = 4,
+                loading = false,
+                loaded = true,
+            )
+        val callbacks = ScreenCallbacks()
+        render(
+            state = homeState(browser = browser),
+            callbacks = callbacks,
+        )
+
+        composeTestRule.onNodeWithTag("transfers-tab-download").performClick()
+        composeTestRule.onNodeWithTag("transfers-tab-upload").performClick()
+        composeTestRule.onNodeWithTag("transfers-tab-home").performClick()
+
+        composeTestRule.runOnIdle {
+            assertEquals(
+                listOf(
+                    TransfersAction.OpenUploadBrowser,
+                    TransfersAction.CloseBrowser,
+                ),
+                callbacks.actions,
+            )
+        }
     }
 
     @Test
@@ -92,7 +129,7 @@ class TransfersScreenTest {
 
         composeTestRule.onNodeWithTag("transfers-permission-missing").assertIsDisplayed()
         composeTestRule.onNodeWithText("Falta el permiso de archivos").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("transfers-download-action").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("transfers-tab-download").assertDoesNotExist()
     }
 
     @Test
@@ -120,15 +157,15 @@ class TransfersScreenTest {
             callbacks = callbacks,
         )
 
-        scrollHomeTo("upload-card-upload-1")
+        scrollLocalTo("upload-card-upload-1")
         composeTestRule.onNodeWithText("4 B de 8 B").assertIsDisplayed()
-        scrollHomeTo("upload-retry-upload-1")
+        scrollLocalTo("upload-retry-upload-1")
         composeTestRule.onNodeWithTag("upload-retry-upload-1").performClick()
-        scrollHomeTo("upload-remove-upload-1")
+        scrollLocalTo("upload-remove-upload-1")
         composeTestRule.onNodeWithTag("upload-remove-upload-1").performClick()
-        scrollHomeTo("download-card-download-1")
+        scrollLocalTo("download-card-download-1")
         composeTestRule.onNodeWithText("3 B de 6 B").assertIsDisplayed()
-        scrollHomeTo("download-retry-download-1")
+        scrollLocalTo("download-retry-download-1")
         composeTestRule.onNodeWithTag("download-retry-download-1").performClick()
         composeTestRule.onNodeWithTag("download-remove-download-1").performClick()
 
@@ -167,11 +204,11 @@ class TransfersScreenTest {
             callbacks = callbacks,
         )
 
-        scrollHomeTo("download-card-download-1")
+        scrollLocalTo("download-card-download-1")
         composeTestRule.onNodeWithTag("download-card-download-1").assertIsDisplayed()
-        scrollHomeTo("download-card-download-2")
+        scrollLocalTo("download-card-download-2")
         composeTestRule.onNodeWithTag("download-card-download-2").assertIsDisplayed()
-        scrollHomeTo("download-retry-download-2")
+        scrollLocalTo("download-retry-download-2")
         composeTestRule.onNodeWithTag("download-retry-download-2").performClick()
         composeTestRule.onNodeWithTag("download-remove-download-2").performClick()
 
@@ -212,7 +249,7 @@ class TransfersScreenTest {
         composeTestRule.onNodeWithTag("transfers-progress-hide").assertIsDisplayed()
         composeTestRule.onNodeWithTag("transfers-floating-progress").assertDoesNotExist()
 
-        composeTestRule.onNodeWithTag("transfers-download-action").performTouchInput { click() }
+        composeTestRule.onNodeWithTag("transfers-tab-download").performTouchInput { click() }
         composeTestRule.waitForIdle()
         composeTestRule.runOnIdle {
             assertTrue(callbacks.actions.isEmpty())
@@ -245,7 +282,7 @@ class TransfersScreenTest {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("transfers-progress-popup").assertDoesNotExist()
 
-        composeTestRule.onNodeWithTag("transfers-download-action").performClick()
+        composeTestRule.onNodeWithTag("transfers-tab-download").performClick()
         composeTestRule.runOnIdle {
             assertEquals(
                 listOf<TransfersAction>(TransfersAction.OpenDownloadBrowser),
@@ -268,7 +305,7 @@ class TransfersScreenTest {
             callbacks = callbacks,
         )
 
-        scrollHomeTo("upload-overwrite-conflict-1")
+        scrollLocalTo("upload-overwrite-conflict-1")
         composeTestRule.onNodeWithTag("upload-overwrite-conflict-1").performClick()
         composeTestRule.onNodeWithText("Ya existe un archivo").assertIsDisplayed()
         composeTestRule.onNodeWithTag("transfers-confirm-overwrite").performClick()
@@ -294,14 +331,14 @@ class TransfersScreenTest {
             callbacks = callbacks,
         )
 
-        scrollHomeTo("recent-${transfer.id}")
+        scrollRecentTo("recent-${transfer.id}")
         composeTestRule.onNodeWithTag("recent-${transfer.id}").performClick()
         composeTestRule.onNodeWithText("Detalle").assertIsDisplayed()
         composeTestRule.onNodeWithTag("transfers-detail").assertIsDisplayed()
         composeTestRule.onNodeWithText(transfer.name).assertIsDisplayed()
 
         composeTestRule.onNodeWithTag("transfers-back").performClick()
-        composeTestRule.onNodeWithTag("transfers-download-action").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("transfers-tab-download").assertIsDisplayed()
         composeTestRule.runOnIdle {
             assertTrue(callbacks.actions.isEmpty())
         }
@@ -321,11 +358,75 @@ class TransfersScreenTest {
             callbacks = callbacks,
         )
 
-        scrollHomeTo("transfers-recent-error")
+        scrollRecentTo("transfers-recent-error")
         composeTestRule.onNodeWithTag("transfers-recent-error").assertIsDisplayed()
         composeTestRule.onNodeWithTag("transfers-failure-retry").performClick()
         composeTestRule.runOnIdle {
             assertEquals(listOf<TransfersAction>(TransfersAction.RefreshRecent), callbacks.actions)
+        }
+    }
+
+    @Test
+    fun clearHistoryRequiresConfirmation() {
+        val callbacks = ScreenCallbacks()
+        render(
+            state =
+                homeState(
+                    recent =
+                        RecentTransfersState(
+                            loaded = true,
+                            transfers = listOf(remoteTransfer()),
+                        ),
+                ),
+            callbacks = callbacks,
+        )
+
+        scrollRecentTo("transfers-clear-recent")
+        composeTestRule.onNodeWithTag("transfers-clear-recent").performClick()
+        composeTestRule.onNodeWithText("¿Borrar el historial de transferencias?").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("transfers-confirm-clear-history").performClick()
+
+        composeTestRule.runOnIdle {
+            assertEquals(
+                listOf<TransfersAction>(TransfersAction.ClearRecentTransfers),
+                callbacks.actions,
+            )
+        }
+    }
+
+    @Test
+    fun remoteDetailAllowsDeletingHistoryEntry() {
+        val transfer = remoteTransfer()
+        val callbacks = ScreenCallbacks()
+        render(
+            state =
+                homeState(
+                    recent =
+                        RecentTransfersState(
+                            loaded = true,
+                            transfers = listOf(transfer),
+                        ),
+                ),
+            callbacks = callbacks,
+        )
+
+        scrollRecentTo("recent-${transfer.id}")
+        composeTestRule.onNodeWithTag("recent-${transfer.id}").performClick()
+        composeTestRule.onNodeWithTag("transfers-tab-home").assertDoesNotExist()
+        composeTestRule
+            .onNodeWithTag("transfers-detail")
+            .performScrollToNode(hasTestTag("transfers-detail-delete-history"))
+        composeTestRule.onNodeWithTag("transfers-detail-delete-history").performClick()
+        composeTestRule.onNodeWithText("¿Borrar del historial?").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("transfers-confirm-delete-history").performClick()
+
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("transfers-tab-home").assertIsDisplayed()
+        composeTestRule.runOnIdle {
+            assertEquals(
+                listOf<TransfersAction>(TransfersAction.DeleteRecentTransfer(transfer.id)),
+                callbacks.actions,
+            )
         }
     }
 
@@ -355,11 +456,14 @@ class TransfersScreenTest {
         )
 
         composeTestRule.onNodeWithText("Descargas › docs").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("transfers-tab-upload").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("transfers-browser-pick-files").performClick()
         composeTestRule.onNodeWithText("2 archivos seleccionados").assertIsDisplayed()
         composeTestRule.onNodeWithTag("transfers-browser-upload-here").performClick()
 
         composeTestRule.runOnIdle {
             assertEquals(listOf<TransfersAction>(TransfersAction.EnqueueUploads), callbacks.actions)
+            assertTrue(callbacks.pickedFiles)
         }
     }
 
@@ -380,7 +484,7 @@ class TransfersScreenTest {
             callbacks = callbacks,
         )
 
-        composeTestRule.onNodeWithText("Archivos del PC").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("transfers-tab-download").assertIsDisplayed()
         composeTestRule.onNodeWithText("Descargas").assertIsDisplayed()
         composeTestRule.onNodeWithTag("root-${otherRoot.id}").performClick()
 
@@ -455,9 +559,8 @@ class TransfersScreenTest {
         )
 
         composeTestRule.onNodeWithTag("transfers-browser-select").performClick()
-        composeTestRule
-            .onNodeWithText("Marca los archivos que quieras descargar.")
-            .assertIsDisplayed()
+        composeTestRule.onNodeWithTag("transfers-browser-cancel-selection").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("transfers-browser-selection-bar").assertIsDisplayed()
         composeTestRule.onNodeWithTag("entry-download-docs/a.txt").assertDoesNotExist()
         scrollBrowserTo("entry-docs/a.txt")
         composeTestRule.onNodeWithTag("entry-docs/a.txt").performClick()
@@ -520,9 +623,27 @@ class TransfersScreenTest {
         }
     }
 
-    private fun scrollHomeTo(tag: String) {
+    private fun scrollLocalTo(tag: String) {
+        val listTag =
+            if (composeTestRule.onAllNodesWithTag("transfers-local-column").fetchSemanticsNodes().isNotEmpty()) {
+                "transfers-local-column"
+            } else {
+                "transfers-home-list"
+            }
         composeTestRule
-            .onNodeWithTag("transfers-home")
+            .onNodeWithTag(listTag)
+            .performScrollToNode(hasTestTag(tag))
+    }
+
+    private fun scrollRecentTo(tag: String) {
+        val listTag =
+            if (composeTestRule.onAllNodesWithTag("transfers-recent-column").fetchSemanticsNodes().isNotEmpty()) {
+                "transfers-recent-column"
+            } else {
+                "transfers-home-list"
+            }
+        composeTestRule
+            .onNodeWithTag(listTag)
             .performScrollToNode(hasTestTag(tag))
     }
 

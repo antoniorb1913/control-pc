@@ -5,11 +5,13 @@ package io.github.antoniorb1913.controlpc.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -32,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -90,7 +93,7 @@ internal fun TransfersBrowserContent(
 
     Column(
         modifier = modifier.fillMaxSize().testTag("transfers-browser"),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         BrowserHeader(
             browser = browser,
@@ -98,15 +101,11 @@ internal fun TransfersBrowserContent(
             callbacks = callbacks,
             actionsEnabled = actionsEnabled,
             selectionMode = selectionMode,
-            selectedCount = selectedEntries.size,
             canSelectFiles = canSelectFiles,
             onStartSelection = { selectionMode = true },
             onCancelSelection = {
                 selectionMode = false
                 selectedPaths = emptySet()
-            },
-            onDownloadSelected = {
-                callbacks.dispatch(TransfersAction.StartDownloads(selectedEntries))
             },
         )
 
@@ -120,7 +119,7 @@ internal fun TransfersBrowserContent(
 
         if (browser.deletingPath != null) {
             Column(
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 LinearProgressIndicator(
@@ -136,68 +135,90 @@ internal fun TransfersBrowserContent(
             }
         }
 
-        browser.error?.let { failure ->
-            TransfersFailureCard(
-                failure = failure,
-                onRetry = { callbacks.dispatch(TransfersAction.RefreshBrowser) },
-                modifier = Modifier.testTag("transfers-browser-error"),
-            )
-        }
-
-        if (browser.error == null) {
-            if (root == null) {
-                if (browser.loaded && browser.roots.isEmpty() && !browser.loading) {
-                    TransfersNoticeCard(
-                        title = null,
-                        message = stringResource(R.string.transfers_browser_roots_empty),
-                        accent = ControlPcColors.Warning,
-                        modifier = Modifier.testTag("transfers-browser-roots-empty"),
+        Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+            when {
+                browser.error != null -> {
+                    TransfersFailureCard(
+                        failure = browser.error,
+                        onRetry = { callbacks.dispatch(TransfersAction.RefreshBrowser) },
+                        modifier = Modifier.testTag("transfers-browser-error"),
                     )
                 }
-                if (browser.roots.isNotEmpty()) {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxWidth().weight(1f).testTag("transfers-browser-list"),
-                        contentPadding = PaddingValues(bottom = 24.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        items(browser.roots, key = { item -> "root-${item.id}" }) { item ->
-                            BrowserRootRow(
-                                root = item,
-                                actionsEnabled = actionsEnabled,
-                                callbacks = callbacks,
-                            )
+
+                root == null -> {
+                    if (browser.loaded && browser.roots.isEmpty() && !browser.loading) {
+                        TransfersNoticeCard(
+                            title = null,
+                            message = stringResource(R.string.transfers_browser_roots_empty),
+                            accent = ControlPcColors.Warning,
+                            modifier = Modifier.testTag("transfers-browser-roots-empty"),
+                        )
+                    }
+                    if (browser.roots.isNotEmpty()) {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize().testTag("transfers-browser-list"),
+                            contentPadding = PaddingValues(bottom = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            items(browser.roots, key = { item -> "root-${item.id}" }) { item ->
+                                BrowserRootRow(
+                                    root = item,
+                                    actionsEnabled = actionsEnabled,
+                                    callbacks = callbacks,
+                                )
+                            }
                         }
                     }
                 }
-            } else {
-                if (browser.loaded && browser.entries.isEmpty() && !browser.loading) {
-                    TransfersNoticeCard(
-                        title = null,
-                        message = stringResource(R.string.transfers_browser_empty),
-                        accent = ControlPcColors.Teal,
-                        modifier = Modifier.testTag("transfers-browser-empty"),
-                    )
-                }
-                if (browser.entries.isNotEmpty()) {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxWidth().weight(1f).testTag("transfers-browser-list"),
-                        contentPadding = PaddingValues(bottom = 24.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        items(browser.entries, key = { entry -> "entry-${entry.path}" }) { entry ->
-                            BrowserEntryRow(
-                                entry = entry,
-                                mode = browser.mode,
-                                actionsEnabled = actionsEnabled,
-                                selectionMode = selectionMode,
-                                selected = entry.path in selectedPaths,
-                                onToggleSelection = { toggleSelection(entry) },
-                                callbacks = callbacks,
-                            )
+
+                else -> {
+                    if (browser.loaded && browser.entries.isEmpty() && !browser.loading) {
+                        TransfersNoticeCard(
+                            title = null,
+                            message = stringResource(R.string.transfers_browser_empty),
+                            accent = ControlPcColors.Teal,
+                            modifier = Modifier.testTag("transfers-browser-empty"),
+                        )
+                    }
+                    if (browser.entries.isNotEmpty()) {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize().testTag("transfers-browser-list"),
+                            contentPadding = PaddingValues(bottom = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            items(browser.entries, key = { entry -> "entry-${entry.path}" }) { entry ->
+                                BrowserEntryRow(
+                                    entry = entry,
+                                    mode = browser.mode,
+                                    actionsEnabled = actionsEnabled,
+                                    selectionMode = selectionMode,
+                                    selected = entry.path in selectedPaths,
+                                    onToggleSelection = { toggleSelection(entry) },
+                                    callbacks = callbacks,
+                                )
+                            }
                         }
                     }
                 }
             }
+        }
+
+        if (browser.mode == BrowserMode.Download && selectionMode) {
+            BrowserSelectionBar(
+                selectedCount = selectedEntries.size,
+                enabled = actionsEnabled && selectedEntries.isNotEmpty(),
+                onDownloadSelected = {
+                    callbacks.dispatch(TransfersAction.StartDownloads(selectedEntries))
+                },
+            )
+        }
+
+        if (browser.mode == BrowserMode.UploadDestination) {
+            BrowserUploadBar(
+                pendingCount = browser.pendingUploads.size,
+                enabled = actionsEnabled && root != null && browser.pendingUploads.isNotEmpty(),
+                onUpload = { callbacks.dispatch(TransfersAction.EnqueueUploads) },
+            )
         }
     }
 }
@@ -209,11 +230,9 @@ private fun BrowserHeader(
     callbacks: TransfersCallbacks,
     actionsEnabled: Boolean,
     selectionMode: Boolean,
-    selectedCount: Int,
     canSelectFiles: Boolean,
     onStartSelection: () -> Unit,
     onCancelSelection: () -> Unit,
-    onDownloadSelected: () -> Unit,
 ) {
     val leftText =
         if (root == null) {
@@ -224,144 +243,136 @@ private fun BrowserHeader(
             stringResource(R.string.transfers_browser_path_nested, root.name, browser.path)
         }
 
-    Column(
+    Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = leftText,
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.titleMedium,
-                color = ControlPcColors.TextPrimary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+        Text(
+            text = leftText,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.titleMedium,
+            color = ControlPcColors.TextPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (selectionMode) {
+            CompactTextAction(
+                text = stringResource(R.string.cancel),
+                onClick = onCancelSelection,
+                modifier = Modifier.testTag("transfers-browser-cancel-selection"),
             )
-            if (selectionMode) {
-                TextButton(
-                    onClick = onCancelSelection,
-                    modifier = Modifier.testTag("transfers-browser-cancel-selection"),
-                ) {
-                    Text(stringResource(R.string.cancel))
-                }
-            } else {
-                TextButton(
-                    onClick = { callbacks.dispatch(TransfersAction.RefreshBrowser) },
-                    enabled = !browser.loading && browser.deletingPath == null,
-                    modifier = Modifier.testTag("transfers-browser-refresh"),
-                ) {
-                    Text(stringResource(R.string.transfers_refresh))
-                }
-            }
-        }
-
-        if (browser.mode == BrowserMode.UploadDestination) {
-            if (root == null) {
-                Text(
-                    text =
-                        pluralStringResource(
-                            R.plurals.transfers_pending_files,
-                            browser.pendingUploads.size,
-                            browser.pendingUploads.size,
-                        ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = ControlPcColors.Teal,
-                )
-                Text(
-                    text = stringResource(R.string.transfers_browser_upload_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = ControlPcColors.TextSecondary,
-                )
-            } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Text(
-                        text =
-                            pluralStringResource(
-                                R.plurals.transfers_pending_files,
-                                browser.pendingUploads.size,
-                                browser.pendingUploads.size,
-                            ),
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = ControlPcColors.Teal,
-                    )
-                    Button(
-                        onClick = { callbacks.dispatch(TransfersAction.EnqueueUploads) },
-                        enabled = actionsEnabled && browser.pendingUploads.isNotEmpty(),
-                        modifier = Modifier.testTag("transfers-browser-upload-here"),
-                    ) {
-                        Text(stringResource(R.string.transfers_upload_here))
-                    }
-                }
-            }
-        } else if (root != null) {
-            if (selectionMode) {
-                Text(
-                    text = stringResource(R.string.transfers_browser_select_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = ControlPcColors.TextSecondary,
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Text(
-                        text =
-                            pluralStringResource(
-                                R.plurals.transfers_pending_files,
-                                selectedCount,
-                                selectedCount,
-                            ),
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = ControlPcColors.Teal,
-                    )
-                    Button(
-                        onClick = onDownloadSelected,
-                        enabled = actionsEnabled && selectedCount > 0,
-                        modifier = Modifier.testTag("transfers-browser-download-selected"),
-                    ) {
-                        Text(
-                            if (selectedCount > 0) {
-                                pluralStringResource(
-                                    R.plurals.transfers_browser_download_selected,
-                                    selectedCount,
-                                    selectedCount,
-                                )
-                            } else {
-                                stringResource(R.string.transfers_action_download)
-                            },
+        } else {
+            CompactTextAction(
+                text = stringResource(R.string.transfers_refresh),
+                onClick = { callbacks.dispatch(TransfersAction.RefreshBrowser) },
+                enabled = !browser.loading && browser.deletingPath == null,
+                modifier = Modifier.testTag("transfers-browser-refresh"),
+            )
+            when (browser.mode) {
+                BrowserMode.Download -> {
+                    if (root != null) {
+                        CompactTextAction(
+                            text = stringResource(R.string.transfers_browser_select),
+                            onClick = onStartSelection,
+                            enabled = actionsEnabled && canSelectFiles,
+                            modifier = Modifier.testTag("transfers-browser-select"),
                         )
                     }
                 }
-            } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.transfers_browser_download_hint),
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = ControlPcColors.TextSecondary,
+
+                BrowserMode.UploadDestination -> {
+                    CompactTextAction(
+                        text = stringResource(R.string.transfers_browser_pick_files),
+                        onClick = callbacks.pickFiles,
+                        enabled = actionsEnabled,
+                        modifier = Modifier.testTag("transfers-browser-pick-files"),
                     )
-                    TextButton(
-                        onClick = onStartSelection,
-                        enabled = actionsEnabled && canSelectFiles,
-                        modifier = Modifier.testTag("transfers-browser-select"),
-                    ) {
-                        Text(stringResource(R.string.transfers_browser_select))
-                    }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BrowserSelectionBar(
+    selectedCount: Int,
+    enabled: Boolean,
+    onDownloadSelected: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth().testTag("transfers-browser-selection-bar"),
+        colors = CardDefaults.cardColors(containerColor = ControlPcColors.SurfaceHigh),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text =
+                    pluralStringResource(
+                        R.plurals.transfers_pending_files,
+                        selectedCount,
+                        selectedCount,
+                    ),
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyMedium,
+                color = ControlPcColors.Teal,
+            )
+            Button(
+                onClick = onDownloadSelected,
+                enabled = enabled,
+                modifier = Modifier.heightIn(min = 40.dp).testTag("transfers-browser-download-selected"),
+            ) {
+                Text(
+                    text =
+                        if (selectedCount > 0) {
+                            pluralStringResource(
+                                R.plurals.transfers_browser_download_selected,
+                                selectedCount,
+                                selectedCount,
+                            )
+                        } else {
+                            stringResource(R.string.transfers_action_download)
+                        },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BrowserUploadBar(
+    pendingCount: Int,
+    enabled: Boolean,
+    onUpload: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth().testTag("transfers-browser-upload-bar"),
+        colors = CardDefaults.cardColors(containerColor = ControlPcColors.SurfaceHigh),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text =
+                    pluralStringResource(
+                        R.plurals.transfers_pending_files,
+                        pendingCount,
+                        pendingCount,
+                    ),
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyMedium,
+                color = ControlPcColors.Teal,
+            )
+            Button(
+                onClick = onUpload,
+                enabled = enabled,
+                modifier = Modifier.heightIn(min = 40.dp).testTag("transfers-browser-upload-here"),
+            ) {
+                Text(stringResource(R.string.transfers_upload_here))
             }
         }
     }
@@ -388,26 +399,26 @@ private fun BrowserRootRow(
         colors = CardDefaults.cardColors(containerColor = ControlPcColors.Surface),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
                 text = root.name,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleSmall,
                 color = ControlPcColors.TextPrimary,
-                maxLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = stringResource(R.string.transfers_browser_root_kind),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelSmall,
                 color = ControlPcColors.Teal,
             )
             Text(
                 text = root.path,
                 style = MaterialTheme.typography.bodySmall,
                 color = ControlPcColors.TextSecondary,
-                maxLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -428,6 +439,7 @@ private fun BrowserEntryRow(
     val cardModifier =
         Modifier
             .fillMaxWidth()
+            .heightIn(min = 44.dp)
             .testTag("entry-${entry.path}")
             .then(
                 if (selectable) {
@@ -445,9 +457,9 @@ private fun BrowserEntryRow(
         colors = CardDefaults.cardColors(containerColor = ControlPcColors.Surface),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             if (selectable) {
                 Checkbox(
@@ -455,101 +467,92 @@ private fun BrowserEntryRow(
                     onCheckedChange = null,
                 )
             }
-            Column(
+            Text(
+                text = entry.name,
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    text = entry.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = ControlPcColors.TextPrimary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = browserEntryMeta(entry),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = ControlPcColors.TextSecondary,
-                )
-                if (!selectionMode) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        when {
-                            entry.kind == RemoteEntryKind.Directory -> {
-                                TextButton(
-                                    onClick = {
-                                        callbacks.dispatch(TransfersAction.OpenDirectory(entry))
-                                    },
-                                    enabled = actionsEnabled,
-                                    modifier = Modifier.testTag("entry-open-${entry.path}"),
-                                    colors =
-                                        ButtonDefaults.textButtonColors(
-                                            contentColor = ControlPcColors.Teal,
-                                        ),
-                                ) {
-                                    Text(stringResource(R.string.transfers_action_open))
-                                }
-                            }
-
-                            mode == BrowserMode.Download -> {
-                                TextButton(
-                                    onClick = {
-                                        callbacks.dispatch(
-                                            TransfersAction.StartDownloads(listOf(entry)),
-                                        )
-                                    },
-                                    enabled = actionsEnabled,
-                                    modifier = Modifier.testTag("entry-download-${entry.path}"),
-                                    colors =
-                                        ButtonDefaults.textButtonColors(
-                                            contentColor = ControlPcColors.Teal,
-                                        ),
-                                ) {
-                                    Text(stringResource(R.string.transfers_action_download))
-                                }
-                            }
-
-                            else -> Unit
-                        }
-                        TextButton(
-                            onClick = { callbacks.requestDelete(entry) },
+                style = MaterialTheme.typography.bodyMedium,
+                color = ControlPcColors.TextPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = browserEntryMeta(entry),
+                style = MaterialTheme.typography.labelSmall,
+                color = ControlPcColors.TextSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (!selectionMode) {
+                when {
+                    entry.kind == RemoteEntryKind.Directory -> {
+                        CompactTextAction(
+                            text = stringResource(R.string.transfers_action_open),
+                            onClick = { callbacks.dispatch(TransfersAction.OpenDirectory(entry)) },
                             enabled = actionsEnabled,
-                            modifier = Modifier.testTag("entry-delete-${entry.path}"),
-                            colors =
-                                ButtonDefaults.textButtonColors(
-                                    contentColor = ControlPcColors.Error,
-                                ),
-                        ) {
-                            Text(stringResource(R.string.transfers_action_delete))
-                        }
+                            modifier = Modifier.testTag("entry-open-${entry.path}"),
+                        )
                     }
+
+                    mode == BrowserMode.Download -> {
+                        CompactTextAction(
+                            text = stringResource(R.string.transfers_action_download),
+                            onClick = {
+                                callbacks.dispatch(
+                                    TransfersAction.StartDownloads(listOf(entry)),
+                                )
+                            },
+                            enabled = actionsEnabled,
+                            modifier = Modifier.testTag("entry-download-${entry.path}"),
+                        )
+                    }
+
+                    else -> Unit
                 }
+                CompactTextAction(
+                    text = stringResource(R.string.transfers_action_delete),
+                    onClick = { callbacks.requestDelete(entry) },
+                    enabled = actionsEnabled,
+                    modifier = Modifier.testTag("entry-delete-${entry.path}"),
+                    contentColor = ControlPcColors.Error,
+                )
             }
         }
     }
 }
 
 @Composable
+private fun CompactTextAction(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    contentColor: Color = ControlPcColors.Teal,
+) {
+    TextButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.heightIn(min = 36.dp),
+        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+        colors = ButtonDefaults.textButtonColors(contentColor = contentColor),
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
 private fun browserEntryMeta(entry: RemoteEntry): String {
-    val kindText =
-        if (entry.kind == RemoteEntryKind.Directory) {
-            stringResource(R.string.transfers_browser_folder_kind)
-        } else {
-            stringResource(R.string.transfers_browser_file_kind)
-        }
-    val sizeText = entry.sizeBytes?.let(::formatTransferSize)
-    val kindAndSize =
-        if (sizeText == null) {
-            kindText
-        } else {
-            stringResource(R.string.transfers_meta_format, kindText, sizeText)
-        }
-    return stringResource(
-        R.string.transfers_meta_format,
-        kindAndSize,
-        formatTransferDate(entry.modifiedAtUtcMillis),
-    )
+    val kind =
+        stringResource(
+            when (entry.kind) {
+                RemoteEntryKind.Directory -> R.string.transfers_browser_folder_kind
+                RemoteEntryKind.File -> R.string.transfers_browser_file_kind
+            },
+        )
+    val size = entry.sizeBytes?.let(::formatTransferSize)
+    val date = formatTransferDate(entry.modifiedAtUtcMillis)
+    return listOfNotNull(kind, size, date).joinToString(" · ")
 }

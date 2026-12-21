@@ -45,6 +45,10 @@ internal interface FilesApi : AutoCloseable {
 
     suspend fun transfers(limit: Int = FILES_HISTORY_DEFAULT_LIMIT): List<RemoteFileTransfer>
 
+    suspend fun deleteTransfer(id: String)
+
+    suspend fun clearTransfers()
+
     suspend fun createUpload(request: UploadCreate): RemoteFileTransfer
 
     suspend fun getUpload(uploadId: String): RemoteFileTransfer
@@ -170,6 +174,29 @@ internal class HttpFilesApi(
             }
             dto.transfers.map { transfer -> transfer.toModel() ?: throw invalidResponse() }
         }
+    }
+
+    override suspend fun deleteTransfer(id: String) {
+        require(id.isNotBlank()) { "La transferencia es obligatoria." }
+        val request =
+            Request
+                .Builder()
+                .url(transfersUrl().addPathSegment(id).build())
+                .authorized()
+                .delete()
+                .build()
+        executeRequest(request, DELETE_OK) { Unit }
+    }
+
+    override suspend fun clearTransfers() {
+        val request =
+            Request
+                .Builder()
+                .url(transfersUrl().build())
+                .authorized()
+                .delete()
+                .build()
+        executeRequest(request, DELETE_OK) { Unit }
     }
 
     override suspend fun createUpload(request: UploadCreate): RemoteFileTransfer {
@@ -309,6 +336,9 @@ internal class HttpFilesApi(
         baseUrl().addPathSegments(AppContract.FILES_UPLOADS_PATH.removePrefix("/"))
 
     private fun uploadUrl(uploadId: String): HttpUrl = uploadsUrl().addPathSegment(uploadId).build()
+
+    private fun transfersUrl(): HttpUrl.Builder =
+        baseUrl().addPathSegments(AppContract.FILES_TRANSFERS_PATH.removePrefix("/"))
 
     private fun HttpUrl.Builder.optionalPath(path: String): HttpUrl.Builder =
         apply {

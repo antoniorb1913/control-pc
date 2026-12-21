@@ -26,6 +26,8 @@ internal static class FileErrorCodes
     public const string FilesUnavailable = "files_unavailable";
     public const string FileOperationFailed = "file_operation_failed";
     public const string DeleteFailed = "file_delete_failed";
+    public const string TransferNotFound = "file_transfer_not_found";
+    public const string TransferInProgress = "file_transfer_in_progress";
 }
 
 internal sealed class FileOperationException : Exception
@@ -185,6 +187,22 @@ internal static class FileErrors
             503,
             FileErrorCodes.DeleteFailed,
             "No se pudo enviar el archivo a la papelera de reciclaje.");
+    }
+
+    public static FileOperationException TransferNotFound()
+    {
+        return Error(
+            404,
+            FileErrorCodes.TransferNotFound,
+            "La transferencia no existe o no pertenece a este dispositivo.");
+    }
+
+    public static FileOperationException TransferInProgress()
+    {
+        return Error(
+            409,
+            FileErrorCodes.TransferInProgress,
+            "No se puede borrar una transferencia en curso.");
     }
 
     private static FileOperationException Error(int statusCode, string errorCode, string message)
