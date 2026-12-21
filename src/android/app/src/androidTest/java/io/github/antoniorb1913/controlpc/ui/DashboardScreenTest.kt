@@ -7,6 +7,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.antoniorb1913.controlpc.cleanup.CleanupCategory
+import io.github.antoniorb1913.controlpc.cleanup.CleanupPreview
+import io.github.antoniorb1913.controlpc.cleanup.CleanupUiState
 import io.github.antoniorb1913.controlpc.dashboard.DashboardGroup
 import io.github.antoniorb1913.controlpc.dashboard.DashboardMetric
 import io.github.antoniorb1913.controlpc.dashboard.DashboardMetricKind
@@ -151,6 +154,30 @@ class DashboardScreenTest {
         composeTestRule.runOnIdle { assertTrue(transfersOpened) }
     }
 
+    @Test
+    fun showsCleanupSizeAndOpensCleanup() {
+        var cleanupOpened = false
+
+        setDashboardContent(
+            state = connectedState(),
+            onOpenCleanup = { cleanupOpened = true },
+        )
+
+        composeTestRule.onNodeWithText("1 GB").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("dashboard-cleanup-card").performClick()
+        composeTestRule.runOnIdle { assertTrue(cleanupOpened) }
+    }
+
+    @Test
+    fun showsCleanupPermissionStateOnCard() {
+        setDashboardContent(
+            state = connectedState(),
+            cleanupState = CleanupUiState(hasCleanupPermission = false),
+        )
+
+        composeTestRule.onNodeWithText("Sin permiso").assertIsDisplayed()
+    }
+
     private fun connectedState(): ControlPcUiState =
         ControlPcUiState(
             loaded = true,
@@ -197,6 +224,29 @@ class DashboardScreenTest {
             uploads = uploads,
         )
 
+    private fun dashboardCleanupState(): CleanupUiState =
+        CleanupUiState(
+            hasCleanupPermission = true,
+            networkAvailable = true,
+            loaded = true,
+            preview =
+                CleanupPreview(
+                    confirmationToken = "token-1",
+                    expiresAtUtcMillis = 1_800_000_000_000L,
+                    categories =
+                        listOf(
+                            CleanupCategory(
+                                id = "downloads",
+                                name = "Descargas",
+                                available = true,
+                                files = 1,
+                                bytes = 1_073_741_824,
+                                unavailableReason = null,
+                            ),
+                        ),
+                ),
+        )
+
     private fun uploadTask(
         id: String,
         status: UploadTaskStatus,
@@ -239,17 +289,20 @@ class DashboardScreenTest {
     private fun setDashboardContent(
         state: ControlPcUiState,
         filesState: FilesUiState = dashboardFilesState(),
+        cleanupState: CleanupUiState = dashboardCleanupState(),
         onOpenSettings: () -> Unit = {},
         onOpenTransfers: () -> Unit = {},
+        onOpenCleanup: () -> Unit = {},
     ) {
         composeTestRule.setContent {
             ControlPcTheme {
                 DashboardScreen(
                     state = state,
                     filesState = filesState,
+                    cleanupState = cleanupState,
                     onOpenMonitoring = {},
                     onOpenTransfers = onOpenTransfers,
-                    onOpenCleanup = {},
+                    onOpenCleanup = onOpenCleanup,
                     onOpenSettings = onOpenSettings,
                     onRequestLocalNetwork = {},
                     onOpenAppSettings = {},

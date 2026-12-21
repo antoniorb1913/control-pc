@@ -12,6 +12,8 @@ object AppContract {
     const val FILES_ROOTS_PATH = "/api/v1/files/roots"
     const val FILES_UPLOADS_PATH = "/api/v1/files/uploads"
     const val FILES_TRANSFERS_PATH = "/api/v1/files/transfers"
+    const val CLEANUP_PREVIEW_PATH = "/api/v1/cleanup/preview"
+    const val CLEANUP_EXECUTE_PATH = "/api/v1/cleanup/execute"
     const val MIN_PORT = 1
     const val MAX_PORT = 65535
     const val DEVICE_NAME_MAX_LENGTH = 80

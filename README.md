@@ -2,7 +2,7 @@
 
 Aplicación personal para monitorizar el hardware de un PC Windows y gestionar sus archivos y limpieza desde dos móviles Android (uno fijo en el escritorio y otro personal), conectados a la misma red local.
 
-> **Estado:** base técnica con la sonda, el servicio de sensores, la API local de emparejamiento, el agente de escritorio WPF (bandeja, emparejamiento por QR, dispositivos, revocación y red), la telemetría WebSocket con Protobuf y la base de la app Android (descubrimiento, QR, TLS fijado, credencial en Keystore y conexión) validada en un móvil real con Android 15. El panel principal Android se ha rediseñado en T20 y la monitorización con perfiles (T21) está implementada y validada manualmente en Android 13. El historial del PC (T10) está validado y la pantalla de historial Android (T11) fue implementada y validada manualmente en Android 13. Desde T22, el botón Historial abre directamente el informe de historial Android (T22), que está implementado y validado manualmente en ese móvil. El motor de alertas del PC (T12) está implementado y validado manualmente en el PC de desarrollo. Las alertas locales Android (T13) están implementadas y validadas manualmente. La API de archivos del PC (T14) está implementada y validada manualmente; el explorador de transferencias Android (T15) está implementado y validado manualmente; las mejoras de transferencias de T23 están implementadas y validadas manualmente; el motor de limpieza del PC (T16) está implementado y validado manualmente, y la pantalla Android de limpieza (T17) sigue pendiente. La ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa versión. "Control PC" es el nombre provisional.
+> **Estado:** base técnica con la sonda, el servicio de sensores, la API local de emparejamiento, el agente de escritorio WPF (bandeja, emparejamiento por QR, dispositivos, revocación y red), la telemetría WebSocket con Protobuf y la base de la app Android (descubrimiento, QR, TLS fijado, credencial en Keystore y conexión) validada en un móvil real con Android 15. El panel principal Android se ha rediseñado en T20 y la monitorización con perfiles (T21) está implementada y validada manualmente en Android 13. El historial del PC (T10) está validado y la pantalla de historial Android (T11) fue implementada y validada manualmente en Android 13. Desde T22, el botón Historial abre directamente el informe de historial Android (T22), que está implementado y validado manualmente en ese móvil. El motor de alertas del PC (T12) está implementado y validado manualmente en el PC de desarrollo. Las alertas locales Android (T13) están implementadas y validadas manualmente. La API de archivos del PC (T14) está implementada y validada manualmente; el explorador de transferencias Android (T15) está implementado y validado manualmente; las mejoras de transferencias de T23 están implementadas y validadas manualmente; el motor de limpieza del PC (T16) está implementado y validado manualmente; la pantalla Android de limpieza (T17) está implementada y validada manualmente. La ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa versión. "Control PC" es el nombre provisional.
 
 ## Alcance del MVP
 
@@ -45,6 +45,7 @@ El servicio de sensores usa LibreHardwareMonitor y PawnIO. Los móviles se empar
 - [API de archivos en el PC](docs/archivos-pc.md)
 - [Archivos en Android](docs/archivos-android.md)
 - [Limpieza en el PC](docs/limpieza-pc.md)
+- [Limpieza en Android](docs/limpieza-android.md)
 - [Agente de escritorio](docs/app-escritorio.md)
 - [App Android](docs/android-app.md)
 - [Plantilla de ADR](docs/adr/0000-plantilla.md)
@@ -82,11 +83,11 @@ Push-Location .\src\android
 Pop-Location
 ```
 
-En el PC de desarrollo pasan las 261 pruebas .NET y las 187 pruebas JVM de Android. Las 70 pruebas
+En el PC de desarrollo pasan las 261 pruebas .NET y las 198 pruebas JVM de Android. Las 82 pruebas
 instrumentadas de Android pasaron en un móvil Android 13 (API 33) por ADB inalámbrico; las validaciones
 manuales de T20, T21 y T11 se completaron en ese móvil, y las de T22 y T13 también. T15 está implementado y
 validado manualmente; T23 está implementado y validado manualmente; T16 está implementado y validado
-manualmente.
+manualmente; T17 está implementada y validada manualmente.
 La CI ejecuta las comprobaciones automáticas en cada push a `main` y en cada PR y compila el APK de pruebas.
 
 Para consultar el inventario real de sensores con la sonda de diagnóstico, abre una terminal de PowerShell como administrador (cobertura completa), carga la toolchain y ejecuta:
@@ -137,7 +138,9 @@ El motor de limpieza del PC permite vaciar la papelera de reciclaje y eliminar e
 los temporales del usuario y de Windows. Ofrece vista previa, confirmación explícita, omisión de bloqueados y
 auditoría. Los temporales de Windows se limpian con un ayudante elevado separado, sin red, que en T16 se inicia
 a mano y en T18 deberá quedar instalado. El contrato, la pestaña **Limpieza** y la API con permiso `cleanup`
-están en [docs/limpieza-pc.md](docs/limpieza-pc.md); la pantalla de limpieza Android llegará en T17.
+están en [docs/limpieza-pc.md](docs/limpieza-pc.md). El cliente Android de T17 está implementado y validado
+manualmente; su tarjeta muestra el tamaño o el estado de la limpieza y su pantalla permite revisar,
+seleccionar y ejecutar categorías. El detalle está en [docs/limpieza-android.md](docs/limpieza-android.md).
 
 ## Seguridad y privacidad
 

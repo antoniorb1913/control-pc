@@ -29,11 +29,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.antoniorb1913.controlpc.R
+import io.github.antoniorb1913.controlpc.cleanup.CleanupUiState
 import io.github.antoniorb1913.controlpc.dashboard.DashboardTemperaturePreview
 import io.github.antoniorb1913.controlpc.files.FilesUiState
 import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
@@ -109,6 +111,7 @@ internal fun TransfersSectionCard(
 
 @Composable
 internal fun CleanupSectionCard(
+    cleanupState: CleanupUiState,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -117,18 +120,13 @@ internal fun CleanupSectionCard(
         accent = ControlPcColors.Violet,
         colors = listOf(ControlPcColors.CleanupTop, ControlPcColors.CleanupBottom),
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.testTag("dashboard-cleanup-card"),
         titleIcon = { iconModifier ->
             CleanupIllustration(iconModifier, ControlPcColors.Violet, withHalo = false)
         },
     ) {
-        DashboardCardPreview(
-            accent = ControlPcColors.Violet,
-            label = stringResource(R.string.dashboard_coming_soon),
-            description = stringResource(R.string.dashboard_cleanup_preview),
-            illustration = { artModifier ->
-                CleanupIllustration(artModifier, ControlPcColors.Violet)
-            },
+        CleanupDashboardContent(
+            state = cleanupState,
             modifier = Modifier.fillMaxWidth().weight(1f),
         )
     }
@@ -205,6 +203,7 @@ internal fun DashboardCardPreview(
     description: String,
     illustration: @Composable (Modifier) -> Unit,
     modifier: Modifier = Modifier,
+    labelStyle: TextStyle = MaterialTheme.typography.labelLarge,
 ) {
     BoxWithConstraints(
         modifier = modifier,
@@ -217,7 +216,7 @@ internal fun DashboardCardPreview(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelLarge,
+                style = labelStyle,
                 color = accent,
             )
             Spacer(modifier = Modifier.height(2.dp))

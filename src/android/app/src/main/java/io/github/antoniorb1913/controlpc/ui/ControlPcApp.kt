@@ -18,21 +18,20 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import io.github.antoniorb1913.controlpc.R
+import io.github.antoniorb1913.controlpc.cleanup.CleanupAction
+import io.github.antoniorb1913.controlpc.cleanup.CleanupUiState
 import io.github.antoniorb1913.controlpc.files.FilesUiState
 import io.github.antoniorb1913.controlpc.files.TransfersAction
 import io.github.antoniorb1913.controlpc.monitoring.MonitoringUiState
 import io.github.antoniorb1913.controlpc.network.LocalNetworkPermission
 import io.github.antoniorb1913.controlpc.network.NotificationAccess
 import io.github.antoniorb1913.controlpc.network.hasCameraPermission
-import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
 
 @Composable
 internal fun ControlPcApp(viewModel: MainViewModel = viewModel()) {
@@ -116,6 +115,7 @@ private fun PairedNavigation(
     val context = LocalContext.current
     val monitoringState by viewModel.monitoringState.collectAsStateWithLifecycle()
     val filesState by viewModel.filesState.collectAsStateWithLifecycle()
+    val cleanupState by viewModel.cleanupState.collectAsStateWithLifecycle()
 
     LaunchedEffect(state.pairing?.deviceId) {
         destinationName = PairedDestination.Dashboard.name
@@ -130,6 +130,7 @@ private fun PairedNavigation(
             PairedDashboardDestination(
                 state = state,
                 filesState = filesState,
+                cleanupState = cleanupState,
                 viewModel = viewModel,
                 onNavigate = { target -> destinationName = target.name },
                 onRequestLocalNetwork = requestLocalNetwork,
@@ -165,8 +166,10 @@ private fun PairedNavigation(
         }
 
         PairedDestination.Cleanup -> {
-            PairedSectionPlaceholder(
-                destination = destination,
+            PairedCleanupDestination(
+                cleanupState = cleanupState,
+                viewModel = viewModel,
+                onRequestLocalNetwork = requestLocalNetwork,
                 onBack = { destinationName = PairedDestination.Dashboard.name },
             )
         }
@@ -215,6 +218,7 @@ private fun PairedHistoryDestination(
 private fun PairedDashboardDestination(
     state: ControlPcUiState,
     filesState: FilesUiState,
+    cleanupState: CleanupUiState,
     viewModel: MainViewModel,
     onNavigate: (PairedDestination) -> Unit,
     onRequestLocalNetwork: () -> Unit,
@@ -228,10 +232,20 @@ private fun PairedDashboardDestination(
             viewModel.onTransfersAction(TransfersAction.RefreshRecent)
         }
     }
+    LaunchedEffect(
+        cleanupState.hasCleanupPermission,
+        cleanupState.networkAvailable,
+        state.pairing?.deviceId,
+    ) {
+        if (shouldLoadCleanup(cleanupState)) {
+            viewModel.onCleanupAction(CleanupAction.Refresh)
+        }
+    }
 
     DashboardScreen(
         state = state,
         filesState = filesState,
+        cleanupState = cleanupState,
         onOpenMonitoring = { onNavigate(PairedDestination.Monitoring) },
         onOpenTransfers = { onNavigate(PairedDestination.Transfers) },
         onOpenCleanup = { onNavigate(PairedDestination.Cleanup) },
@@ -239,6 +253,37 @@ private fun PairedDashboardDestination(
         onRequestLocalNetwork = onRequestLocalNetwork,
         onOpenAppSettings = onOpenAppSettings,
         onDismissMessage = viewModel::dismissMessage,
+    )
+}
+
+private fun shouldLoadCleanup(cleanupState: CleanupUiState): Boolean {
+    if (!cleanupState.hasCleanupPermission || !cleanupState.networkAvailable) {
+        return false
+    }
+    return !cleanupState.loaded && !cleanupState.loading
+}
+
+@Composable
+private fun PairedCleanupDestination(
+    cleanupState: CleanupUiState,
+    viewModel: MainViewModel,
+    onRequestLocalNetwork: () -> Unit,
+    onBack: () -> Unit,
+) {
+    LaunchedEffect(
+        cleanupState.hasCleanupPermission,
+        cleanupState.networkAvailable,
+    ) {
+        if (cleanupState.hasCleanupPermission && cleanupState.networkAvailable) {
+            viewModel.onCleanupAction(CleanupAction.Refresh)
+        }
+    }
+
+    CleanupScreen(
+        state = cleanupState,
+        onAction = viewModel::onCleanupAction,
+        onRequestLocalNetwork = onRequestLocalNetwork,
+        onBack = onBack,
     )
 }
 
@@ -289,28 +334,6 @@ private fun PairedMonitoringDestination(
         onDismissMessage = viewModel::dismissMessage,
         onOpenHistory = onOpenHistory,
     )
-}
-
-@Composable
-private fun PairedSectionPlaceholder(
-    destination: PairedDestination,
-    onBack: () -> Unit,
-) {
-    when (destination) {
-        PairedDestination.Cleanup -> {
-            SectionPlaceholderScreen(
-                title = stringResource(R.string.dashboard_section_cleanup),
-                description = stringResource(R.string.dashboard_cleanup_body),
-                accent = ControlPcColors.Violet,
-                illustration = { illustrationModifier ->
-                    CleanupIllustration(illustrationModifier, ControlPcColors.Violet)
-                },
-                onBack = onBack,
-            )
-        }
-
-        else -> Unit
-    }
 }
 
 @Composable
