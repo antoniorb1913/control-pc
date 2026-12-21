@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cleanup_refresh">Actualizar</string>
+
+    <string name="cleanup_dashboard_reclaim">Se pueden liberar en el PC.</string>
+    <string name="cleanup_dashboard_empty">Todo limpio</string>
+    <string name="cleanup_dashboard_empty_detail">No hay basura acumulada.</string>
+    <string name="cleanup_dashboard_permission">Sin permiso</string>
+    <string name="cleanup_dashboard_permission_detail">Vuelve a emparejar este móvil con Limpieza.</string>
+    <string name="cleanup_dashboard_network">Sin conexión</string>
+    <string name="cleanup_dashboard_network_detail">No se pudo consultar el PC.</string>
+    <string name="cleanup_dashboard_loading">Calculando…</string>
+    <string name="cleanup_dashboard_loading_detail">Consultando el PC.</string>
+    <string name="cleanup_dashboard_error">No se pudo consultar</string>
+    <string name="cleanup_dashboard_error_detail">Abre Limpieza para reintentar.</string>
+
+    <string name="cleanup_summary_title">Basura acumulada · solo PC</string>
+    <string name="cleanup_summary_empty">No hay archivos que limpiar en las categorías disponibles.</string>
+    <plurals name="cleanup_summary_files">
+        <item quantity="one">%1$d archivo detectado</item>
+        <item quantity="other">%1$d archivos detectados</item>
+    </plurals>
+    <string name="cleanup_category_empty">Sin archivos</string>
+    <string name="cleanup_category_unavailable">No disponible.</string>
+    <plurals name="cleanup_file_count">
+        <item quantity="one">%1$d archivo</item>
+        <item quantity="other">%1$d archivos</item>
+    </plurals>
+    <string name="cleanup_category_summary">%1$s · %2$s</string>
+    <string name="cleanup_category_line">%1$s: %2$s</string>
+
+    <string name="cleanup_selection_empty">Selecciona al menos una categoría.</string>
+    <plurals name="cleanup_selection_selected">
+        <item quantity="one">%1$d categoría seleccionada · %2$s</item>
+        <item quantity="other">%1$d categorías seleccionadas · %2$s</item>
+    </plurals>
+    <string name="cleanup_execute">Limpiar</string>
+    <string name="cleanup_confirm_title">¿Limpiar el PC?</string>
+    <string name="cleanup_confirm_intro">Se eliminará de forma permanente en el PC:</string>
+    <string name="cleanup_confirm_warning">No se puede deshacer. Se conservan las carpetas y se omiten los archivos en uso.</string>
+
+    <string name="cleanup_executing_title">Limpiando el PC…</string>
+    <string name="cleanup_executing_detail">Puede tardar unos minutos. No cierres la app.</string>
+    <string name="cleanup_result_success">Limpieza completada</string>
+    <string name="cleanup_result_partial">Limpieza terminada con avisos</string>
+    <string name="cleanup_result_deleted">Se eliminaron %1$s (%2$s).</string>
+    <string name="cleanup_result_skipped">No se pudieron eliminar %1$s (%2$s) porque están en uso o sin permisos.</string>
+    <string name="cleanup_result_category_failed">No se pudo limpiar.</string>
+    <string name="cleanup_result_close">Cerrar</string>
+
+    <string name="cleanup_permission_title">Falta el permiso de limpieza</string>
+    <string name="cleanup_permission_body">Esta vinculación no permite limpiar el PC. Vuelve a emparejar este móvil con el permiso Limpieza.</string>
+    <string name="cleanup_network_title">Falta el permiso de red local</string>
+    <string name="cleanup_network_body">Concede el permiso de red local para consultar la limpieza del PC.</string>
+    <string name="cleanup_request_local_network">Permitir red local</string>
+    <string name="cleanup_loading">Consultando la limpieza del PC…</string>
+    <string name="cleanup_error_title">No se pudo consultar la limpieza</string>
+    <string name="cleanup_retry">Reintentar</string>
+    <string name="cleanup_execution_error_title">No se pudo completar la limpieza</string>
+
+    <string name="cleanup_failure_pairing">Vuelve a emparejar este móvil con el PC.</string>
+    <string name="cleanup_failure_permission">Esta vinculación no tiene permiso de limpieza. Vuelve a emparejar el móvil con el permiso Limpieza.</string>
+    <string name="cleanup_failure_network">No se pudo conectar con el PC. Comprueba que está abierto y en la misma red local.</string>
+    <string name="cleanup_failure_secure">No se pudo verificar el certificado del PC. Si lo has regenerado, vuelve a emparejarte.</string>
+    <string name="cleanup_failure_unauthorized">El PC no reconoce este emparejamiento. Vuelve a emparejar el móvil.</string>
+    <string name="cleanup_failure_invalid_request">El PC rechazó la limpieza. Actualiza la vista previa e inténtalo de nuevo.</string>
+    <string name="cleanup_failure_expired">La vista previa ha caducado. Actualiza e inténtalo de nuevo.</string>
+    <string name="cleanup_failure_category">Alguna categoría ya no está disponible. Actualiza la vista previa.</string>
+    <string name="cleanup_failure_conflict">El PC no pudo confirmar la limpieza. Actualiza la vista previa.</string>
+    <string name="cleanup_failure_unavailable">La limpieza del PC no está disponible. Inténtalo de nuevo más tarde.</string>
+    <string name="cleanup_failure_server">El PC devolvió un error. Inténtalo de nuevo.</string>
+    <string name="cleanup_failure_invalid_response">El PC devolvió una respuesta no válida.</string>
+</resources>

@@ -1,7 +1,8 @@
 # Limpieza en el PC (T16)
 
 Estado: motor de limpieza del PC implementado y validado manualmente el 21 de diciembre de 2026. La pantalla
-equivalente en Android se implementa en T17.
+Android equivalente está implementada y validada manualmente en T17; su detalle está en
+[limpieza-android.md](limpieza-android.md).
 
 ## Categorías
 
@@ -37,7 +38,7 @@ programada: la vista previa muestra el alcance actual y el usuario confirma la o
 
 ## API
 
-Las dos rutas exigen el permiso `cleanup` y están disponibles para T17:
+Las dos rutas exigen el permiso `cleanup` y las usa el cliente Android de T17:
 
 - `GET /api/v1/cleanup/preview`: devuelve las cuatro categorías con su disponibilidad, archivos, bytes y un
   `confirmationToken` con caducidad de cinco minutos.

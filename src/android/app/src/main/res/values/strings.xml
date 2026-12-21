@@ -91,10 +91,7 @@
     <string name="dashboard_section_transfers">Transferencia de archivos</string>
     <string name="dashboard_section_cleanup">Limpieza</string>
     <string name="dashboard_transfers_title">Transferencia</string>
-    <string name="dashboard_coming_soon">Próximamente</string>
-    <string name="dashboard_cleanup_body">Aquí verás la basura acumulada y podrás revisar y limpiar por categorías.</string>
     <string name="dashboard_transfers_preview">Descarga, sube y reanuda archivos con el PC.</string>
-    <string name="dashboard_cleanup_preview">Basura acumulada.</string>
     <string name="dashboard_status_live">En vivo</string>
     <string name="dashboard_status_connecting">Conectando…</string>
     <string name="dashboard_status_reconnecting">Reconectando…</string>

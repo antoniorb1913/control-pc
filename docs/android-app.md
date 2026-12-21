@@ -8,9 +8,10 @@ implementado y confirmado manualmente. Las alertas locales de T13 están impleme
 manualmente en ese móvil. El explorador de archivos de T15 está implementado y validado manualmente en ese
 móvil; las mejoras de Transferencias de T23 están implementadas y validadas manualmente. La
 tarjeta del panel resume el estado de las transferencias y la pantalla muestra un pop-up centrado, con el
-fondo oscurecido y desenfocado, mientras hay actividad. Las 70 pruebas instrumentadas pasan en un móvil
-Android 13 (API 33). La ruta del permiso de red local de Android 17 queda pendiente de probar en un
-dispositivo con esa versión.
+fondo oscurecido y desenfocado, mientras hay actividad. La tarjeta y la pantalla de Limpieza de T17 están
+implementadas y validadas manualmente. Las 82 pruebas instrumentadas pasan en un móvil Android 13
+(API 33). La ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa
+versión.
 
 La app Android es el cliente Kotlin/Compose que se empareja con el agente de escritorio y recibe su
 telemetría por WebSocket. Cuando hay un PC emparejado, el panel principal es la pantalla de inicio; el botón
@@ -40,7 +41,8 @@ desplazar la pantalla.
   certificado y protocolo incompatible.
 - **Panel principal T20** con tres tarjetas: Monitorización, Transferencia de archivos y Limpieza.
   Monitorización muestra las temperaturas de CPU y GPU; Transferencia muestra un resumen dinámico del
-  estado y abre el explorador de archivos de T15; Limpieza sigue mostrando un estado provisional.
+  estado y abre el explorador de archivos de T15; Limpieza muestra el tamaño disponible o el estado de la
+  limpieza y abre su pantalla de T17.
 - **Ajustes** en la esquina superior derecha, con acceso a `Conexión y emparejamiento`, `Alertas locales` y
   los ajustes de Android de la app.
 - **Alertas locales T13** con notificaciones de eventos `raised`/`cleared`, respeto de las horas de silencio
@@ -58,8 +60,9 @@ desplazar la pantalla.
   cola de subidas persistente y reanudable, selección múltiple de archivos, descargas simultáneas con
   `Range`, borrado del historial, conflictos y borrado a la papelera de Windows. El detalle está en
   [archivos-android.md](archivos-android.md).
-- **Sección provisional** de Limpieza, con su pantalla y vuelta atrás; sus funciones llegarán con su
-  tarea.
+- **Limpieza T17**: tarjeta del panel con el tamaño que se puede liberar, pantalla con vista previa por
+  categorías, selección, confirmación explícita, ejecución bloqueante, resultado y estados de carga, vacío,
+  error, permiso y red. Solo limpia el PC. El detalle está en [limpieza-android.md](limpieza-android.md).
 - **Pantalla de conexión** en español, accesible desde `Ajustes` → `Conexión y emparejamiento`, con el
   permiso de red local, el permiso de cámara, el nombre del móvil, el QR, el PC vinculado, los permisos del
   PC, la conexión, el recuento de sensores, el descubrimiento y la desvinculación con confirmación.
@@ -91,8 +94,8 @@ nueva, sin barra de pestañas. La navegación es jerárquica: panel principal �
   correspondiente. Al pulsarla se abre la pantalla de Monitorización de T21.
 - La tarjeta de **Transferencia de archivos** muestra un resumen de una sola situación por prioridad (aviso,
   transferencia activa, error o carga, última transferencia o estado vacío), con la cabecera limitada al
-  título. Toda la tarjeta abre el explorador de archivos de T15. La de **Limpieza** sigue mostrando
-  `Próximamente` y abre su pantalla provisional.
+  título. Toda la tarjeta abre el explorador de archivos de T15. La de **Limpieza** muestra el tamaño total
+  disponible o su estado (sin permiso, sin conexión, cargando, vacío o error) y abre la pantalla de T17.
 - Si falta el permiso de red local, el panel muestra la tarjeta para concederlo o abrir los ajustes en lugar
   de las tres tarjetas.
 - Los errores de la app se muestran con un aviso temporal en la parte inferior.
@@ -140,6 +143,31 @@ móvil y el PC; no hay móvil a móvil.
   anteriores. Las tareas de descarga viven en memoria y no se conservan al cerrar la app.
 - La app muestra estados de carga, vacío, error y reintento, y explica si faltan el permiso `files` o el
   permiso de red local. El detalle completo está en [archivos-android.md](archivos-android.md).
+
+## Limpieza (T17)
+
+Limpieza ya no es provisional. La tarjeta del panel muestra el tamaño total que se puede liberar en las
+categorías disponibles o el estado correspondiente: `Todo limpio`, `Sin permiso`, `Sin conexión`,
+`Calculando…` o `No se pudo consultar`. Al abrirla se pide una vista previa nueva al PC para obtener un token
+de confirmación fresco.
+
+- La pantalla muestra un resumen con bytes y archivos, y las cuatro categorías que devuelve el PC con su
+  tamaño, número de archivos o motivo de no disponibilidad. En horizontal se reparten en dos columnas; en
+  vertical pasan a una columna desplazable.
+- Cada categoría disponible con archivos se puede marcar o desmarcar. La barra inferior resume la selección
+  y activa `Limpiar`; sin selección se queda desactivado. Las categorías sin archivos o no disponibles no se
+  pueden seleccionar.
+- Limpiar abre una confirmación con las categorías y tamaños elegidos y avisa de que la eliminación es
+  permanente, que se conservan las carpetas y que se omiten los archivos en uso. Mientras dura la ejecución,
+  un pop-up modal con spinner bloquea la pantalla y Atrás.
+- El resultado muestra archivos y bytes eliminados, archivos y bytes omitidos y las categorías que fallaron
+  con su mensaje. Después se vuelve a pedir la vista previa. Si la confirmación caducó, una categoría ya no
+  está disponible o el PC devolvió un conflicto, el error ofrece `Actualizar`.
+- La pantalla cubre los estados de carga, error con Reintentar, vacío con `Todo limpio`, falta del permiso
+  `cleanup` y falta del permiso de red local con `Permitir red local`. Los errores se muestran en español.
+- La limpieza solo afecta al PC. La app necesita el permiso `cleanup` de la credencial y no pide permisos de
+  almacenamiento nuevos. El detalle de la pantalla, el cliente y las pruebas está en
+  [limpieza-android.md](limpieza-android.md).
 
 ## Monitorización (T21)
 
@@ -295,6 +323,10 @@ emparejamiento, validación o guardado se muestran en español y no borran la se
    revoque allí.
 6. `Desvincular este móvil` borra la credencial local, previa confirmación.
 
+Los permisos del token (`monitor`, `files` y `cleanup`) se fijan en el PC al generar el QR. Si una
+vinculación no incluye `cleanup`, la app lo indica en la tarjeta y en la pantalla de Limpieza y hay que
+volver a emparejar; no se puede ampliar un token existente desde el móvil.
+
 El código de emparejamiento no se guarda ni se registra. Los `toString` de los objetos con códigos o tokens
 están redactados.
 
@@ -353,18 +385,21 @@ selección de sensores, resolución automática y estados del controlador del in
 eventos de alerta, el cursor, la paginación, la política de notificaciones y el formato de números, y el
 explorador de archivos Android (API HTTP con `Range` y errores, cola persistente, reanudación, conflictos,
 descargas —incluida la descarga simultánea de varios archivos—, navegación, borrado, borrado del historial y
-rediseño de Transferencias) y el resumen del panel. En el PC de desarrollo pasan 187 pruebas en 38 suites.
+rediseño de Transferencias), el resumen del panel y la limpieza Android (cliente HTTP, validación de
+respuestas, selección, ejecución y estados). En el PC de desarrollo pasan 198 pruebas en 40 suites.
 
-En el repositorio hay 70 pruebas instrumentadas (13 suites):
+En el repositorio hay 82 pruebas instrumentadas (14 suites):
 
 - `AndroidPairingStoreTest` (4 pruebas): guardado, lectura, cifrado en reposo, borrado y detección de
   corrupción con Android Keystore. Usan preferencias y una clave de prueba propias, no tocan el emparejamiento
   real.
 - `ControlPcHomeTest` (2): tarjeta de emparejamiento y tarjeta de conexión con recuento de sensores.
 - `MainActivityTest` (1): arranque de la actividad y nombre de la app.
-- `DashboardScreenTest` (7): tres secciones, apertura de Ajustes, temperaturas en vivo, estado de
-  reconexión, resumen vacío, progreso y cola, aviso antes que actividad, última transferencia y apertura de
-  la tarjeta de transferencias.
+- `DashboardScreenTest` (9): tres secciones, apertura de Ajustes, temperaturas en vivo, estado de
+  reconexión, resumen vacío, progreso y cola, aviso antes que actividad, última transferencia, apertura de
+  la tarjeta de transferencias, tamaño en la tarjeta de limpieza y estado sin permiso de limpieza.
+- `CleanupScreenTest` (10): resumen y categorías, selección, confirmación, estados de carga, vacío, permiso,
+  red y error, ejecución bloqueante, resultado y confirmación caducada.
 - `SettingsScreenTest` (5): PC vinculado, apertura de conexión, ajustes de Android, vuelta atrás y la
   tarjeta de alertas con el interruptor de vigilancia, el permiso de notificaciones y la falta de permiso de
   monitorización.
@@ -396,14 +431,14 @@ En el repositorio hay 70 pruebas instrumentadas (13 suites):
 - `AndroidTransferQueueStoreTest` (2): persistencia real de la cola, filtrado por dispositivo y cola
   corrupta.
 
-Las 70 pruebas instrumentadas pasaron en un móvil Android 13 (API 33) por ADB inalámbrico. El
-comando para ejecutarlas de nuevo, con un móvil real conectado, es:
+Las 82 pruebas instrumentadas pasaron en un móvil Android 13 (API 33) por ADB inalámbrico. Para conservar
+los datos del emparejamiento, se instala con `install -r` y se lanza la instrumentación directamente:
 
 ```powershell
 . .\scripts\use-toolchain.ps1
-Push-Location .\src\android
-.\gradlew.bat --no-daemon :app:connectedDebugAndroidTest
-Pop-Location
+adb install -r .\src\android\app\build\outputs\apk\debug\app-debug.apk
+adb install -r .\src\android\app\build\outputs\apk\androidTest\debug\app-debug-androidTest.apk
+adb shell am instrument -w -r io.github.antoniorb1913.controlpc.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
 Para instalar solo la app:
@@ -416,7 +451,7 @@ La validación manual de T08 y T09 se hizo en el móvil anterior. La de T20 se c
 con Android 13: se abrió la app en horizontal, se comprobaron las tres tarjetas, las temperaturas de CPU y
 GPU, el botón de Ajustes, `Conexión y emparejamiento`, la vuelta atrás y los estados provisionales de
 Transferencia y Limpieza. La transferencia se sustituyó en T15, que el usuario validó manualmente el 21 de
-diciembre de 2026.
+diciembre de 2026. La limpieza de T17 se validó manualmente en ese móvil el 21 de diciembre de 2026.
 
 Los móviles usados hasta ahora tienen Android 15 (API 35) y Android 13 (API 33), así que la tarjeta
 `Permiso de red local` de Android 17 no se ha podido probar; esa parte queda pendiente en un dispositivo

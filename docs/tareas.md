@@ -20,7 +20,7 @@ Listado ordenado de tareas del MVP. El flujo y los estados están definidos en `
 | T14 | API de archivos en el PC | Raíces autorizadas configurables, listado, metadatos, descarga con Range, subida reanudable con SHA-256, borrado a papelera, historial de transferencias por dispositivo y auditoría. | `✅ confirmada` | `feat/T14-archivos-pc` |
 | T15 | Explorador de archivos Android | Nuevo diseño de transferencias del panel: recientes, detalle, nueva transferencia entre cada móvil y el PC (sin móvil a móvil), selección y descarga simultánea de varios archivos, subida con cola y reanudación, conflictos, progreso y borrado a papelera. | `✅ confirmada` | `feat/T15-archivos-android` |
 | T16 | Motor de limpieza en el PC | Módulos seguros para vaciar la papelera de reciclaje y borrar Descargas y temporales del usuario y de Windows; vista previa, confirmación, omisión de bloqueados y auditoría; los temporales de Windows usan un ayudante elevado acotado. | `✅ confirmada` | `feat/T16-limpieza-pc` |
-| T17 | Limpieza en Android | Nuevo diseño de limpieza: tarjeta con tamaño, desglose por categorías, selección, ejecución y estados vacíos; solo PC. | `pendiente` | `feat/T17-limpieza-android` |
+| T17 | Limpieza en Android | Nuevo diseño de limpieza: tarjeta con tamaño, desglose por categorías, selección, ejecución y estados vacíos; solo PC. | `✅ confirmada` | `feat/T17-limpieza-android` |
 | T18 | Instalador Windows | Instalador del servicio y del agente, regla de firewall, arranque con sesión y desinstalación limpia; decisión Inno Setup/WiX en ADR. | `pendiente` | `chore/T18-instalador-windows` |
 | T19 | Endurecimiento y release interna | Revisión de seguridad y rendimiento, completar documentación técnica, pruebas finales y release interna. | `pendiente` | `chore/T19-endurecimiento-release` |
 | T20 | Rediseño del panel y navegación Android | Nuevo panel principal en horizontal con tres tarjetas (Monitorización, Transferencia de archivos y Limpieza), Ajustes en la esquina superior derecha, estados de conexión, modo inmersivo y retirada del dashboard T09. | `✅ confirmada` | `feat/T20-rediseno-panel-android` |
@@ -28,7 +28,7 @@ Listado ordenado de tareas del MVP. El flujo y los estados están definidos en `
 | T22 | Informe de historial en Android | Exportar a PDF un resumen de sensores elegidos por el usuario y un periodo con presets o fechas personalizadas, con mínimo, máximo, media y hora del pico, guardado en Descargas y sin gráficos. El botón Historial abre directamente este panel y deja de mostrar la pantalla de gráficos de T11. | `✅ confirmada` | `feat/T22-informe-historial` |
 | T23 | Mejoras de transferencias | Rediseño de Transferencias en Android con pestañas Inicio/Descargar/Subir, navegador compacto e Inicio en dos columnas; borrado de una entrada o de todo el historial de transferencias del dispositivo, con confirmación y sin borrar archivos. | `✅ confirmada` | `feat/T23-mejoras-transferencias` |
 
-El rediseño de Android se ejecutó antes de retomar T10: primero T20 y después T21. Las tareas T14–T17 incorporarán el nuevo diseño cuando se implementen. T23 se añadió después de T22 y se implementó antes de retomar T16. El resto de la tabla conserva su orden.
+El rediseño de Android se ejecutó antes de retomar T10: primero T20 y después T21. Las tareas T14–T17 ya incorporan el nuevo diseño. T23 se añadió después de T22 y se implementó antes de retomar T16. El resto de la tabla conserva su orden.
 
 ## Backlog futuro
 

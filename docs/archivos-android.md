@@ -173,8 +173,9 @@ PC que la cancele. La cancelación remota es de mejor esfuerzo: un fallo de red 
 
 ## Pruebas
 
-T15 añadió 27 pruebas JVM y 22 instrumentadas. T23 añade 3 JVM y 3 instrumentadas. En total pasan 187
-pruebas JVM (38 suites) y 70 pruebas instrumentadas (13 suites).
+T15 añadió 27 pruebas JVM y 22 instrumentadas. T23 añadió 3 JVM y 3 instrumentadas. T17 añade 11 JVM y
+12 instrumentadas. En total pasan 198 pruebas JVM (40 suites) y 82 pruebas instrumentadas (14 suites). Las
+pruebas propias de T17 están en [limpieza-android.md](limpieza-android.md).
 
 Pruebas JVM:
 
@@ -198,7 +199,7 @@ Pruebas instrumentadas:
   historial y el borrado de una entrada desde el detalle.
 - `AndroidTransferQueueStoreTest` (2): persistencia real en `SharedPreferences`, filtrado por dispositivo y
   cola corrupta.
-- `DashboardScreenTest` (7 en total, 4 de T15): progreso y cola en la tarjeta, aviso antes que actividad,
+- `DashboardScreenTest` (9 en total, 4 de T15): progreso y cola en la tarjeta, aviso antes que actividad,
   última transferencia y apertura al pulsar la tarjeta; el estado vacío se comprueba en la prueba de
   secciones.
 

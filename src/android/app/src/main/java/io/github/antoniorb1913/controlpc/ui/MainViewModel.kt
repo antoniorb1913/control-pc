@@ -9,6 +9,10 @@ import io.github.antoniorb1913.controlpc.R
 import io.github.antoniorb1913.controlpc.alerts.AlertWatchController
 import io.github.antoniorb1913.controlpc.alerts.AlertWatchError
 import io.github.antoniorb1913.controlpc.alerts.AndroidAlertWatchStore
+import io.github.antoniorb1913.controlpc.cleanup.CleanupAction
+import io.github.antoniorb1913.controlpc.cleanup.CleanupController
+import io.github.antoniorb1913.controlpc.cleanup.CleanupUiState
+import io.github.antoniorb1913.controlpc.cleanup.HttpCleanupApi
 import io.github.antoniorb1913.controlpc.dashboard.DashboardMapper
 import io.github.antoniorb1913.controlpc.files.AndroidTransferFileStore
 import io.github.antoniorb1913.controlpc.files.AndroidTransferQueueStore
@@ -117,6 +121,18 @@ internal class MainViewModel(
             fileStore = AndroidTransferFileStore(application),
             queueStore = AndroidTransferQueueStore(application),
         )
+    private val cleanupController =
+        CleanupController(
+            scope = viewModelScope,
+            apiFactory = { record ->
+                HttpCleanupApi(
+                    client = AgentTls.createCleanupHttpClient(record.fingerprint),
+                    host = record.host,
+                    port = record.port,
+                    token = record.token,
+                )
+            },
+        )
     private val telemetryController =
         TelemetryController(
             onUpdate = { snapshot ->
@@ -144,9 +160,11 @@ internal class MainViewModel(
     val monitoringState: StateFlow<MonitoringUiState> = monitoringController.state
     val historyReportState: StateFlow<HistoryReportUiState> = historyReportController.state
     val filesState: StateFlow<FilesUiState> = filesController.state
+    val cleanupState: StateFlow<CleanupUiState> = cleanupController.state
 
     init {
         filesController.setNetworkAvailable(LocalNetworkPermission.isGranted(appContext))
+        cleanupController.setNetworkAvailable(LocalNetworkPermission.isGranted(appContext))
         alertWatchObserver = alertWatchStore.observeUiChanges { refreshAlertWatchState() }
         monitoringController.load()
         viewModelScope.launch {
@@ -174,6 +192,7 @@ internal class MainViewModel(
                 )
             }
             filesController.setPairing(record)
+            cleanupController.setPairing(record)
             refreshLocalNetworkPermission()
         }
     }
@@ -182,6 +201,7 @@ internal class MainViewModel(
         val granted = LocalNetworkPermission.isGranted(appContext)
         _uiState.update { it.copy(localNetworkPermissionGranted = granted) }
         filesController.setNetworkAvailable(granted)
+        cleanupController.setNetworkAvailable(granted)
 
         if (granted) {
             discoveryController.start()
@@ -289,6 +309,7 @@ internal class MainViewModel(
                     AlertWatchController.stop(appContext)
                     withContext(Dispatchers.IO) { store.clear() }
                     filesController.setPairing(null)
+                    cleanupController.setPairing(null)
                     historyReportController.reset()
                     var historyCacheClearFailed = false
                     try {
@@ -347,6 +368,10 @@ internal class MainViewModel(
         filesController.handle(action)
     }
 
+    fun onCleanupAction(action: CleanupAction) {
+        cleanupController.handle(action)
+    }
+
     fun generateHistoryReport(request: HistoryReportRequest) {
         historyReportController.generate(_uiState.value.pairing, request)
     }
@@ -389,6 +414,7 @@ internal class MainViewModel(
                 )
             }
             filesController.setPairing(record)
+            cleanupController.setPairing(record)
 
             if (_uiState.value.localNetworkPermissionGranted) {
                 monitoringController.clearHistory()

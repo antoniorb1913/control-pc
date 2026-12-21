@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.antoniorb1913.controlpc.R
+import io.github.antoniorb1913.controlpc.cleanup.CleanupUiState
 import io.github.antoniorb1913.controlpc.dashboard.DashboardTemperaturePreview
 import io.github.antoniorb1913.controlpc.dashboard.dashboardTemperaturePreview
 import io.github.antoniorb1913.controlpc.files.FilesUiState
@@ -52,6 +53,7 @@ import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
 internal fun DashboardScreen(
     state: ControlPcUiState,
     filesState: FilesUiState,
+    cleanupState: CleanupUiState,
     onOpenMonitoring: () -> Unit,
     onOpenTransfers: () -> Unit,
     onOpenCleanup: () -> Unit,
@@ -92,6 +94,7 @@ internal fun DashboardScreen(
                     preview = preview,
                     live = live,
                     filesState = filesState,
+                    cleanupState = cleanupState,
                     onOpenMonitoring = onOpenMonitoring,
                     onOpenTransfers = onOpenTransfers,
                     onOpenCleanup = onOpenCleanup,
@@ -274,6 +277,7 @@ private fun DashboardSections(
     preview: DashboardTemperaturePreview,
     live: Boolean,
     filesState: FilesUiState,
+    cleanupState: CleanupUiState,
     onOpenMonitoring: () -> Unit,
     onOpenTransfers: () -> Unit,
     onOpenCleanup: () -> Unit,
@@ -306,6 +310,7 @@ private fun DashboardSections(
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                     CleanupSectionCard(
+                        cleanupState = cleanupState,
                         onClick = onOpenCleanup,
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
@@ -328,6 +333,7 @@ private fun DashboardSections(
                     modifier = Modifier.fillMaxWidth().height(STACKED_CARD_HEIGHT),
                 )
                 CleanupSectionCard(
+                    cleanupState = cleanupState,
                     onClick = onOpenCleanup,
                     modifier = Modifier.fillMaxWidth().height(STACKED_CARD_HEIGHT),
                 )
