@@ -26,6 +26,13 @@ internal object AgentTls {
             .pingInterval(PING_INTERVAL_SECONDS, TimeUnit.SECONDS)
             .build()
 
+    fun createTransferHttpClient(fingerprint: String): OkHttpClient =
+        pinnedBuilder(fingerprint)
+            .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .readTimeout(TRANSFER_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .writeTimeout(TRANSFER_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .build()
+
     private fun pinnedBuilder(fingerprint: String): OkHttpClient.Builder {
         val normalized =
             normalizeFingerprint(fingerprint)
@@ -54,6 +61,7 @@ internal object AgentTls {
     private const val HTTP_READ_TIMEOUT_SECONDS = 10L
     private const val HTTP_WRITE_TIMEOUT_SECONDS = 10L
     private const val HTTP_CALL_TIMEOUT_SECONDS = 15L
+    private const val TRANSFER_TIMEOUT_SECONDS = 60L
     private const val PING_INTERVAL_SECONDS = 20L
 }
 

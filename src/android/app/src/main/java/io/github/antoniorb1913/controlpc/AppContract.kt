@@ -9,6 +9,9 @@ object AppContract {
     const val TELEMETRY_PATH = "/api/v1/telemetry"
     const val HISTORY_PATH = "/api/v1/history"
     const val ALERT_EVENTS_PATH = "/api/v1/alerts/events"
+    const val FILES_ROOTS_PATH = "/api/v1/files/roots"
+    const val FILES_UPLOADS_PATH = "/api/v1/files/uploads"
+    const val FILES_TRANSFERS_PATH = "/api/v1/files/transfers"
     const val MIN_PORT = 1
     const val MAX_PORT = 65535
     const val DEVICE_NAME_MAX_LENGTH = 80

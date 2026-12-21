@@ -26,6 +26,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.antoniorb1913.controlpc.R
+import io.github.antoniorb1913.controlpc.files.FilesUiState
+import io.github.antoniorb1913.controlpc.files.TransfersAction
 import io.github.antoniorb1913.controlpc.monitoring.MonitoringUiState
 import io.github.antoniorb1913.controlpc.network.LocalNetworkPermission
 import io.github.antoniorb1913.controlpc.network.NotificationAccess
@@ -113,6 +115,7 @@ private fun PairedNavigation(
             ?: PairedDestination.Dashboard
     val context = LocalContext.current
     val monitoringState by viewModel.monitoringState.collectAsStateWithLifecycle()
+    val filesState by viewModel.filesState.collectAsStateWithLifecycle()
 
     LaunchedEffect(state.pairing?.deviceId) {
         destinationName = PairedDestination.Dashboard.name
@@ -126,6 +129,7 @@ private fun PairedNavigation(
         PairedDestination.Dashboard -> {
             PairedDashboardDestination(
                 state = state,
+                filesState = filesState,
                 viewModel = viewModel,
                 onNavigate = { target -> destinationName = target.name },
                 onRequestLocalNetwork = requestLocalNetwork,
@@ -151,9 +155,16 @@ private fun PairedNavigation(
             )
         }
 
-        PairedDestination.Transfers,
-        PairedDestination.Cleanup,
-        -> {
+        PairedDestination.Transfers -> {
+            PairedTransfersDestination(
+                filesState = filesState,
+                viewModel = viewModel,
+                onRequestLocalNetwork = requestLocalNetwork,
+                onBack = { destinationName = PairedDestination.Dashboard.name },
+            )
+        }
+
+        PairedDestination.Cleanup -> {
             PairedSectionPlaceholder(
                 destination = destination,
                 onBack = { destinationName = PairedDestination.Dashboard.name },
@@ -203,13 +214,24 @@ private fun PairedHistoryDestination(
 @Composable
 private fun PairedDashboardDestination(
     state: ControlPcUiState,
+    filesState: FilesUiState,
     viewModel: MainViewModel,
     onNavigate: (PairedDestination) -> Unit,
     onRequestLocalNetwork: () -> Unit,
     onOpenAppSettings: () -> Unit,
 ) {
+    LaunchedEffect(filesState.hasFilesPermission, filesState.networkAvailable) {
+        if (filesState.hasFilesPermission &&
+            filesState.networkAvailable &&
+            !filesState.recent.loaded
+        ) {
+            viewModel.onTransfersAction(TransfersAction.RefreshRecent)
+        }
+    }
+
     DashboardScreen(
         state = state,
+        filesState = filesState,
         onOpenMonitoring = { onNavigate(PairedDestination.Monitoring) },
         onOpenTransfers = { onNavigate(PairedDestination.Transfers) },
         onOpenCleanup = { onNavigate(PairedDestination.Cleanup) },
@@ -217,6 +239,37 @@ private fun PairedDashboardDestination(
         onRequestLocalNetwork = onRequestLocalNetwork,
         onOpenAppSettings = onOpenAppSettings,
         onDismissMessage = viewModel::dismissMessage,
+    )
+}
+
+@Composable
+private fun PairedTransfersDestination(
+    filesState: FilesUiState,
+    viewModel: MainViewModel,
+    onRequestLocalNetwork: () -> Unit,
+    onBack: () -> Unit,
+) {
+    val filePicker =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.OpenMultipleDocuments(),
+        ) { uris ->
+            if (uris.isNotEmpty()) {
+                viewModel.onTransfersAction(
+                    TransfersAction.PrepareUpload(uris.map { uri -> uri.toString() }),
+                )
+            }
+        }
+
+    TransfersScreen(
+        state = filesState,
+        onAction = viewModel::onTransfersAction,
+        onPickFiles = {
+            if (filesState.hasFilesPermission && filesState.networkAvailable) {
+                filePicker.launch(arrayOf("*/*"))
+            }
+        },
+        onRequestLocalNetwork = onRequestLocalNetwork,
+        onBack = onBack,
     )
 }
 
@@ -244,18 +297,6 @@ private fun PairedSectionPlaceholder(
     onBack: () -> Unit,
 ) {
     when (destination) {
-        PairedDestination.Transfers -> {
-            SectionPlaceholderScreen(
-                title = stringResource(R.string.dashboard_section_transfers),
-                description = stringResource(R.string.dashboard_transfers_body),
-                accent = ControlPcColors.Teal,
-                illustration = { illustrationModifier ->
-                    TransferIllustration(illustrationModifier, ControlPcColors.Teal)
-                },
-                onBack = onBack,
-            )
-        }
-
         PairedDestination.Cleanup -> {
             SectionPlaceholderScreen(
                 title = stringResource(R.string.dashboard_section_cleanup),

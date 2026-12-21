@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.antoniorb1913.controlpc.R
 import io.github.antoniorb1913.controlpc.dashboard.DashboardTemperaturePreview
+import io.github.antoniorb1913.controlpc.files.FilesUiState
 import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
 
 @Composable
@@ -84,6 +86,7 @@ internal fun MonitoringSectionCard(
 
 @Composable
 internal fun TransfersSectionCard(
+    filesState: FilesUiState,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -92,17 +95,13 @@ internal fun TransfersSectionCard(
         accent = ControlPcColors.Teal,
         colors = listOf(ControlPcColors.TransfersTop, ControlPcColors.TransfersBottom),
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.testTag("dashboard-transfers-card"),
         titleIcon = { iconModifier ->
             TransferIllustration(iconModifier, ControlPcColors.Teal, withHalo = false)
         },
     ) {
-        DashboardCardPlaceholder(
-            accent = ControlPcColors.Teal,
-            description = stringResource(R.string.dashboard_transfers_preview),
-            illustration = { artModifier ->
-                TransferIllustration(artModifier, ControlPcColors.Teal)
-            },
+        TransfersDashboardContent(
+            state = filesState,
             modifier = Modifier.fillMaxWidth().weight(1f),
         )
     }
@@ -123,8 +122,9 @@ internal fun CleanupSectionCard(
             CleanupIllustration(iconModifier, ControlPcColors.Violet, withHalo = false)
         },
     ) {
-        DashboardCardPlaceholder(
+        DashboardCardPreview(
             accent = ControlPcColors.Violet,
+            label = stringResource(R.string.dashboard_coming_soon),
             description = stringResource(R.string.dashboard_cleanup_preview),
             illustration = { artModifier ->
                 CleanupIllustration(artModifier, ControlPcColors.Violet)
@@ -199,8 +199,9 @@ private fun DashboardSectionHeader(
 }
 
 @Composable
-private fun DashboardCardPlaceholder(
+internal fun DashboardCardPreview(
     accent: Color,
+    label: String,
     description: String,
     illustration: @Composable (Modifier) -> Unit,
     modifier: Modifier = Modifier,
@@ -215,7 +216,7 @@ private fun DashboardCardPlaceholder(
             illustration(Modifier.size(illustrationSize))
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = stringResource(R.string.dashboard_coming_soon),
+                text = label,
                 style = MaterialTheme.typography.labelLarge,
                 color = accent,
             )

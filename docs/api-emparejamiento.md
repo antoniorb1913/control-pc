@@ -332,7 +332,8 @@ También se comprobó en el entorno local que el `.exe` directo no encuentra el 
 
 - T08: escáner QR, fijado de certificado, Keystore y cliente Android. El detalle está en
   [android-app.md](android-app.md).
-- T15: explorador de archivos Android, descarga, subida con cola y reanudación. El contrato que consumirá
-  está en [archivos-pc.md](archivos-pc.md).
+- T15: explorador de archivos Android, descarga simultánea, subida con cola y reanudación. El contrato que
+  consume está en [archivos-pc.md](archivos-pc.md) y el detalle del cliente, en
+  [archivos-android.md](archivos-android.md).
 - T18: instalador, regla de firewall limitada a perfil privado y subred local, y decisión sobre el runtime .NET.
 - T19: avisos de terceros, endurecimiento de límites y revisión final de seguridad.
