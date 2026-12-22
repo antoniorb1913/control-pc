@@ -23,6 +23,7 @@ un móvil Android 13 (API 33). La ruta del permiso de red local de Android 17 qu
 dispositivo con esa versión. La FASE 2 de T24, que adapta visualmente los menús y submenús interiores, está
 implementada y validada manualmente el 22 de diciembre de 2026; el dibujo de los gráficos no cambia y su
 edición permite arrastrarlos desde cualquier punto.
+La disposición vertical de T33 está implementada y validada manualmente el 23 de diciembre de 2026.
 
 La app Android es el cliente Kotlin/Compose que se empareja con el agente de escritorio y recibe su
 telemetría por WebSocket. Cuando hay un PC emparejado, el panel principal es la pantalla de inicio; el botón
@@ -66,8 +67,9 @@ para usarse principalmente en horizontal; en vertical las tarjetas se apilan y s
   salvo la nueva distribución interior de Transferencia (siempre con las mismas acciones). El estado vacío de
   Monitorización y la papelera de Limpieza usan nuevas ilustraciones 3D con
   la misma perspectiva e iluminación que los iconos del panel. La distribución interior de Transferencia se
-  reorganizó a partir de la revisión de esta fase: cabecera con título fijo y un menú lateral de modos siempre
-  visible que cambia solo el contenido de la derecha. El navegador ya no muestra pestañas superiores. La
+  reorganizó a partir de la revisión de esta fase: cabecera con título fijo y, en horizontal, un menú lateral de
+  modos siempre visible que cambia solo el contenido de la derecha. En vertical, T33 sustituye ese menú por una
+  barra segmentada superior y el contenido ocupa todo el ancho. El navegador ya no muestra pestañas superiores. La
   visualización de gráficos conserva exactamente su diseño, sus colores, escalas, ejes, leyendas, distribución
   e interacción.
 - **Ajustes** en la esquina superior derecha, con acceso a `Conexión y emparejamiento`, `Alertas locales`,
@@ -91,13 +93,22 @@ para usarse principalmente en horizontal; en vertical las tarjetas se apilan y s
 - **Release firmada (T32)**: build de release con R8, reducción de recursos y firma mediante un keystore local
   fuera del repositorio, referenciado por un `keystore.properties` ignorado por Git. La release no se instala
   encima de la build de depuración porque usa otra firma.
+- **Disposición vertical (T33)**: en Transferencia, el menú lateral se sustituye en vertical por una barra
+  segmentada con **Inicio**, **Descargar** y **Subir**; las cabeceras apilan título y acciones y las tarjetas
+  compactas apilan estado y fecha. En Monitorización vertical, la cabecera queda solo con **Volver** y el título;
+  los perfiles se muestran en una tira horizontal con un botón **+** y el menú **Opciones** contiene
+  **Historial** y **Transferir**; **Renombrar** y **Eliminar perfil** están debajo de la tira. **Añadir
+  gráfico** queda al final de la lista en ambas orientaciones. En vertical se añade más espacio bajo la
+  cabecera de Monitorización, Transferencia, Limpieza, Ajustes e Informe, y las tres tarjetas del panel
+  principal son más bajas; el modo horizontal no cambia.
 - **Historial T11/T22**: el botón `Historial` de Monitorización abre directamente el panel de informes de
   T22, con selección manual de sensores, presets de periodo o fechas personalizadas, resumen estadístico sin
   gráficos y PDF guardado en Descargas. La pantalla de gráficos de T11 ya no está accesible.
 - **Transferencias de archivos (T15 y T23)**: tarjeta estática en el panel, pop-up de progreso dentro de
-  Transferencia, cabecera con Volver y título, menú lateral de modos siempre visible, navegador compacto, cola de
-  subidas persistente y reanudable, selección múltiple de archivos, descargas simultáneas con `Range`,
-  borrado del historial, conflictos y borrado a la papelera de Windows. El detalle está en
+  Transferencia, cabecera con Volver y título, menú lateral de modos en horizontal o barra segmentada superior
+  en vertical, navegador compacto, cola de subidas persistente y reanudable, selección múltiple de archivos,
+  descargas simultáneas con `Range`, borrado del historial, conflictos y borrado a la papelera de Windows. El
+  detalle está en
   [archivos-android.md](archivos-android.md).
 - **Limpieza T17**: tarjeta estática en el panel; su pantalla conserva la vista previa por categorías,
   selección, confirmación explícita, ejecución bloqueante, resultado y estados de carga, vacío, error,
@@ -236,14 +247,16 @@ dejado intacta, tal como se pidió.
   de archivos o de red local el menú queda deshabilitado. Los tags y el comportamiento de navegación de las
   pruebas se mantienen.
 
-## Transferencias de archivos (T15, T23 y T26)
+## Transferencias de archivos (T15, T23, T26 y T33)
 
 La tarjeta **Transferencia** ya no muestra `Próximamente`: abre una pantalla con selector de modos **Inicio**,
 **Descargar** y **Subir**, además de detalle y navegador de carpetas del PC. Solo hay transferencias entre el
 móvil y el PC; no hay móvil a móvil.
 
-- **Inicio** usa una columna de contenido y un menú lateral con **Inicio**, **Descargar** y **Subir** y una
-  descripción de cada modo. El menú permanece visible al abrir el navegador o un detalle. La actividad local
+- **Inicio** usa una columna de contenido. En horizontal hay un menú lateral con **Inicio**, **Descargar** y
+  **Subir** y una descripción de cada modo; en vertical, T33 lo sustituye por una barra segmentada superior de
+  ancho completo, sin descripciones y con los tres modos repartidos a partes iguales. En ambas orientaciones el
+  selector permanece visible al abrir el navegador o un detalle. La actividad local
   (cola de subida y descargas del móvil) aparece
   antes de **Recientes** cuando existe. Recientes muestra hasta 50 transferencias del PC y se refresca al
   entrar, al terminar una transferencia y con **Actualizar**.
@@ -260,7 +273,8 @@ móvil y el PC; no hay móvil a móvil.
   proceso con una notificación de progreso y cancelación. El motor y la cola siguen en la actividad; si la app
   se cierra por completo, las descargas activas se pierden y las subidas pendientes se conservan en la cola.
 - La cabecera superior combina **Volver** y el título de la pantalla. El menú lateral de modos sigue visible a
-  la izquierda y solo cambia el contenido de la derecha. **Descargar** y **Subir** comparten un
+  la izquierda en horizontal y solo cambia el contenido de la derecha; en vertical, la barra de modos está
+  arriba y el contenido debajo, a ancho completo. **Descargar** y **Subir** comparten un
   navegador de filas compactas: ruta, **Actualizar** y la acción del modo en una sola fila; **Abrir** entra en
   una carpeta y **Borrar** pide confirmación antes de enviar a la papelera de Windows. En modo descarga,
   **Seleccionar** permite marcar varios archivos y **Descargar N archivos** los inicia a la vez. En modo
@@ -269,6 +283,9 @@ móvil y el PC; no hay móvil a móvil.
 - En Recientes, **Borrar historial** pide confirmación y elimina las transferencias terminadas de este móvil;
   en el detalle de una entrada terminada aparece **Borrar del historial**. No se borran archivos, no se tocan
   las transferencias en curso y no se afecta al historial del otro móvil.
+- En vertical, la cabecera de **Recientes** apila el título y sus acciones, las tarjetas compactas apilan
+  estado y fecha, y las cabeceras del navegador apilan la ruta y las acciones para no cortar el texto. El resto
+  de acciones no cambia.
 - La subida usa el selector múltiple de documentos, guarda el permiso de cada URI y mantiene una cola
   persistente por emparejamiento con estados `Queued`, `Hashing`, `Uploading`, `Conflict`, `Paused` y
   `Failed`. Calcula el SHA-256 en streaming, envía bloques con `Content-Range`, reanuda con la sesión del
@@ -306,7 +323,7 @@ de confirmación fresco.
   almacenamiento nuevos. El detalle de la pantalla, el cliente y las pruebas está en
   [limpieza-android.md](limpieza-android.md).
 
-## Monitorización (T21)
+## Monitorización (T21 y T33)
 
 Monitorización ya no es provisional. El perfil inicial es `General`, vacío, y se pueden tener hasta 16
 perfiles con nombres únicos de 1 a 40 caracteres. Se crean, se renombran y se eliminan desde la pantalla, y no
@@ -331,20 +348,26 @@ personalizado sustituye al nombre del sensor en la cabecera o dentro del anillo;
 nombre del sensor. `Editar` entra en el modo de disposición libre, con asas pequeñas en cada gráfico: la
 superior izquierda mueve y la inferior derecha cambia el tamaño. Se sale con `Listo` o con Atrás.
 
-La pantalla de gestión mantiene la barra lateral de perfiles. El perfil seleccionado muestra a la derecha
-una lista vertical de tarjetas rectangulares, una por gráfico, con su título, el tipo de gráfico, el sensor
-cuando el título es personalizado y el valor actual; no muestra la gráfica completa y las tarjetas no usan el
+La pantalla de gestión muestra el perfil seleccionado con una lista vertical de tarjetas rectangulares, una por
+gráfico, con su título, el tipo de gráfico, el sensor cuando el título es personalizado y el valor actual; no
+muestra la gráfica completa y las tarjetas no usan el
 fondo negro de la vista a pantalla completa. Si se toca un perfil distinto, primero se selecciona y muestra su
 lista; para abrir la vista a pantalla completa hay que tocar de nuevo el perfil ya seleccionado. Si el perfil
 ya estaba seleccionado, su lista se muestra directamente y un toque abre el visor. La pantalla de gestión no
 permite configurar los gráficos: crea, renombra y elimina perfiles, permite añadir y quitar gráficos y muestra
-la lista. Cada perfil se renombra desde el botón `Renombrar` de su cabecera. Cada fila de gráfico tiene un
-botón `Quitar` que lo elimina del perfil, igual que `Eliminar gráfico` del menú de pulsación larga.
+la lista. Cada fila de gráfico tiene un botón `Quitar` que lo elimina del perfil, igual que `Eliminar gráfico`
+del menú de pulsación larga.
 
-En horizontal los perfiles están en una barra lateral; en vertical pasan a una tira horizontal. Cuando el
-perfil no tiene gráficos, solo se muestra el botón `Añadir gráfico` del estado vacío, en la parte inferior;
-en cuanto el perfil tiene al menos un gráfico, ese botón desaparece y el de añadir queda arriba a la derecha.
-`Añadir gráfico` abre un selector agrupado por hardware con búsqueda por nombre de sensor o de hardware.
+En horizontal los perfiles están en una barra lateral y cada uno se renombra o elimina desde su cabecera con
+`Renombrar` y `Eliminar perfil`. En vertical pasan a una tira horizontal debajo de la cabecera, con el botón
+**+** de **Nuevo perfil** al final y el menú `Opciones` a la derecha del título `Perfiles`; no se muestra la
+cabecera del perfil, y `Renombrar` y `Eliminar perfil` están debajo de la tira. La cabecera de Monitorización
+muestra solo `Volver` y el título en vertical; en horizontal añade `Historial` a la derecha. En vertical,
+`Opciones` contiene `Historial` y `Transferir`. Cuando el perfil no tiene gráficos, solo se muestra el botón
+`Añadir gráfico` del estado vacío, en el centro; en cuanto el perfil tiene al menos un gráfico, el botón de
+añadir se muestra al final de la lista, debajo del último gráfico, con borde fino y sin relleno. Esto se aplica
+en ambas orientaciones. `Añadir gráfico` abre un selector agrupado por hardware con búsqueda por nombre de
+sensor o de hardware.
 Al elegir un sensor se abre automáticamente el diálogo `Configurar gráfico` del nuevo gráfico, con las
 mismas opciones de título, tipo, color y rango que desde el visor; `Guardar` aplica la configuración y
 `Cancelar` descarta el alta. El sensor ya está elegido en ese primer paso; `Cambiar sensor` sigue estando
@@ -396,11 +419,12 @@ desplazamiento; los gráficos pueden llegar hasta los bordes. Las asas de mover 
 excluidas de los gestos del sistema para poder agarrarlas también junto a los bordes. La pantalla de gestión
 no muestra el lienzo: muestra la lista de tarjetas descrita arriba.
 
-## Transferencia de perfiles (T31)
+## Transferencia de perfiles (T31 y T33)
 
-En la gestión de Monitorización, el botón `Transferir` de la barra lateral —o de la tira horizontal en
-vertical— abre un diálogo con `Exportar perfiles` e `Importar perfiles`. Tocar fuera del diálogo o usar Atrás
-lo cierra. La exportación guarda todos los perfiles en un archivo JSON elegido con el selector del sistema;
+En la gestión de Monitorización, en horizontal el botón `Transferir` está en la barra lateral y en vertical
+dentro del menú `Opciones`; en ambos casos abre un diálogo con `Exportar perfiles` e `Importar perfiles`. Tocar
+fuera del diálogo o usar Atrás lo cierra. La exportación guarda todos los perfiles en un archivo JSON elegido
+con el selector del sistema;
 la app propone `monitorpro-perfiles.json`. El archivo incluye el identificador y la versión del formato y las
 definiciones de los perfiles y sus gráficos: nombres, sensores, tipos, colores, rangos, títulos y disposición.
 No incluye credenciales, la dirección del PC ni lecturas.
@@ -415,10 +439,11 @@ selector de documentos de Android.
 
 ## Historial (T11/T22)
 
-El botón `Historial` de la barra superior de la gestión de Monitorización aparece siempre que haya un perfil
-seleccionado, aunque esté vacío. Al pulsarlo se abre directamente el panel del informe descrito en la
-sección siguiente, sin pantalla intermedia de gráficos ni botón `Informe`. La pantalla de gráficos de T11 ya
-no está accesible; su caché Room se conserva en la app, aunque el informe no la usa.
+En horizontal, el botón `Historial` de la barra superior de la gestión de Monitorización aparece siempre que
+haya un perfil seleccionado, aunque esté vacío; en vertical está dentro del menú `Opciones`. Al pulsarlo se abre
+directamente el panel del informe descrito en la sección siguiente, sin pantalla intermedia de gráficos ni
+botón `Informe`. La pantalla de gráficos de T11 ya no está accesible; su caché Room se conserva en la app,
+aunque el informe no la usa.
 
 ## Informe de historial (T22)
 
@@ -622,9 +647,9 @@ En el repositorio hay 95 pruebas instrumentadas (16 suites):
 - `AndroidAlertWatchStoreTest` (1): persistencia del estado de vigilancia, el cursor y el error.
 - `AlertNotificationsTest` (2): creación de los canales de alerta y vigilancia, y título y texto de las
   notificaciones para umbrales `Above` y `Below`.
-- `MonitoringScreenTest` (24): estado vacío con el botón inferior de añadir, sin botón superior de añadir
-  gráfico y con Historial visible, apertura del
-  historial desde la barra superior, fila de
+- `MonitoringScreenTest` (24): estado vacío con el botón inferior de añadir y sin botón superior de añadir
+  gráfico; las acciones de historial y transferencia se abren desde la barra lateral o superior en horizontal y
+  desde el menú Opciones en vertical; fila de
   perfil con título, tipo, sensor y valor, mínimo y máximo compactos de un circular, alta de perfil, renombrado
   del perfil seleccionado, búsqueda y alta de gráfico, alta de un gráfico de `Unidades` con rango de
   capacidad, quitar un gráfico desde la lista, configurar un gráfico nuevo al añadirlo, cancelar ese alta,
@@ -642,7 +667,8 @@ En el repositorio hay 95 pruebas instrumentadas (16 suites):
   `PdfRenderer` que se abre y tiene al menos una página.
 - `RoomHistoryCacheTest` (2): guardado, reemplazo y borrado de series, y separación por rango con limpieza
   total.
-- `TransfersScreenTest` (21): inicio con el menú lateral de modos, carga, estado vacío, permisos, cola, conflicto,
+- `TransfersScreenTest` (21): inicio con el selector de modos —lateral en horizontal y superior en vertical—,
+  carga, estado vacío, permisos, cola, conflicto,
   detalle, navegador, descarga, borrado y errores, el pop-up de progreso con opción de ocultarlo o cancelar una
   subida o descarga activa, la etiqueta **Cancelar** en las tarjetas locales, varias
   descargas locales, la selección múltiple de archivos, el cambio de modos y el menú visible en navegador y
@@ -694,6 +720,14 @@ perder el emparejamiento: arrancó, conectó con el PC, cargó el perfil y su gr
 cargó las raíces de Transferencia y la vista previa de Limpieza. El APK final firmado con la clave de release se
 verificó con `apksigner` (esquema v2, RSA 4096); instalarlo en el móvil requiere la migración descrita arriba.
 El usuario confirmó la tarea el 2026-12-22.
+
+T33 no añade pruebas nuevas: adapta `MonitoringScreenTest` para abrir `Historial` y `Transferir` desde la
+barra lateral o superior en horizontal y desde el menú `Opciones` en vertical. El 23 de diciembre de 2026 se
+ejecutaron las 45 pruebas de `MonitoringScreenTest` y `TransfersScreenTest` en Android 13 (API 33) en vertical
+y horizontal, y pasan en ambas orientaciones. La suite completa de 95 pruebas instrumentadas pasa en vertical.
+Se ejecutaron además `ktlintCheck`, `detekt`, `lintDebug`, `lintRelease`, `testDebugUnitTest` (233 pruebas JVM
+en 47 suites), `assembleDebug`, `assembleDebugAndroidTest` y `assembleRelease`.
+El usuario confirmó la tarea el 2026-12-23.
 
 ```powershell
 . .\scripts\use-toolchain.ps1

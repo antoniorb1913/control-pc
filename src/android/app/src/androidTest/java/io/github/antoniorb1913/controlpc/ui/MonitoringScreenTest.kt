@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -59,7 +60,6 @@ class MonitoringScreenTest {
         composeTestRule.onNodeWithText("Sin gráficos").assertIsDisplayed()
         composeTestRule.onNodeWithText("Añade un gráfico para ver un sensor del PC.").assertIsDisplayed()
         composeTestRule.onNodeWithTag("monitoring-add-chart").assertDoesNotExist()
-        composeTestRule.onNodeWithTag("monitoring-history").assertIsDisplayed()
         composeTestRule.onNodeWithTag("monitoring-empty-add-chart").assertIsDisplayed()
 
         composeTestRule.onNodeWithTag("monitoring-empty-add-chart").performClick()
@@ -120,14 +120,14 @@ class MonitoringScreenTest {
     }
 
     @Test
-    fun opensHistoryFromMonitoringTopBar() {
+    fun opensHistoryFromMonitoringScreen() {
         var historyOpened = false
         setMonitoringContent(
             profiles = listOf(profile(charts = listOf(chart()))),
             onOpenHistory = { historyOpened = true },
         )
 
-        composeTestRule.onNodeWithTag("monitoring-history").assertIsDisplayed().performClick()
+        clickMonitoringAction("monitoring-history")
 
         composeTestRule.runOnIdle { assertTrue(historyOpened) }
     }
@@ -584,7 +584,7 @@ class MonitoringScreenTest {
             onExportProfiles = { exported = true },
         )
 
-        composeTestRule.onNodeWithTag("monitoring-transfer-profiles").performClick()
+        clickMonitoringAction("monitoring-transfer-profiles")
         composeTestRule.onNodeWithText("Transferir perfiles").assertIsDisplayed()
         composeTestRule.onNodeWithTag("monitoring-export-profiles").assertIsDisplayed().performClick()
         composeTestRule.runOnIdle { assertTrue(exported) }
@@ -598,7 +598,7 @@ class MonitoringScreenTest {
             onImportProfiles = { imported = true },
         )
 
-        composeTestRule.onNodeWithTag("monitoring-transfer-profiles").performClick()
+        clickMonitoringAction("monitoring-transfer-profiles")
         composeTestRule.onNodeWithText("Transferir perfiles").assertIsDisplayed()
         composeTestRule.onNodeWithTag("monitoring-import-profiles").assertIsDisplayed().performClick()
         composeTestRule.runOnIdle { assertTrue(imported) }
@@ -693,6 +693,15 @@ class MonitoringScreenTest {
             }
         }
         return actions
+    }
+
+    private fun clickMonitoringAction(tag: String) {
+        if (composeTestRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()) {
+            composeTestRule.onNodeWithTag(tag).performClick()
+            return
+        }
+        composeTestRule.onNodeWithTag("monitoring-options").performClick()
+        composeTestRule.onNodeWithTag(tag).performClick()
     }
 
     private fun profile(

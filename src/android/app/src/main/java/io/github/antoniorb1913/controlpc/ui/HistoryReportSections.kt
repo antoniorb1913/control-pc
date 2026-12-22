@@ -78,6 +78,7 @@ internal fun HistoryReportContent(
                     .padding(horizontal = REPORT_SCREEN_HORIZONTAL_PADDING, vertical = REPORT_SCREEN_VERTICAL_PADDING),
         ) {
             HistoryReportTopBar(onBack = onBack)
+            PortraitHeaderSpacing()
             HistoryReportFormContent(
                 form = form,
                 reportState = reportState,

@@ -97,6 +97,7 @@ internal fun CleanupScreen(
                 onBack = onBack,
                 onRefresh = { onAction(CleanupAction.Refresh) },
             )
+            PortraitHeaderSpacing()
             if (state.loading && preview != null) {
                 LinearProgressIndicator(
                     modifier = Modifier.fillMaxWidth().height(2.dp).testTag("cleanup-refreshing"),

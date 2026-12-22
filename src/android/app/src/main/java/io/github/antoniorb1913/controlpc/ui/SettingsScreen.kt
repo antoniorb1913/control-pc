@@ -60,6 +60,7 @@ internal fun SettingsScreen(
                 onBack = onBack,
                 accent = ControlPcColors.DashboardBlue,
             )
+            PortraitHeaderSpacing()
             Column(
                 modifier =
                     Modifier

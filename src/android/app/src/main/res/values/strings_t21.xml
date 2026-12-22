@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="monitoring_profiles">Perfiles</string>
+    <string name="monitoring_options">Opciones</string>
     <string name="monitoring_new_profile">Nuevo perfil</string>
     <string name="monitoring_profile_name">Nombre del perfil</string>
     <string name="monitoring_profile_name_error">El nombre debe tener entre 1 y 40 caracteres.</string>
@@ -19,7 +20,6 @@
     <string name="monitoring_empty_title">Sin gráficos</string>
     <string name="monitoring_empty_text">Añade un gráfico para ver un sensor del PC.</string>
     <string name="monitoring_add_chart">Añadir gráfico</string>
-    <string name="monitoring_add_chart_short">Añadir</string>
     <string name="monitoring_done">Listo</string>
     <string name="monitoring_sensor_search">Buscar sensor…</string>
     <string name="monitoring_sensor_picker_empty">No hay sensores que coincidan con la búsqueda.</string>

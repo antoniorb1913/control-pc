@@ -3,6 +3,7 @@
 package io.github.antoniorb1913.controlpc.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,6 +33,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -217,6 +221,7 @@ internal fun TransfersScreen(
                     .then(progressBlur),
         ) {
             TransfersTopBar(title = title, onBack = navigateBack)
+            PortraitHeaderSpacing()
 
             if (gate == null && state.error != null) {
                 TransfersNoticeCard(
@@ -236,22 +241,9 @@ internal fun TransfersScreen(
             }
 
             BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp)) {
-                val compactRail = maxWidth < TRANSFERS_HOME_RAIL_MIN_WIDTH
-                val railWidth = if (compactRail) TRANSFERS_COMPACT_RAIL_WIDTH else TRANSFERS_HOME_RAIL_WIDTH
-                Row(
-                    modifier = Modifier.fillMaxSize(),
-                    horizontalArrangement = Arrangement.spacedBy(if (compactRail) 8.dp else 12.dp),
-                ) {
-                    TransfersHomeRail(
-                        activeTab = activeTab,
-                        onHome = openHome,
-                        onDownload = openDownload,
-                        onUpload = openUpload,
-                        compact = compactRail,
-                        enabled = gate == null,
-                        modifier = Modifier.width(railWidth).fillMaxHeight(),
-                    )
-                    Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                val compactLayout = maxWidth < TRANSFERS_HOME_RAIL_MIN_WIDTH
+                val content: @Composable (Modifier) -> Unit = { contentModifier ->
+                    Box(modifier = contentModifier) {
                         when {
                             gate != null -> {
                                 TransfersGateContent(gate = gate, callbacks = callbacks)
@@ -261,6 +253,7 @@ internal fun TransfersScreen(
                                 TransfersBrowserContent(
                                     browser = browser,
                                     callbacks = callbacks,
+                                    compact = compactLayout,
                                     modifier = Modifier.fillMaxSize(),
                                 )
                             }
@@ -278,10 +271,46 @@ internal fun TransfersScreen(
                                 TransfersHomeContent(
                                     state = state,
                                     callbacks = callbacks,
+                                    compact = compactLayout,
                                     modifier = Modifier.fillMaxSize(),
                                 )
                             }
                         }
+                    }
+                }
+                if (compactLayout) {
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        TransfersCompactModeBar(
+                            activeTab = activeTab,
+                            onHome = openHome,
+                            onDownload = openDownload,
+                            onUpload = openUpload,
+                            enabled = gate == null,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                        content(Modifier.fillMaxWidth().weight(1f))
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        TransfersHomeRail(
+                            activeTab = activeTab,
+                            onHome = openHome,
+                            onDownload = openDownload,
+                            onUpload = openUpload,
+                            compact = false,
+                            enabled = gate == null,
+                            modifier =
+                                Modifier
+                                    .width(TRANSFERS_HOME_RAIL_WIDTH)
+                                    .fillMaxHeight(),
+                        )
+                        content(Modifier.weight(1f).fillMaxHeight())
                     }
                 }
             }
@@ -448,6 +477,92 @@ internal fun TransfersScreen(
                     compact = true,
                 )
             },
+        )
+    }
+}
+
+@Composable
+private fun TransfersCompactModeBar(
+    activeTab: TransfersTab,
+    onHome: () -> Unit,
+    onDownload: () -> Unit,
+    onUpload: () -> Unit,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .testTag("transfers-navigation-rail")
+                .interiorGlassPanel(
+                    accent = ControlPcColors.TransferAccent,
+                    cornerRadius = TRANSFERS_COMPACT_BAR_CORNER_RADIUS,
+                    elevated = false,
+                ).padding(TRANSFERS_COMPACT_BAR_PADDING),
+        horizontalArrangement = Arrangement.spacedBy(TRANSFERS_COMPACT_TAB_GAP),
+    ) {
+        TransfersCompactModeTab(
+            title = stringResource(R.string.transfers_tab_home),
+            selected = activeTab == TransfersTab.Home,
+            enabled = enabled,
+            onClick = onHome,
+            modifier = Modifier.weight(1f).testTag("transfers-tab-home"),
+        )
+        TransfersCompactModeTab(
+            title = stringResource(R.string.transfers_tab_download),
+            selected = activeTab == TransfersTab.Download,
+            enabled = enabled,
+            onClick = onDownload,
+            modifier = Modifier.weight(1f).testTag("transfers-tab-download"),
+        )
+        TransfersCompactModeTab(
+            title = stringResource(R.string.transfers_tab_upload),
+            selected = activeTab == TransfersTab.Upload,
+            enabled = enabled,
+            onClick = onUpload,
+            modifier = Modifier.weight(1f).testTag("transfers-tab-upload"),
+        )
+    }
+}
+
+@Composable
+private fun TransfersCompactModeTab(
+    title: String,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier =
+            modifier
+                .clip(RoundedCornerShape(TRANSFERS_COMPACT_TAB_CORNER_RADIUS))
+                .background(
+                    if (selected) {
+                        ControlPcColors.TransferAccent.copy(alpha = if (enabled) 0.20f else 0.08f)
+                    } else {
+                        Color.Transparent
+                    },
+                ).selectable(
+                    selected = selected,
+                    enabled = enabled,
+                    onClick = onClick,
+                    role = Role.Tab,
+                ).padding(horizontal = 8.dp, vertical = TRANSFERS_COMPACT_TAB_VERTICAL_PADDING),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            color =
+                when {
+                    !enabled -> ControlPcColors.TextSecondary
+                    selected -> ControlPcColors.TransferAccent
+                    else -> ControlPcColors.TextPrimary
+                },
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -647,7 +762,11 @@ private enum class TransfersTab {
 
 private val PROGRESS_OVERLAY_BLUR = 20.dp
 private val TRANSFERS_HOME_RAIL_WIDTH = 152.dp
-private val TRANSFERS_COMPACT_RAIL_WIDTH = 96.dp
 private val TRANSFERS_HOME_RAIL_MIN_WIDTH = 700.dp
 private val TRANSFERS_RAIL_CORNER_RADIUS = 24.dp
 private val TRANSFERS_RAIL_ITEM_CORNER_RADIUS = 16.dp
+private val TRANSFERS_COMPACT_BAR_CORNER_RADIUS = 20.dp
+private val TRANSFERS_COMPACT_TAB_CORNER_RADIUS = 14.dp
+private val TRANSFERS_COMPACT_BAR_PADDING = 2.dp
+private val TRANSFERS_COMPACT_TAB_GAP = 2.dp
+private val TRANSFERS_COMPACT_TAB_VERTICAL_PADDING = 15.dp

@@ -774,7 +774,7 @@ private fun DashboardChevron(
 
 private val CARD_CORNER_RADIUS = 20.dp
 private val CARD_GAP = 10.dp
-private val STACKED_CARD_HEIGHT = 238.dp
+private val STACKED_CARD_HEIGHT = 200.dp
 
 private data class DashboardCardGlow(
     val centerX: Float,

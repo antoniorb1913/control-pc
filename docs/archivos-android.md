@@ -1,7 +1,8 @@
-# Archivos en Android (T15, T23 y T26)
+# Archivos en Android (T15, T23, T26 y T33)
 
 Estado: T15 y T23 implementados y validados manualmente en el móvil definitivo el 21 de diciembre de 2026.
 T26 está implementado y validado manualmente el 22 de diciembre de 2026.
+T33 está implementada y validada manualmente el 23 de diciembre de 2026.
 
 La app consume la API de archivos de T14 con el permiso `files`. Las transferencias son siempre entre el
 móvil y el PC: no hay nube, ni móvil a móvil. El contrato del PC está en
@@ -10,14 +11,18 @@ móvil y el PC: no hay nube, ni móvil a móvil. El contrato del PC está en
 ## Entrada y navegación
 
 - La tarjeta **Transferencia** del panel principal abre la pantalla de archivos. La cabecera superior combina
-  **Volver** y el título de la pantalla. El menú lateral de modos con **Inicio**, **Descargar** y **Subir**
-  permanece siempre visible y solo cambia el contenido de la derecha: Inicio, navegador o detalle. En pantallas
-  estrechas el mismo menú se estrecha y oculta las descripciones. Ya no hay barra de pestañas superior.
-- Sin permiso de archivos o de red local, el menú lateral queda visible pero deshabilitado.
+  **Volver** y el título de la pantalla. En horizontal, el menú lateral de modos con **Inicio**, **Descargar** y
+  **Subir** permanece siempre visible y solo cambia el contenido de la derecha: Inicio, navegador o detalle. En
+  vertical, T33 lo sustituye por una barra segmentada superior de ancho completo, con los tres modos repartidos
+  a partes iguales. El selector permanece visible al abrir el navegador o un detalle. El navegador no añade
+  pestañas propias.
+- Sin permiso de archivos o de red local, el selector de modos queda visible pero deshabilitado.
 - **Inicio** usa una columna de contenido. **En este móvil** (descargas y cola de subidas) aparece antes de
   **Recientes** cuando hay actividad local. La lista se refresca al entrar, al terminar una transferencia y con
   **Actualizar**.
-- El navegador de **Descargar** y **Subir** ocupa la zona derecha mientras el menú lateral sigue a la vista.
+- En horizontal, el navegador de **Descargar** y **Subir** ocupa la zona derecha mientras el menú lateral
+  sigue a la vista; en vertical, queda debajo de la barra de modos y ocupa todo el ancho. En vertical, la
+  cabecera del navegador apila la ruta y las acciones para no cortar el texto.
 - **Descargar** y **Subir** comparten un navegador compacto: la ruta, **Actualizar** y la acción del modo
   están en una sola cabecera; cada archivo o carpeta es una fila con nombre, tamaño o fecha y acciones a la
   derecha. Las carpetas se abren con **Abrir** y los archivos y carpetas se envían a la papelera con
@@ -157,6 +162,8 @@ PC que la cancele. La cancelación remota es de mejor esfuerzo: un fallo de red 
 - **Recientes** llama a `GET /api/v1/files/transfers?limit=50`. Muestra dirección, estado, nombre, ruta en
   el PC y fecha de actualización. El detalle añade el tamaño, el progreso, las fechas de creación,
   actualización y finalización, y el error del PC traducido a un mensaje.
+- En vertical, la cabecera de **Recientes** apila el título y las acciones, y las tarjetas compactas apilan
+  estado y fecha; en horizontal se mantiene la fila única.
 - Las tareas locales mantienen sus acciones de reintentar, sobrescribir o cancelar. Una transferencia terminada
   del historial ofrece **Borrar del historial**; las que siguen en curso no muestran borrado.
 - **Borrar historial** en Recientes pide confirmación y borra las transferencias terminadas de este móvil
@@ -222,7 +229,8 @@ Pruebas JVM:
 
 Pruebas instrumentadas:
 
-- `TransfersScreenTest` (21): inicio con el menú lateral de modos, carga, estado vacío, permisos, cola,
+- `TransfersScreenTest` (21): inicio con el selector de modos —lateral en horizontal y superior en vertical—,
+  carga, estado vacío, permisos, cola,
   conflicto, detalle, navegador compacto, borrado, error y reintento, el pop-up de progreso con opción de
   ocultarlo y cancelar una subida o descarga activa, la etiqueta **Cancelar** en las tarjetas locales, varias
   descargas locales, la selección múltiple de archivos, el cambio de modos, la confirmación para borrar el
@@ -243,3 +251,6 @@ manualmente. T24 retiró de la tarjeta el resumen dinámico que se validó en T1
 T26 se validó manualmente el 22 de diciembre de 2026 en el móvil Android 13: con una transferencia activa se
 pulsó Inicio, la notificación siguió visible y la transferencia no se detuvo; la acción Cancelar de la
 notificación detuvo la transferencia.
+
+T33 incorpora la barra segmentada vertical prevista en la agenda y la pantalla de Transferencia queda
+validada manualmente. El usuario confirmó la tarea el 2026-12-23.

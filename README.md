@@ -106,6 +106,7 @@ T29 está implementada y validada manualmente.
 T30 está implementado y validado manualmente.
 T31 está implementado y validado manualmente.
 T32 está implementado y validado manualmente.
+T33 está implementada y validada manualmente.
 La CI ejecuta las comprobaciones automáticas en cada push a `main` y en cada PR y compila el APK de pruebas.
 
 Para consultar el inventario real de sensores con la sonda de diagnóstico, abre una terminal de PowerShell como administrador (cobertura completa), carga la toolchain y ejecuta:
@@ -155,8 +156,9 @@ de las carpetas autorizadas desde la pestaña **Archivos** del agente. Todas sus
 [docs/archivos-pc.md](docs/archivos-pc.md). El cliente Android implementado en T15 permite descargar, subir
 en cola, descargar varios archivos a la vez y borrar a la papelera; T23 añade pestañas Inicio/Descargar/Subir,
 navegador compacto y borrado del historial de transferencias. En la revisión de T24 la pantalla de
-Transferencia pasa a tener cabecera con título y un menú lateral de modos siempre visible: solo cambia el
-contenido de la derecha y desaparece la barra de pestañas superior. Desde T24 la tarjeta del panel es estática;
+Transferencia pasa a tener cabecera con título y un menú lateral de modos en horizontal o una barra segmentada
+superior en vertical: solo cambia el contenido de la derecha (o el área inferior) y desaparece la barra de
+pestañas superior. Desde T24 la tarjeta del panel es estática;
 la pantalla muestra un pop-up de progreso con el fondo
 oscurecido y desenfocado durante las transferencias activas. El detalle está en
 [docs/archivos-android.md](docs/archivos-android.md); T15 y T23 están validados manualmente.
