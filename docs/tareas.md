@@ -29,6 +29,7 @@ Listado ordenado de tareas del MVP. El flujo y los estados están definidos en `
 | T23 | Mejoras de transferencias | Rediseño de Transferencias en Android con pestañas Inicio/Descargar/Subir, navegador compacto e Inicio en dos columnas; borrado de una entrada o de todo el historial de transferencias del dispositivo, con confirmación y sin borrar archivos. | `✅ confirmada` | `feat/T23-mejoras-transferencias` |
 | T24 | Rediseño visual del panel Android | Adoptar el diseño de referencia en el panel principal: cabecera de marca, resumen real de CPU, RAM y almacenamiento, tres tarjetas con iconos 3D PNG sin barra inferior, estados de conexión y adaptación al móvil. | `✅ confirmada` | `feat/T24-rediseno-panel-android` |
 | T25 | Vigilancia tras reinicio y batería | Hacer que el Modo vigilancia se reactive tras reiniciar el móvil y guiar al usuario para permitir la ejecución en segundo plano, sin cambiar el resto de alertas. | `✅ confirmada` | `feat/T25-vigilancia-reinicio` |
+| T26 | Transferencias en segundo plano | Mantener vivo el proceso con un servicio en primer plano mientras hay una transferencia activa, con notificación de progreso y cancelación, reutilizando la cola persistente actual. | `✅ confirmada` | `feat/T26-transferencias-segundo-plano` |
 
 El rediseño de Android se ejecutó antes de retomar T10: primero T20 y después T21. Las tareas T14–T17 ya incorporan el nuevo diseño. T23 se añadió después de T22 y se implementó antes de retomar T16. El resto de la tabla conserva su orden.
 

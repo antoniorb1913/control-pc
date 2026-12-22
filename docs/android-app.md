@@ -8,10 +8,11 @@ perfiles de T21 está implementada y confirmada manualmente en ese móvil. El hi
 confirmado en ese móvil; desde T22 el botón `Historial` abre directamente el informe de historial,
 implementado y confirmado manualmente. Las alertas locales de T13 están implementadas y validadas
 manualmente en ese móvil. La recuperación de la vigilancia tras reinicio y la guía de batería de T25 están
-implementadas y validadas manualmente el 22 de diciembre de 2026. El explorador de archivos de T15 está implementado y validado manualmente en ese
+implementadas y validadas manualmente el 22 de diciembre de 2026. Las transferencias en segundo plano de
+T26 están implementadas y validadas manualmente el 22 de diciembre de 2026. El explorador de archivos de T15 está implementado y validado manualmente en ese
 móvil; las mejoras de Transferencias de T23 están implementadas y validadas manualmente. La pantalla de
 Transferencia muestra un pop-up centrado, con el fondo oscurecido y desenfocado, mientras hay actividad. La
-pantalla de Limpieza de T17 está implementada y validada manualmente. Las 85 pruebas instrumentadas pasan en
+pantalla de Limpieza de T17 está implementada y validada manualmente. Las 89 pruebas instrumentadas pasan en
 un móvil Android 13 (API 33). La ruta del permiso de red local de Android 17 queda pendiente de probar en un
 dispositivo con esa versión. La FASE 2 de T24, que adapta visualmente los menús y submenús interiores, está
 implementada y validada manualmente el 22 de diciembre de 2026; el dibujo de los gráficos no cambia y su
@@ -207,7 +208,7 @@ dejado intacta, tal como se pidió.
   de archivos o de red local el menú queda deshabilitado. Los tags y el comportamiento de navegación de las
   pruebas se mantienen.
 
-## Transferencias de archivos (T15 y T23)
+## Transferencias de archivos (T15, T23 y T26)
 
 La tarjeta **Transferencia** ya no muestra `Próximamente`: abre una pantalla con selector de modos **Inicio**,
 **Descargar** y **Subir**, además de detalle y navegador de carpetas del PC. Solo hay transferencias entre el
@@ -227,6 +228,9 @@ móvil y el PC; no hay móvil a móvil.
   bloquea la pantalla y desaparece cuando no hay tareas activas. El cuadro incluye el tamaño transferido. Si
   coinciden subida y descarga, muestra la subida; si hay varias descargas, el inicio muestra todas. El
   desenfoque se aplica desde Android 12; en versiones anteriores el fondo queda oscurecido.
+- Desde T26, mientras hay una transferencia activa, un servicio en primer plano `dataSync` mantiene vivo el
+  proceso con una notificación de progreso y cancelación. El motor y la cola siguen en la actividad; si la app
+  se cierra por completo, las descargas activas se pierden y las subidas pendientes se conservan en la cola.
 - La cabecera superior combina **Volver** y el título de la pantalla. El menú lateral de modos sigue visible a
   la izquierda y solo cambia el contenido de la derecha. **Descargar** y **Subir** comparten un
   navegador de filas compactas: ruta, **Actualizar** y la acción del modo en una sola fila; **Abrir** entra en
@@ -412,6 +416,8 @@ emparejamiento, validación o guardado se muestran en español y no borran la se
   o superior. El modo vigilancia no se activa sin notificaciones.
 - `FOREGROUND_SERVICE` y `FOREGROUND_SERVICE_SPECIAL_USE`: habilitan el servicio en primer plano del modo
   vigilancia, declarado como `specialUse` y siempre iniciado desde la interfaz visible.
+- `FOREGROUND_SERVICE_DATA_SYNC`: habilita el servicio en primer plano de las transferencias activas de T26,
+  declarado como `dataSync`.
 - `RECEIVE_BOOT_COMPLETED`: permite relanzar el Modo vigilancia tras reiniciar el móvil o actualizar la app
   si el usuario lo había activado. El receptor está exportado para recibir broadcasts del sistema; solo actúa
   si la vigilancia estaba activada.
@@ -496,15 +502,16 @@ los rangos de capacidad de `Unidades`—, disposición, límites de tamaño, tí
 de la rejilla a lienzo libre y posiciones de la vista a pantalla completa, y el historial del PC (API HTTP,
 ventana alineada, lotes de 16, caché Room, cierre del cliente fuera del hilo principal, modelos, resumen,
 selección de sensores, resolución automática y estados del controlador del informe), además de la API de
-eventos de alerta, el cursor, la paginación, la política de notificaciones, el formato de números y la
+eventos de alerta, el cursor, la paginación, la política de notificaciones, el formato de números, el
+notificador de transferencias en segundo plano y la
 política de reinicio de la vigilancia tras arranque o actualización, y el
 explorador de archivos Android (API HTTP con `Range` y errores, cola persistente, reanudación, conflictos,
 descargas —incluida la descarga simultánea de varios archivos—, navegación, borrado, borrado del historial y
 rediseño de Transferencias), el resumen real de CPU, RAM y almacenamiento y la salud del panel de T24, y la
 limpieza Android (cliente HTTP, validación de respuestas, selección, ejecución y estados). En el PC de
-desarrollo pasan 200 pruebas en 41 suites.
+desarrollo pasan 208 pruebas en 42 suites.
 
-En el repositorio hay 85 pruebas instrumentadas (14 suites):
+En el repositorio hay 89 pruebas instrumentadas (15 suites):
 
 - `AndroidPairingStoreTest` (4 pruebas): guardado, lectura, cifrado en reposo, borrado y detección de
   corrupción con Android Keystore. Usan preferencias y una clave de prueba propias, no tocan el emparejamiento
@@ -549,11 +556,17 @@ En el repositorio hay 85 pruebas instrumentadas (14 suites):
   y el borrado de una entrada desde el detalle.
 - `AndroidTransferQueueStoreTest` (2): persistencia real de la cola, filtrado por dispositivo y cola
   corrupta.
+- `TransferNotificationsTest` (4): canal de transferencias, notificación de subida con progreso y cola,
+  descarga con progreso indeterminado y estado de cancelación.
 
-Las 85 pruebas instrumentadas pasaron en un móvil Android 13 (API 33) por ADB inalámbrico. Para conservar
+Las 89 pruebas instrumentadas pasaron en un móvil Android 13 (API 33) por ADB inalámbrico. Para conservar
 los datos del emparejamiento, se instala con `install -r` y se lanza la instrumentación directamente. No se
 usa `connectedDebugAndroidTest` de Gradle si hay datos que conservar: al terminar desinstala la app y borra
 sus preferencias locales, incluido el emparejamiento.
+
+T26 cubre con pruebas automáticas el mapeo de la transferencia activa, el ciclo de arranque y parada del
+notificador y la construcción de las notificaciones. La transferencia real en segundo plano y la cancelación
+desde la notificación se comprobaron a mano en el móvil el 22 de diciembre de 2026.
 
 ```powershell
 . .\scripts\use-toolchain.ps1

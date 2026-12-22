@@ -118,15 +118,18 @@ Push-Location .\src\android
 Pop-Location
 ```
 
-En el PC de desarrollo pasan 200 pruebas JVM en 41 suites. Las pruebas de esta tarea cubren el cliente HTTP y
+En el PC de desarrollo pasan 208 pruebas JVM en 42 suites. Las pruebas de esta tarea cubren el cliente HTTP y
 su validación, el cursor, la inicialización, la paginación, la política de notificaciones y, desde T25, la
-política de reinicio tras `BOOT_COMPLETED` o `MY_PACKAGE_REPLACED`. Las 85 pruebas instrumentadas en 14
+política de reinicio tras `BOOT_COMPLETED` o `MY_PACKAGE_REPLACED`. Las 89 pruebas instrumentadas en 15
 suites pasaron en el móvil de pruebas con Android 13 (API 33), incluidas las de canales y contenido de
 notificaciones, el almacén de vigilancia y los siete casos de Ajustes.
 
 En T25 se añadieron dos pruebas de UI en `SettingsScreenTest` para la guía de batería. La validación manual
 del reinicio se hizo en Android 13 (API 33): tras reiniciar el móvil y desbloquearlo, sin abrir MonitorPro, el
 servicio y la notificación `Vigilando alertas del PC.` volvieron solos.
+
+En T26 se añadió una prueba de que la limpieza de notificaciones de alertas y vigilancia no cancela los canales
+de transferencias.
 
 En la comprobación real se emparejó temporalmente el móvil, se activó el modo vigilancia desde Ajustes y se
 verificó que el servicio aparecía en primer plano con su notificación. Después:

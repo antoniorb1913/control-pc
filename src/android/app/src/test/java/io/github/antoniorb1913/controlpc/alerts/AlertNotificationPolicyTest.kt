@@ -1,6 +1,8 @@
 package io.github.antoniorb1913.controlpc.alerts
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AlertNotificationPolicyTest {
@@ -37,6 +39,14 @@ class AlertNotificationPolicyTest {
         assertEquals("86", formatAlertNumber(86.0))
         assertEquals("9,4", formatAlertNumber(9.4))
         assertEquals("41,75", formatAlertNumber(41.7479))
+    }
+
+    @Test
+    fun cancellationKeepsTransferNotifications() {
+        assertTrue(AlertNotifications.shouldCancel(AlertNotifications.ALERT_CHANNEL_ID))
+        assertTrue(AlertNotifications.shouldCancel(AlertNotifications.WATCH_CHANNEL_ID))
+        assertFalse(AlertNotifications.shouldCancel("controlpc_transfers"))
+        assertFalse(AlertNotifications.shouldCancel(null))
     }
 
     private fun event(

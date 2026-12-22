@@ -14,7 +14,7 @@ Estado del PC actualizado tras implementar T18 y T24 el **21 de diciembre de 202
 | Android SDK | Command-line tools 24.0; platform-tools 37.0.3; plataforma Android 37.2; build-tools 36.0.0 | `%LOCALAPPDATA%\Android\Sdk`; licencias aceptadas; `ANDROID_HOME` y `ANDROID_SDK_ROOT` definidos |
 | Android Studio | No instalado | Opcional: el proyecto se compila con Gradle desde PowerShell |
 | Gradle | 9.9.4 mediante wrapper | Distribución verificada con SHA-256 en `gradle-wrapper.properties` |
-| Móviles Android de pruebas | Android 15 (API 35) y Android 13 (API 33) | Pruebas instrumentadas y validación manual de T08 y T09 en Android 15; 85 pruebas instrumentadas y validación manual de T20, T21, T11, T22, T13, T15, T23, T17, T24 y T25 en Android 13 por ADB inalámbrico; queda la prueba del permiso de Android 17 |
+| Móviles Android de pruebas | Android 15 (API 35) y Android 13 (API 33) | Pruebas instrumentadas y validación manual de T08 y T09 en Android 15; 89 pruebas instrumentadas y validación manual de T20, T21, T11, T22, T13, T15, T23, T17, T24, T25 y T26 en Android 13 por ADB inalámbrico; queda la prueba del permiso de Android 17 |
 | PawnIO | 2.2.0.0, en ejecución | Ya instalado por Remote System Monitor Server; LHM 0.9.6 lo usa para sensores de bajo nivel |
 | Inno Setup | 6.7.3 | Instalado en `%LOCALAPPDATA%\Programs\Inno Setup 6` para construir el instalador; decisión en ADR-0003 |
 
@@ -86,7 +86,7 @@ Push-Location .\src\android
 Pop-Location
 ```
 
-En el PC de desarrollo pasan 264 pruebas .NET y 200 pruebas JVM de Android. Las 85 pruebas instrumentadas
+En el PC de desarrollo pasan 264 pruebas .NET y 208 pruebas JVM de Android. Las 89 pruebas instrumentadas
 actuales pasaron en un móvil Android 13 (API 33) por ADB inalámbrico; el panel de T20 y la monitorización de
 T21, el historial de T11, el informe de T22, las alertas locales de T13 y T15 se validaron manualmente en ese
 móvil. T23 está implementado y validado manualmente. T16 está implementado y validado manualmente. T17 está
@@ -161,7 +161,8 @@ almacenamiento, tres tarjetas estáticas con iconos 3D y sin barra de actualizac
 [android-app.md](android-app.md) y los iconos en [iconos/](iconos/README.md).
 
 La app declara `CAMERA`, `ACCESS_LOCAL_NETWORK`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`,
-`FOREGROUND_SERVICE_SPECIAL_USE`, `RECEIVE_BOOT_COMPLETED` y `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`; el
+`FOREGROUND_SERVICE_SPECIAL_USE`, `FOREGROUND_SERVICE_DATA_SYNC`, `RECEIVE_BOOT_COMPLETED` y
+`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`; el
 permiso de red local se solicita en tiempo de ejecución en Android 17, el de notificaciones desde Ajustes en
 Android 13 o superior y la exención de batería solo cuando el usuario pulsa `Permitir en segundo plano`.
 El APK de desarrollo se genera con:
@@ -174,14 +175,15 @@ Pop-Location
 
 El archivo queda en `src/android/app/build/outputs/apk/debug/app-debug.apk`. La dirección y el puerto del PC
 se guardan del QR; la app no los sustituye automáticamente con mDNS si cambia la IP. La validación manual de
-T08 y T09 se completó en un móvil real (Android 15); las 85 pruebas instrumentadas pasaron en Android 13, el
+T08 y T09 se completó en un móvil real (Android 15); las 89 pruebas instrumentadas pasaron en Android 13, el
 panel de T20 y la monitorización de T21, y el historial de T11 se validaron manualmente en ese móvil; el
 informe de T22 y las alertas locales de T13 también se validaron manualmente en ese móvil; T15 y T23 están
 implementados y validados manualmente. El motor de limpieza del PC (T16) está implementado y validado
 manualmente; la limpieza Android (T17) está implementada y validada manualmente, y la prueba del permiso de
 red local de Android 17 sigue pendiente. El instalador de Windows (T18) está implementado y validado
 manualmente el 22 de diciembre de 2026. El rediseño del panel Android (T24) está implementado y validado
-manualmente el 22 de diciembre de 2026.
+manualmente el 22 de diciembre de 2026. La recuperación de la vigilancia de T25 y las transferencias en
+segundo plano de T26 se validaron manualmente el 22 de diciembre de 2026.
 
 ## Notas
 

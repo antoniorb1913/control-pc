@@ -4,7 +4,9 @@ package io.github.antoniorb1913.controlpc.ui
 
 import io.github.antoniorb1913.controlpc.files.DownloadTask
 import io.github.antoniorb1913.controlpc.files.DownloadTaskStatus
+import io.github.antoniorb1913.controlpc.files.FileTransferDirection
 import io.github.antoniorb1913.controlpc.files.FilesUiState
+import io.github.antoniorb1913.controlpc.files.TransferForegroundContent
 import io.github.antoniorb1913.controlpc.files.UploadTask
 import io.github.antoniorb1913.controlpc.files.UploadTaskStatus
 import kotlin.math.roundToInt
@@ -53,6 +55,21 @@ internal fun FilesUiState.primaryActiveTransfer(): ActiveTransfer? {
 }
 
 internal fun FilesUiState.queuedUploadCount(): Int = uploads.count { task -> task.status == UploadTaskStatus.Queued }
+
+internal fun FilesUiState.transferForegroundContent(): TransferForegroundContent? {
+    val active = primaryActiveTransfer() ?: return null
+    return TransferForegroundContent(
+        taskKey = active.stableKey(),
+        direction =
+            when (active) {
+                is ActiveTransfer.Upload -> FileTransferDirection.Upload
+                is ActiveTransfer.Download -> FileTransferDirection.Download
+            },
+        displayName = active.displayName,
+        progressPercent = active.progressPercentOrNull(),
+        queuedUploadCount = if (active is ActiveTransfer.Upload) queuedUploadCount() else 0,
+    )
+}
 
 internal fun ActiveTransfer.progressFractionOrNull(): Float? =
     when (this) {

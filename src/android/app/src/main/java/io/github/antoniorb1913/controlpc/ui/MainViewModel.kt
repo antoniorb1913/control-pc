@@ -20,6 +20,8 @@ import io.github.antoniorb1913.controlpc.files.AndroidTransferQueueStore
 import io.github.antoniorb1913.controlpc.files.FilesController
 import io.github.antoniorb1913.controlpc.files.FilesUiState
 import io.github.antoniorb1913.controlpc.files.HttpFilesApi
+import io.github.antoniorb1913.controlpc.files.TransferBackgroundSession
+import io.github.antoniorb1913.controlpc.files.TransferForegroundService
 import io.github.antoniorb1913.controlpc.files.TransfersAction
 import io.github.antoniorb1913.controlpc.history.AndroidHistoryReportFileStore
 import io.github.antoniorb1913.controlpc.history.CachingHistoryRepository
@@ -52,6 +54,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -123,6 +126,12 @@ internal class MainViewModel(
             fileStore = AndroidTransferFileStore(application),
             queueStore = AndroidTransferQueueStore(application),
         )
+    private val transferForegroundNotifier =
+        TransferForegroundNotifier(
+            publishContent = TransferBackgroundSession::publish,
+            startService = { TransferForegroundService.start(appContext) },
+            stopService = { TransferForegroundService.stop(appContext) },
+        )
     private val cleanupController =
         CleanupController(
             scope = viewModelScope,
@@ -168,6 +177,7 @@ internal class MainViewModel(
         filesController.setNetworkAvailable(LocalNetworkPermission.isGranted(appContext))
         cleanupController.setNetworkAvailable(LocalNetworkPermission.isGranted(appContext))
         alertWatchObserver = alertWatchStore.observeUiChanges { refreshAlertWatchState() }
+        observeTransferForeground()
         monitoringController.load()
         viewModelScope.launch {
             val record =
@@ -375,6 +385,31 @@ internal class MainViewModel(
         cleanupController.handle(action)
     }
 
+    private fun observeTransferForeground() {
+        viewModelScope.launch {
+            filesState.collect { state -> transferForegroundNotifier.onState(state) }
+        }
+        viewModelScope.launch {
+            TransferBackgroundSession.cancelRequests.collect {
+                cancelActiveTransferFromNotification()
+            }
+        }
+    }
+
+    private fun cancelActiveTransferFromNotification() {
+        when (val active = filesState.value.primaryActiveTransfer()) {
+            is ActiveTransfer.Upload -> {
+                filesController.handle(TransfersAction.RemoveUpload(active.task.id))
+            }
+
+            is ActiveTransfer.Download -> {
+                filesController.handle(TransfersAction.DismissDownload(active.task.id))
+            }
+
+            null -> transferForegroundNotifier.stop()
+        }
+    }
+
     fun generateHistoryReport(request: HistoryReportRequest) {
         historyReportController.generate(_uiState.value.pairing, request)
     }
@@ -386,6 +421,7 @@ internal class MainViewModel(
     override fun onCleared() {
         alertWatchObserver?.close()
         alertWatchObserver = null
+        transferForegroundNotifier.stop()
         telemetryController.stop(clearConnectionState = false)
         discoveryController.stop()
     }
