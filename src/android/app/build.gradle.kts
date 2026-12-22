@@ -10,6 +10,10 @@ plugins {
     alias(libs.plugins.detekt)
 }
 
+dependencyLocking {
+    lockAllConfigurations()
+}
+
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(files(rootProject.file("config/detekt/detekt.yml")))
@@ -65,6 +69,8 @@ android {
     lint {
         abortOnError = true
         warningsAsErrors = true
+        // Las versiones están fijadas y se actualizan de forma revisada; no depender de MavenCentral para poder compilar.
+        disable += "NewerVersionAvailable"
     }
 }
 

@@ -35,6 +35,9 @@ El servicio de sensores usa LibreHardwareMonitor y PawnIO. Los móviles se empar
 - [Tareas](docs/tareas.md)
 - [Historial de tareas confirmadas](docs/HISTORIAL.md)
 - [Entorno de desarrollo](docs/entorno.md)
+- [Arquitectura](docs/architecture.md)
+- [Seguridad](docs/security.md)
+- [Avisos de terceros](THIRD_PARTY_NOTICES.md)
 - [Validación de sensores](docs/validacion-sensores.md)
 - [Servicio de sensores e IPC](docs/servicio-sensores.md)
 - [API local y emparejamiento](docs/api-emparejamiento.md)
@@ -88,6 +91,10 @@ Push-Location .\src\android
     :app:assembleDebug :app:assembleDebugAndroidTest
 Pop-Location
 ```
+
+Las versiones transitivas están fijadas en los `packages.lock.json` de cada proyecto .NET y en
+`src/android/app/gradle.lockfile`; la CI restaura .NET con `--locked-mode`. Las versiones se actualizan de
+forma revisada, por lo que el lint de Android no trata «hay una versión más nueva disponible» como error.
 
 En el PC de desarrollo pasan las 264 pruebas .NET y las 196 pruebas JVM de Android. Las 83 pruebas
 instrumentadas de Android pasaron en un móvil Android 13 (API 33) por ADB inalámbrico; las validaciones

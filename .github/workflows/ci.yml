@@ -30,7 +30,7 @@ jobs:
           global-json-file: global.json
 
       - name: Restaurar dependencias
-        run: dotnet restore src/pc/ControlPc.sln
+        run: dotnet restore src/pc/ControlPc.sln --locked-mode
 
       - name: Comprobar formato
         run: dotnet format src/pc/ControlPc.sln --verify-no-changes --no-restore

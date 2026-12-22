@@ -392,7 +392,7 @@
 4. **Cómo comprobar que funciona:** Con la toolchain cargada en Android pasan `:app:ktlintCheck`, `:app:detekt`, `:app:lintDebug`, `:app:testDebugUnitTest`, `:app:assembleDebug` y `:app:assembleDebugAndroidTest`; en local pasan 196 pruebas JVM en 40 suites y 83 instrumentadas en 14 suites en el móvil Android 13 (API 33) por ADB inalámbrico. En la app: el panel muestra los tres iconos del resumen, la barra más estrecha y las tarjetas más altas; el pop-up de una transferencia activa ofrece **Ocultar** y **Cancelar**, y al ocultarlo la tarjeta local usa **Cancelar**; en Monitorización, tras **Editar**, se puede arrastrar un gráfico desde cualquier punto y el asa inferior derecha sigue cambiando el tamaño. Se instaló con `install -r` conservando el emparejamiento. El usuario respondió «ahora mejor perfecto, todo ok» el 2026-12-22 y confirmó la tarea.
 5. **Fecha de creación:** 2026-12-22
 
-## T18 — Instalador Windows · PR pendiente
+## T18 — Instalador Windows · PR #23
 
 1. **Nombre:** Instalador Windows
 2. **¿Qué hace y por qué?:** Publica el agente, el servicio de sensores y el ayudante de limpieza como
@@ -423,4 +423,32 @@
    confirmó el 2026-12-22. Al desinstalar desaparecen servicios, reglas, accesos directos y archivos y se
    conservan el certificado y los datos de `%LOCALAPPDATA%\ControlPc\Agent`. Se probó instalación,
    desinstalación y reinstalación.
+5. **Fecha de creación:** 2026-12-22
+
+## T19 — Endurecimiento y release interna · PR pendiente
+
+1. **Nombre:** Endurecimiento y release interna
+2. **¿Qué hace y por qué?:** Reúne la revisión final de seguridad y rendimiento, la documentación de
+   arquitectura y seguridad, los avisos de terceros y el bloqueo de dependencias. Añade los lockfiles de
+   NuGet y Gradle, adapta la CI para restaurar .NET en modo bloqueado y hace determinista el lint de Android
+   para las versiones ya fijadas. Deja el repositorio documentado y con las pruebas finales ejecutadas sobre
+   el estado en que T18 ya está fusionada (PR #23).
+3. **Dónde verlo (archivo y líneas):**
+   - Documentación: `docs/architecture.md` (1–234), `docs/security.md` (1–255),
+     `THIRD_PARTY_NOTICES.md` (1–115), `docs/tareas.md` (línea 25) y `README.md` (líneas 38–40 y 95–99).
+   - Bloqueo de dependencias: `Directory.Build.props` (línea 10), `.github/workflows/ci.yml` (línea 33),
+     `src/android/app/build.gradle.kts` (líneas 13–15 y 69–74), los `packages.lock.json` de los proyectos
+     .NET, `src/android/app/gradle.lockfile` y `src/android/settings-gradle.lockfile`.
+   - Revisión y estado: `docs/security.md` (secciones 5–9), `docs/HISTORIAL.md` (entrada T18, PR #23) y
+     `docs/tareas.md` (estado de T19).
+4. **Cómo comprobar que funciona:** Con la toolchain cargada, `dotnet restore .\src\pc\ControlPc.sln --locked-mode`,
+   `dotnet format .\src\pc\ControlPc.sln --verify-no-changes --no-restore`,
+   `dotnet build .\src\pc\ControlPc.sln -c Release --no-restore --warnaserror` y
+   `dotnet test .\src\pc\ControlPc.sln -c Release --no-build --no-restore` deben pasar; el 2026-12-22 pasan
+   264 pruebas .NET (12 de Core, 12 de SensorProbe, 50 de SensorService y 190 de DesktopAgent), con formato
+   correcto y cero avisos. En Android, `:app:ktlintCheck`, `:app:detekt`, `:app:lintDebug`,
+   `:app:testDebugUnitTest`, `:app:assembleDebug` y `:app:assembleDebugAndroidTest` pasan con los lockfiles;
+   196 pruebas JVM en 40 suites. Los enlaces relativos de los 27 archivos Markdown son válidos. El README
+   enlaza arquitectura, seguridad y avisos de terceros, y `docs/tareas.md` marca T19 como confirmada. El
+   usuario confirmó la tarea el 2026-12-22.
 5. **Fecha de creación:** 2026-12-22
