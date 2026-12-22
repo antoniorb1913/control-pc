@@ -452,3 +452,32 @@
    enlaza arquitectura, seguridad y avisos de terceros, y `docs/tareas.md` marca T19 como confirmada. El
    usuario confirmó la tarea el 2026-12-22.
 5. **Fecha de creación:** 2026-12-22
+
+## T25 — Vigilancia tras reinicio y batería · PR pendiente
+
+1. **Nombre:** Vigilancia tras reinicio y batería
+2. **¿Qué hace y por qué?:** Mantiene el Modo vigilancia al reiniciar el móvil o actualizar la app: un receptor
+   de `BOOT_COMPLETED` y `MY_PACKAGE_REPLACED` relanza el servicio solo si la preferencia `enabled` sigue
+   activa. Añade en Ajustes una guía con el estado de la exención de batería, un botón que abre el diálogo del
+   sistema para pedirla y un recordatorio del autoarranque del fabricante. No cambia el resto de alertas ni
+   añade red externa.
+3. **Dónde verlo (archivo y líneas):**
+   - Receptor y política: `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/alerts/AlertWatchBootReceiver.kt`
+     (líneas 1–19) y `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/alerts/AlertWatchRestartPolicy.kt`
+     (líneas 1–15).
+   - Batería: `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/alerts/BatteryOptimizationAccess.kt`
+     (líneas 1–22), `ui/MainViewModel.kt` (líneas 79 y 224), `ui/ControlPcApp.kt` (líneas 183 y 484–490) y
+     `ui/ControlPcUiState.kt` (línea 42).
+   - Ajustes y manifiesto: `ui/SettingsScreen.kt` (líneas 40, 83, 110 y 211–236),
+     `src/android/app/src/main/res/values/strings_t13.xml` (líneas 11–14) y
+     `src/android/app/src/main/AndroidManifest.xml` (líneas 10–11 y 42–49).
+   - Pruebas: `src/android/app/src/test/java/io/github/antoniorb1913/controlpc/alerts/AlertWatchRestartPolicyTest.kt`
+     (líneas 1–29) y `src/android/app/src/androidTest/java/io/github/antoniorb1913/controlpc/ui/SettingsScreenTest.kt`
+     (líneas 171–233).
+4. **Cómo comprobar que funciona:** En `Ajustes` → `Alertas locales`, con el modo activado, aparece la guía y
+   el botón `Permitir en segundo plano`; el botón abre el diálogo del sistema. Tras conceder la exención, se
+   reinició el móvil y se desbloqueó sin abrir MonitorPro: el servicio y la notificación
+   `Vigilando alertas del PC.` volvieron solos. Pasan `ktlintCheck`, `detekt`, `lintDebug`,
+   `testDebugUnitTest` (200 pruebas JVM en 41 suites), `assembleDebug` y `assembleDebugAndroidTest`; pasan 85
+   pruebas instrumentadas en 14 suites en Android 13 (API 33). El usuario confirmó la tarea el 2026-12-22.
+5. **Fecha de creación:** 2026-12-22

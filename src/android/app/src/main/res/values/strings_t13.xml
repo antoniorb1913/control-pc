@@ -8,6 +8,10 @@
     <string name="settings_alerts_monitor_required">Este móvil no tiene permiso de monitorización. Vuelve a emparejarlo con ese permiso.</string>
     <string name="settings_alerts_local_network_required">Concede el permiso de red local para vigilar el PC.</string>
     <string name="settings_alerts_allow_notifications">Permitir notificaciones</string>
+    <string name="settings_alerts_allow_background">Permitir en segundo plano</string>
+    <string name="settings_alerts_background_guidance">Para que la vigilancia siga activa después de reiniciar, permite que MonitorPro funcione en segundo plano.</string>
+    <string name="settings_alerts_background_allowed">Ejecución en segundo plano permitida.</string>
+    <string name="settings_alerts_background_manufacturer_hint">Si tu móvil lo pide, activa también el autoarranque en Ajustes de Android.</string>
     <string name="settings_alerts_error_pairing">No hay ningún PC vinculado. Vuelve a emparejar el móvil.</string>
     <string name="settings_alerts_error_monitor">El PC no concedió permiso de monitorización. Vuelve a emparejarte con ese permiso.</string>
     <string name="settings_alerts_error_notifications">Activa las notificaciones de la app para usar el modo vigilancia.</string>
