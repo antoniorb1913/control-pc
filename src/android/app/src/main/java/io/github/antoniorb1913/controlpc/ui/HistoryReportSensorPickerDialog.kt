@@ -1,6 +1,9 @@
+@file:Suppress("MagicNumber")
+
 package io.github.antoniorb1913.controlpc.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,12 +14,12 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -36,6 +40,7 @@ import io.github.antoniorb1913.controlpc.history.HISTORY_REPORT_MAX_SENSORS
 import io.github.antoniorb1913.controlpc.monitoring.SensorTreeGroup
 import io.github.antoniorb1913.controlpc.monitoring.buildSensorTree
 import io.github.antoniorb1913.controlpc.protocol.v1.SensorDescriptor
+import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
 import java.util.Locale
 
 @Composable
@@ -58,10 +63,11 @@ internal fun HistoryReportSensorPickerDialog(
         onDismissRequest = onDone,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        Surface(
-            modifier = Modifier.fillMaxSize().testTag("report-sensor-picker"),
-            color = MaterialTheme.colorScheme.background,
-        ) {
+        Box(modifier = Modifier.fillMaxSize().testTag("report-sensor-picker")) {
+            InteriorBackdrop(
+                accent = ControlPcColors.MonitorAccent,
+                modifier = Modifier.fillMaxSize(),
+            )
             Column(
                 modifier =
                     Modifier
@@ -142,12 +148,13 @@ private fun HistoryReportSensorPickerHeader(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        TextButton(
+        InteriorTextButton(
+            text = stringResource(R.string.report_sensor_picker_done),
             onClick = onDone,
+            accent = ControlPcColors.MonitorAccent,
+            compact = true,
             modifier = Modifier.testTag("report-sensor-done"),
-        ) {
-            Text(stringResource(R.string.report_sensor_picker_done))
-        }
+        )
     }
     if (selectedCount >= HISTORY_REPORT_MAX_SENSORS) {
         Text(
@@ -167,6 +174,8 @@ private fun HistoryReportSensorPickerHeader(
         modifier = Modifier.fillMaxWidth().testTag("report-sensor-search"),
         label = { Text(stringResource(R.string.monitoring_sensor_search)) },
         singleLine = true,
+        shape = RoundedCornerShape(14.dp),
+        colors = interiorTextFieldColors(ControlPcColors.MonitorAccent),
     )
 }
 
@@ -257,7 +266,7 @@ private fun HistoryReportSensorGroupRow(
         Text(
             text = if (expanded) "▾" else "▸",
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
+            color = ControlPcColors.MonitorAccent,
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
@@ -291,6 +300,12 @@ private fun HistoryReportSensorOptionRow(
             checked = selected,
             onCheckedChange = { onClick() },
             enabled = enabled,
+            colors =
+                CheckboxDefaults.colors(
+                    checkedColor = ControlPcColors.MonitorAccent,
+                    checkmarkColor = Color(0xFF03131F),
+                    uncheckedColor = ControlPcColors.TextSecondary,
+                ),
         )
         Text(
             text = sensor.name.ifBlank { sensor.id },

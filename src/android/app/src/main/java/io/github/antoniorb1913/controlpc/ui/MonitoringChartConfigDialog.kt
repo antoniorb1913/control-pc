@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -23,6 +21,7 @@ import io.github.antoniorb1913.controlpc.monitoring.SensorHistorySample
 import io.github.antoniorb1913.controlpc.monitoring.isValidMonitoringChart
 import io.github.antoniorb1913.controlpc.monitoring.resolveMonitoringRange
 import io.github.antoniorb1913.controlpc.protocol.v1.SensorDescriptor
+import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
 import java.util.Locale
 
 @Composable
@@ -78,12 +77,18 @@ private fun MonitoringChartActions(
     onDismiss: () -> Unit,
     onSave: (MonitoringChart) -> Unit,
 ) {
-    TextButton(onClick = onDismiss) {
-        Text(stringResource(R.string.cancel))
-    }
-    TextButton(onClick = { form.buildUpdatedChart()?.let(onSave) }) {
-        Text(stringResource(R.string.monitoring_chart_save))
-    }
+    InteriorTextButton(
+        text = stringResource(R.string.cancel),
+        onClick = onDismiss,
+        accent = ControlPcColors.TextSecondary,
+        compact = true,
+    )
+    InteriorTextButton(
+        text = stringResource(R.string.monitoring_chart_save),
+        onClick = { form.buildUpdatedChart()?.let(onSave) },
+        accent = ControlPcColors.MonitorAccent,
+        compact = true,
+    )
 }
 
 @Composable

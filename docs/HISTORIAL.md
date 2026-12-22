@@ -365,3 +365,29 @@
    - Documentación: `docs/limpieza-android.md` (1–116), `docs/android-app.md` (1–458), `docs/tareas.md` (línea 23), además de `README.md`, `AGENTS.md`, `docs/entorno.md`, `docs/archivos-android.md`, `docs/alertas-android.md` y `docs/limpieza-pc.md`.
 4. **Cómo comprobar que funciona:** Con la toolchain cargada, en Android pasan `:app:ktlintCheck`, `:app:detekt`, `:app:lintDebug`, `:app:testDebugUnitTest`, `:app:assembleDebug` y `:app:assembleDebugAndroidTest`; en local pasan 198 pruebas JVM en 40 suites y 82 instrumentadas en 14 suites en el móvil Android 13 (API 33) por ADB inalámbrico. T17 no modifica el PC. La app se instaló con `install -r` y el emparejamiento existente se conservó; con la vinculación anterior, sin permiso `cleanup`, se comprobó que la tarjeta mostraba `Sin permiso` y la pantalla `Falta el permiso de limpieza`. Las pruebas automáticas usan respuestas simuladas y no borran archivos. El usuario respondió «todo ok» el 2026-12-21 y confirmó la tarea.
 5. **Fecha de creación:** 2026-12-21
+
+## T24 — Rediseño visual del panel Android · PR pendiente
+
+1. **Nombre:** Rediseño visual del panel Android
+2. **¿Qué hace y por qué?:** Adopta el diseño visual de referencia en MonitorPro: cabecera de marca con indicador
+   de conexión y botón de Ajustes circular, resumen real de salud con CPU, RAM y almacenamiento, tres tarjetas
+   estáticas con iconos 3D propios, modo inmersivo y la identidad MonitorPro con icono adaptativo. La tarjeta del
+   panel deja de mostrar el resumen dinámico de transferencias y limpieza; esos estados siguen en sus pantallas.
+   Extiende después el sistema de cristal líquido a los interiores de Monitorización, Transferencia, Limpieza,
+   Ajustes y Conexión, con una barra lateral persistente en Transferencia, iconos de resumen dibujados con Compose
+   Canvas y botones de acción con el mismo tratamiento visual. En la revisión final se añaden: la barra de resumen
+   más baja con el anillo, los iconos y los textos ajustados, y las tarjetas más altas; el pop-up de transferencia
+   con **Ocultar** y **Cancelar**, y las tarjetas locales con **Cancelar** en lugar de **Quitar**; y el arrastre de
+   cada gráfico desde cualquier punto de su superficie en modo edición, manteniendo el redimensionado desde el asa
+   inferior derecha y sin cambiar el dibujo, los datos ni los colores de los gráficos. El usuario confirmó el
+   resultado final el 22 de diciembre de 2026.
+3. **Dónde verlo (archivo y líneas):**
+   - Panel y sistema visual: `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/DashboardScreen.kt` (1–250), `DashboardHeader.kt` (1–288), `DashboardCards.kt` (1–929), `DashboardSummaryCard.kt` (1–426), `DashboardSummaryArtwork.kt` (1–363; iconos en 23, 101 y 157), `DashboardHealthBlock.kt` (1–250), `DashboardIllustrations.kt` (1–154), `DashboardArtwork.kt` (1–249) e `InteriorGlass.kt` (1–426).
+   - Transferencias: `TransfersScreen.kt` (1–653), `TransfersProgress.kt` (1–224; acciones con **Ocultar** y **Cancelar** en 109–224), `TransfersComponents.kt` (1–542), `TransfersHomeContent.kt` (1–166), `TransfersBrowserContent.kt` (1–590), `TransfersDetailContent.kt` (1–326) y `res/values/strings_t15.xml`.
+   - Monitorización: `MonitoringScreen.kt` (1–572), `MonitoringPresentation.kt` (1–380), `MonitoringChartInteraction.kt` (1–422; superficie de arrastre en 279–326), `MonitoringFreeChartBoard.kt` (1–316) y el resto de pantallas y diálogos interiores de `ui/Monitoring*.kt`.
+   - Limpieza, Ajustes y conexión: `CleanupScreen.kt` (1–855), `SettingsScreen.kt` (1–277), `ControlPcHome.kt` (1–388) y `res/values/strings_t17.xml`; también los recursos e interiores comunes de `ui/Dashboard*.kt`, `ui/Transfers*.kt` y `ui/Monitoring*.kt`.
+   - Identidad y recursos: `docs/iconos/` (originales de 1024 px), `src/android/app/src/main/res/drawable-nodpi/` (iconos e ilustraciones), `res/mipmap-anydpi/ic_launcher.xml`, `res/mipmap-*/` (icono adaptativo), `res/values/strings.xml` y `res/values/strings_t17.xml`.
+   - Pruebas: `src/android/app/src/androidTest/java/io/github/antoniorb1913/controlpc/ui/DashboardScreenTest.kt` (1–203), `MonitoringScreenTest.kt` (1–770), `TransfersScreenTest.kt` (1–815), `src/android/app/src/androidTest/java/io/github/antoniorb1913/controlpc/MainActivityTest.kt` (1–32) y el resto de la suite instrumentada (83 pruebas en 14 suites); en JVM pasan 196 pruebas en 40 suites.
+   - Documentación: `docs/android-app.md` (1–569), `docs/archivos-android.md` (1–209), `docs/iconos/README.md` (1–54), `docs/entorno.md` (1–185), `docs/tareas.md` (línea 30) y los enlaces actualizados en `README.md`, `AGENTS.md`, `docs/alertas-android.md` y `docs/limpieza-android.md`.
+4. **Cómo comprobar que funciona:** Con la toolchain cargada en Android pasan `:app:ktlintCheck`, `:app:detekt`, `:app:lintDebug`, `:app:testDebugUnitTest`, `:app:assembleDebug` y `:app:assembleDebugAndroidTest`; en local pasan 196 pruebas JVM en 40 suites y 83 instrumentadas en 14 suites en el móvil Android 13 (API 33) por ADB inalámbrico. En la app: el panel muestra los tres iconos del resumen, la barra más estrecha y las tarjetas más altas; el pop-up de una transferencia activa ofrece **Ocultar** y **Cancelar**, y al ocultarlo la tarjeta local usa **Cancelar**; en Monitorización, tras **Editar**, se puede arrastrar un gráfico desde cualquier punto y el asa inferior derecha sigue cambiando el tamaño. Se instaló con `install -r` conservando el emparejamiento. El usuario respondió «ahora mejor perfecto, todo ok» el 2026-12-22 y confirmó la tarea.
+5. **Fecha de creación:** 2026-12-22

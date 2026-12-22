@@ -71,18 +71,18 @@ Toda la tarjeta abre la pantalla de Limpieza, donde se explica el error y se pue
   de errores HTTP. La respuesta de ejecución debe contener exactamente las categorías solicitadas.
 - `cleanup/CleanupUiState.kt` y `cleanup/CleanupController.kt`: estados, selección, cancelación de trabajos y
   protección frente a respuestas de una vinculación anterior.
-- `ui/CleanupDashboardContent.kt`, `ui/CleanupScreen.kt` y `ui/CleanupFormatting.kt`: tarjeta, pantalla,
-  diálogos y textos. `ui/DashboardCards.kt`, `ui/DashboardScreen.kt`, `ui/ControlPcApp.kt` y
-  `ui/MainViewModel.kt` conectan la tarjeta, la navegación y el controlador.
-- `res/values/strings_t17.xml`: textos en español de la tarjeta y la pantalla.
+- `ui/CleanupScreen.kt` y `ui/CleanupFormatting.kt`: pantalla, diálogos y textos. `ui/DashboardCards.kt`,
+  `ui/DashboardScreen.kt`, `ui/ControlPcApp.kt` y `ui/MainViewModel.kt` conectan la navegación y el
+  controlador. T24 retiró `ui/CleanupDashboardContent.kt` y el tamaño de la limpieza en la tarjeta del panel.
+- `res/values/strings_t17.xml`: textos en español de la pantalla.
 
 El cliente no registra tokens ni contenido de archivos. Las rutas de la API y el significado de cada error
 están en [limpieza-pc.md](limpieza-pc.md).
 
 ## Pruebas
 
-T17 añade 11 pruebas JVM y 12 instrumentadas. En el PC de desarrollo pasan 198 pruebas JVM en 40 suites y
-82 pruebas instrumentadas en 14 suites en el móvil Android 13 (API 33) por ADB inalámbrico:
+T17 añade 11 pruebas JVM y 12 instrumentadas. En el PC de desarrollo pasan 196 pruebas JVM en 40 suites y
+83 pruebas instrumentadas en 14 suites en el móvil Android 13 (API 33) por ADB inalámbrico:
 
 - `HttpCleanupApiTest` (4): vista previa con TLS fijado, ejecución y cuerpo enviado, errores HTTP, permiso
   denegado y respuestas no válidas.
@@ -90,7 +90,8 @@ T17 añade 11 pruebas JVM y 12 instrumentadas. En el PC de desarrollo pasan 198 
   ejecución y refresco posterior, error de ejecución, error de vista previa y cambio de emparejamiento.
 - `CleanupScreenTest` (10): tarjeta de resumen, categorías y selección, confirmación, estados de carga, vacío,
   permiso, red y error, ejecución bloqueante, resultado y error de confirmación caducada.
-- `DashboardScreenTest` añade 2 pruebas para el tamaño de la tarjeta y el estado sin permiso.
+- Las 2 pruebas que `DashboardScreenTest` añadió para el tamaño de la tarjeta del panel y el estado sin
+  permiso se retiraron en T24; las pruebas de la tarjeta nueva están en [android-app.md](android-app.md).
 
 Con la toolchain cargada se ejecutan las comprobaciones automáticas:
 

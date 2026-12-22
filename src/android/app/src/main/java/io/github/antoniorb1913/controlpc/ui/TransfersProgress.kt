@@ -3,7 +3,6 @@
 package io.github.antoniorb1913.controlpc.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +18,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -112,6 +110,7 @@ internal fun TransfersProgressOverlay(
     active: ActiveTransfer,
     queuedUploadCount: Int,
     onHide: () -> Unit,
+    onCancel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BackHandler(onBack = onHide)
@@ -136,6 +135,7 @@ internal fun TransfersProgressOverlay(
             active = active,
             queuedUploadCount = queuedUploadCount,
             onHide = onHide,
+            onCancel = onCancel,
         )
     }
 }
@@ -145,11 +145,12 @@ private fun TransfersProgressPopup(
     active: ActiveTransfer,
     queuedUploadCount: Int,
     onHide: () -> Unit,
+    onCancel: () -> Unit,
 ) {
     val accent =
         when (active) {
-            is ActiveTransfer.Upload -> ControlPcColors.Teal
-            is ActiveTransfer.Download -> ControlPcColors.Cyan
+            is ActiveTransfer.Upload -> ControlPcColors.TransferAccent
+            is ActiveTransfer.Download -> ControlPcColors.DashboardBlue
         }
     Card(
         modifier =
@@ -157,11 +158,13 @@ private fun TransfersProgressPopup(
                 .padding(horizontal = 24.dp)
                 .widthIn(max = 380.dp)
                 .fillMaxWidth()
-                .testTag("transfers-progress-popup"),
+                .testTag("transfers-progress-popup")
+                .interiorGlassPanel(
+                    accent = accent,
+                    cornerRadius = 26.dp,
+                ),
         shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(containerColor = ControlPcColors.SurfaceHigh),
-        elevation = CardDefaults.cardElevation(defaultElevation = 12.dp),
-        border = BorderStroke(1.dp, ControlPcColors.Border),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(22.dp),
@@ -187,18 +190,34 @@ private fun TransfersProgressPopup(
                 queuedUploadCount = queuedUploadCount,
                 modifier = Modifier.fillMaxWidth(),
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                TextButton(
-                    onClick = onHide,
-                    modifier = Modifier.testTag("transfers-progress-hide"),
-                ) {
-                    Text(stringResource(R.string.transfers_progress_hide))
-                }
-            }
+            TransfersProgressActions(onHide = onHide, onCancel = onCancel)
         }
+    }
+}
+
+@Composable
+private fun TransfersProgressActions(
+    onHide: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+    ) {
+        InteriorTextButton(
+            text = stringResource(R.string.transfers_progress_hide),
+            onClick = onHide,
+            accent = ControlPcColors.TransferAccent,
+            compact = true,
+            modifier = Modifier.testTag("transfers-progress-hide"),
+        )
+        InteriorTextButton(
+            text = stringResource(R.string.transfers_action_cancel),
+            onClick = onCancel,
+            accent = ControlPcColors.Error,
+            compact = true,
+            modifier = Modifier.testTag("transfers-progress-cancel"),
+        )
     }
 }
 

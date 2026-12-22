@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,6 +24,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.antoniorb1913.controlpc.R
+import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
 import kotlin.math.roundToInt
 
 @Composable
@@ -43,12 +43,18 @@ internal fun MonitoringColorPickerDialog(
         title = stringResource(R.string.monitoring_color_picker_title),
         onDismiss = onDismiss,
         actions = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
-            }
-            TextButton(onClick = { onAccept(colorArgb) }) {
-                Text(stringResource(R.string.monitoring_color_accept))
-            }
+            InteriorTextButton(
+                text = stringResource(R.string.cancel),
+                onClick = onDismiss,
+                accent = ControlPcColors.TextSecondary,
+                compact = true,
+            )
+            InteriorTextButton(
+                text = stringResource(R.string.monitoring_color_accept),
+                onClick = { onAccept(colorArgb) },
+                accent = ControlPcColors.MonitorAccent,
+                compact = true,
+            )
         },
     ) {
         Box(

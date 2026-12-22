@@ -129,8 +129,6 @@ private fun PairedNavigation(
         PairedDestination.Dashboard -> {
             PairedDashboardDestination(
                 state = state,
-                filesState = filesState,
-                cleanupState = cleanupState,
                 viewModel = viewModel,
                 onNavigate = { target -> destinationName = target.name },
                 onRequestLocalNetwork = requestLocalNetwork,
@@ -217,35 +215,13 @@ private fun PairedHistoryDestination(
 @Composable
 private fun PairedDashboardDestination(
     state: ControlPcUiState,
-    filesState: FilesUiState,
-    cleanupState: CleanupUiState,
     viewModel: MainViewModel,
     onNavigate: (PairedDestination) -> Unit,
     onRequestLocalNetwork: () -> Unit,
     onOpenAppSettings: () -> Unit,
 ) {
-    LaunchedEffect(filesState.hasFilesPermission, filesState.networkAvailable) {
-        if (filesState.hasFilesPermission &&
-            filesState.networkAvailable &&
-            !filesState.recent.loaded
-        ) {
-            viewModel.onTransfersAction(TransfersAction.RefreshRecent)
-        }
-    }
-    LaunchedEffect(
-        cleanupState.hasCleanupPermission,
-        cleanupState.networkAvailable,
-        state.pairing?.deviceId,
-    ) {
-        if (shouldLoadCleanup(cleanupState)) {
-            viewModel.onCleanupAction(CleanupAction.Refresh)
-        }
-    }
-
     DashboardScreen(
         state = state,
-        filesState = filesState,
-        cleanupState = cleanupState,
         onOpenMonitoring = { onNavigate(PairedDestination.Monitoring) },
         onOpenTransfers = { onNavigate(PairedDestination.Transfers) },
         onOpenCleanup = { onNavigate(PairedDestination.Cleanup) },
@@ -254,13 +230,6 @@ private fun PairedDashboardDestination(
         onOpenAppSettings = onOpenAppSettings,
         onDismissMessage = viewModel::dismissMessage,
     )
-}
-
-private fun shouldLoadCleanup(cleanupState: CleanupUiState): Boolean {
-    if (!cleanupState.hasCleanupPermission || !cleanupState.networkAvailable) {
-        return false
-    }
-    return !cleanupState.loaded && !cleanupState.loading
 }
 
 @Composable

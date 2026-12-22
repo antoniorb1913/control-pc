@@ -1,4 +1,4 @@
-@file:Suppress("MagicNumber")
+@file:Suppress("LongMethod", "MagicNumber")
 
 package io.github.antoniorb1913.controlpc.ui
 
@@ -15,17 +15,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -63,7 +66,10 @@ internal fun HistoryReportContent(
                 .fillMaxSize()
                 .testTag("report-screen"),
     ) {
-        DashboardBackdrop(Modifier.matchParentSize())
+        InteriorBackdrop(
+            accent = ControlPcColors.MonitorAccent,
+            modifier = Modifier.matchParentSize(),
+        )
         Column(
             modifier =
                 Modifier
@@ -252,7 +258,8 @@ private fun HistoryReportActions(
         Spacer(modifier = Modifier.height(REPORT_FIELD_GAP))
     }
     Spacer(modifier = Modifier.height(REPORT_SECTION_GAP))
-    Button(
+    InteriorPrimaryButton(
+        text = stringResource(R.string.report_generate),
         onClick = {
             onGenerate(
                 HistoryReportRequest(
@@ -268,12 +275,8 @@ private fun HistoryReportActions(
                 .fillMaxWidth()
                 .height(REPORT_PRIMARY_BUTTON_HEIGHT)
                 .testTag("report-generate"),
-    ) {
-        Text(
-            text = stringResource(R.string.report_generate),
-            style = MaterialTheme.typography.titleMedium,
-        )
-    }
+        accent = ControlPcColors.MonitorAccent,
+    )
     HistoryReportStatusMessage(reportState = reportState)
     Spacer(modifier = Modifier.height(REPORT_SECTION_GAP))
 }
@@ -284,15 +287,14 @@ private fun HistoryReportTopBar(onBack: () -> Unit) {
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TextButton(
+        InteriorTextButton(
+            text = stringResource(R.string.back),
             onClick = onBack,
+            accent = ControlPcColors.MonitorAccent,
+            compact = true,
             modifier = Modifier.testTag("report-back"),
-        ) {
-            Text(
-                text = stringResource(R.string.back),
-                style = MaterialTheme.typography.titleMedium,
-            )
-        }
+        )
+        Spacer(modifier = Modifier.width(6.dp))
         Text(
             text = stringResource(R.string.report_title),
             modifier = Modifier.weight(1f),
@@ -324,21 +326,19 @@ private fun HistoryReportSensorsSection(
         maxLines = 3,
         overflow = TextOverflow.Ellipsis,
     )
-    TextButton(
+    InteriorTextButton(
+        text =
+            if (selectedDescriptors.isEmpty()) {
+                stringResource(R.string.report_sensors_choose)
+            } else {
+                stringResource(R.string.report_sensors_choose_count, selectedDescriptors.size)
+            },
         onClick = onChooseSensors,
+        accent = ControlPcColors.MonitorAccent,
         enabled = !generating,
+        compact = true,
         modifier = Modifier.testTag("report-choose-sensors"),
-    ) {
-        Text(
-            text =
-                if (selectedDescriptors.isEmpty()) {
-                    stringResource(R.string.report_sensors_choose)
-                } else {
-                    stringResource(R.string.report_sensors_choose_count, selectedDescriptors.size)
-                },
-            style = MaterialTheme.typography.titleMedium,
-        )
-    }
+    )
 }
 
 @Composable
@@ -389,6 +389,13 @@ private fun HistoryReportPeriodSection(
                 enabled = !generating,
                 modifier = Modifier.testTag("report-period-${range.cacheKey}"),
                 label = { Text(historyReportRangeLabel(range), style = MaterialTheme.typography.titleMedium) },
+                colors =
+                    FilterChipDefaults.filterChipColors(
+                        containerColor = Color(0x330A1628),
+                        labelColor = ControlPcColors.TextSecondary,
+                        selectedContainerColor = ControlPcColors.MonitorAccent.copy(alpha = 0.2f),
+                        selectedLabelColor = ControlPcColors.MonitorAccent,
+                    ),
             )
         }
     }
@@ -454,7 +461,22 @@ private fun HistoryReportDateTimeField(
         OutlinedButton(
             onClick = onClick,
             enabled = enabled,
-            modifier = Modifier.fillMaxWidth().testTag(testTag),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .testTag(testTag)
+                    .interiorGlassPanel(
+                        accent = ControlPcColors.MonitorAccent,
+                        cornerRadius = 14.dp,
+                        elevated = false,
+                    ),
+            shape = RoundedCornerShape(14.dp),
+            border = null,
+            colors =
+                ButtonDefaults.outlinedButtonColors(
+                    contentColor = ControlPcColors.TextPrimary,
+                    disabledContentColor = ControlPcColors.TextSecondary.copy(alpha = 0.5f),
+                ),
             contentPadding =
                 PaddingValues(
                     horizontal = REPORT_DATE_FIELD_HORIZONTAL_PADDING,

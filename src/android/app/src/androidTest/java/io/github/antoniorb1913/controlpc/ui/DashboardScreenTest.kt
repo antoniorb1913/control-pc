@@ -7,22 +7,11 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.antoniorb1913.controlpc.cleanup.CleanupCategory
-import io.github.antoniorb1913.controlpc.cleanup.CleanupPreview
-import io.github.antoniorb1913.controlpc.cleanup.CleanupUiState
 import io.github.antoniorb1913.controlpc.dashboard.DashboardGroup
 import io.github.antoniorb1913.controlpc.dashboard.DashboardMetric
 import io.github.antoniorb1913.controlpc.dashboard.DashboardMetricKind
 import io.github.antoniorb1913.controlpc.dashboard.DashboardMetricState
-import io.github.antoniorb1913.controlpc.files.FileTransferDirection
-import io.github.antoniorb1913.controlpc.files.FileTransferStatus
-import io.github.antoniorb1913.controlpc.files.FilesFailure
-import io.github.antoniorb1913.controlpc.files.FilesFailureKind
-import io.github.antoniorb1913.controlpc.files.FilesUiState
-import io.github.antoniorb1913.controlpc.files.RecentTransfersState
-import io.github.antoniorb1913.controlpc.files.RemoteFileTransfer
-import io.github.antoniorb1913.controlpc.files.UploadTask
-import io.github.antoniorb1913.controlpc.files.UploadTaskStatus
+import io.github.antoniorb1913.controlpc.dashboard.DashboardVolume
 import io.github.antoniorb1913.controlpc.telemetry.TelemetryConnectionState
 import io.github.antoniorb1913.controlpc.ui.theme.ControlPcTheme
 import org.junit.Assert.assertTrue
@@ -36,32 +25,89 @@ class DashboardScreenTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun showsSectionsAndOpensSettings() {
-        var settingsOpened = false
+    fun showsBrandAndAccessibleSections() {
+        setDashboardContent(state = connectedState())
 
-        setDashboardContent(state = connectedState(), onOpenSettings = { settingsOpened = true })
-
-        composeTestRule.onNodeWithText("MONITORIZACIÓN").assertIsDisplayed()
-        composeTestRule.onNodeWithText("TRANSFERENCIA").assertIsDisplayed()
-        composeTestRule.onNodeWithText("LIMPIEZA").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Sin transferencias todavía").assertIsDisplayed()
-        composeTestRule.onNodeWithContentDescription("Ajustes").performClick()
-        composeTestRule.runOnIdle { assertTrue(settingsOpened) }
+        composeTestRule.onNodeWithText("MonitorPro").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Rendimiento en tus manos").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Monitorización").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Transferencia").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Limpieza").assertIsDisplayed()
     }
 
     @Test
-    fun showsLiveCpuAndGpuTemperatures() {
+    fun showsLiveCpuMemoryAndStorageSummary() {
         setDashboardContent(state = connectedState())
 
         composeTestRule.onNodeWithText("En vivo").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Todo en perfecto estado").assertIsDisplayed()
         composeTestRule.onNodeWithText("CPU").assertIsDisplayed()
-        composeTestRule.onNodeWithText("GPU").assertIsDisplayed()
-        composeTestRule.onNodeWithText("47").assertIsDisplayed()
-        composeTestRule.onNodeWithText("53").assertIsDisplayed()
+        composeTestRule.onNodeWithText("RAM").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Almacenamiento").assertIsDisplayed()
+        composeTestRule.onNodeWithText("34%").assertIsDisplayed()
+        composeTestRule.onNodeWithText("67%").assertIsDisplayed()
+        composeTestRule.onNodeWithText("72%").assertIsDisplayed()
     }
 
     @Test
-    fun showsReconnectingStateWhenConnectionIsLost() {
+    fun opensSettingsAndEachSection() {
+        var settingsOpened = false
+        var monitoringOpened = false
+        var transfersOpened = false
+        var cleanupOpened = false
+
+        setDashboardContent(
+            state = connectedState(),
+            onOpenSettings = { settingsOpened = true },
+            onOpenMonitoring = { monitoringOpened = true },
+            onOpenTransfers = { transfersOpened = true },
+            onOpenCleanup = { cleanupOpened = true },
+        )
+
+        composeTestRule.onNodeWithContentDescription("Ajustes").performClick()
+        composeTestRule.onNodeWithTag("dashboard-monitoring-card").performClick()
+        composeTestRule.onNodeWithTag("dashboard-transfers-card").performClick()
+        composeTestRule.onNodeWithTag("dashboard-cleanup-card").performClick()
+
+        composeTestRule.runOnIdle {
+            assertTrue(settingsOpened)
+            assertTrue(monitoringOpened)
+            assertTrue(transfersOpened)
+            assertTrue(cleanupOpened)
+        }
+    }
+
+    @Test
+    fun reportsHighLoadWhenAnyResourceReachesNinetyPercent() {
+        setDashboardContent(
+            state =
+                connectedState().copy(
+                    dashboardGroups =
+                        listOf(
+                            usageGroup("CPU", 93.0),
+                            usageGroup("memory", 51.0),
+                        ),
+                ),
+        )
+
+        composeTestRule.onNodeWithText("Carga elevada").assertIsDisplayed()
+        composeTestRule.onNodeWithText("93%").assertIsDisplayed()
+    }
+
+    @Test
+    fun reportsPartialDataWhenAMetricIsMissing() {
+        setDashboardContent(
+            state =
+                connectedState().copy(
+                    dashboardGroups = listOf(usageGroup("CPU", 34.0)),
+                ),
+        )
+
+        composeTestRule.onNodeWithText("Datos parciales").assertIsDisplayed()
+    }
+
+    @Test
+    fun showsNoLiveDataWhenConnectionIsReconnecting() {
         val state =
             connectedState().copy(
                 connection = TelemetryConnectionState.Reconnecting(2),
@@ -74,108 +120,10 @@ class DashboardScreenTest {
     }
 
     @Test
-    fun showsActiveUploadProgressInTransfersCard() {
-        val active =
-            uploadTask(
-                id = "upload-1",
-                status = UploadTaskStatus.Uploading,
-                transferredBytes = 4,
-            )
-        val queued = uploadTask(id = "upload-2", status = UploadTaskStatus.Queued)
+    fun hasNoManualRefreshBar() {
+        setDashboardContent(state = connectedState())
 
-        setDashboardContent(
-            state = connectedState(),
-            filesState = dashboardFilesState(uploads = listOf(active, queued)),
-        )
-
-        composeTestRule.onNodeWithText("Subiendo…").assertIsDisplayed()
-        composeTestRule.onNodeWithText("50 %").assertIsDisplayed()
-        composeTestRule.onNodeWithText("4 B de 8 B").assertIsDisplayed()
-        composeTestRule.onNodeWithText("1 en cola").assertIsDisplayed()
-    }
-
-    @Test
-    fun attentionIsShownBeforeAnActiveTransfer() {
-        val active =
-            uploadTask(
-                id = "upload-1",
-                status = UploadTaskStatus.Uploading,
-                transferredBytes = 4,
-            )
-        val conflict =
-            uploadTask(
-                id = "upload-2",
-                status = UploadTaskStatus.Conflict,
-                failure = FilesFailure(FilesFailureKind.Conflict, "file_conflict"),
-            )
-
-        setDashboardContent(
-            state = connectedState(),
-            filesState = dashboardFilesState(uploads = listOf(active, conflict)),
-        )
-
-        composeTestRule.onNodeWithText("1 transferencia necesita atención").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Conflicto, pausa o error").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Subiendo…").assertDoesNotExist()
-    }
-
-    @Test
-    fun showsLatestTransferWhenNothingIsActive() {
-        val transfer = remoteTransfer()
-
-        setDashboardContent(
-            state = connectedState(),
-            filesState =
-                dashboardFilesState(
-                    recent =
-                        RecentTransfersState(
-                            loaded = true,
-                            transfers = listOf(transfer),
-                        ),
-                ),
-        )
-
-        composeTestRule.onNodeWithText("Última descarga").assertIsDisplayed()
-        composeTestRule.onNodeWithText(transfer.name).assertIsDisplayed()
-        composeTestRule.onNodeWithText("Completada").assertIsDisplayed()
-        composeTestRule.onNodeWithText("8 B").assertIsDisplayed()
-    }
-
-    @Test
-    fun clickingTransfersCardStillOpensTransfers() {
-        var transfersOpened = false
-
-        setDashboardContent(
-            state = connectedState(),
-            onOpenTransfers = { transfersOpened = true },
-        )
-
-        composeTestRule.onNodeWithTag("dashboard-transfers-card").performClick()
-        composeTestRule.runOnIdle { assertTrue(transfersOpened) }
-    }
-
-    @Test
-    fun showsCleanupSizeAndOpensCleanup() {
-        var cleanupOpened = false
-
-        setDashboardContent(
-            state = connectedState(),
-            onOpenCleanup = { cleanupOpened = true },
-        )
-
-        composeTestRule.onNodeWithText("1 GB").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("dashboard-cleanup-card").performClick()
-        composeTestRule.runOnIdle { assertTrue(cleanupOpened) }
-    }
-
-    @Test
-    fun showsCleanupPermissionStateOnCard() {
-        setDashboardContent(
-            state = connectedState(),
-            cleanupState = CleanupUiState(hasCleanupPermission = false),
-        )
-
-        composeTestRule.onNodeWithText("Sin permiso").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Actualizar").assertDoesNotExist()
     }
 
     private fun connectedState(): ControlPcUiState =
@@ -190,107 +138,50 @@ class DashboardScreenTest {
                 ),
             dashboardGroups =
                 listOf(
-                    group("cpu", 47.0),
-                    group("gpu_nvidia", 53.0),
+                    usageGroup("CPU", 34.4),
+                    usageGroup("memory", 66.6),
                 ),
+            dashboardVolumes = listOf(volume("C:", 71.6f)),
         )
 
-    private fun group(
+    private fun usageGroup(
         id: String,
-        temperature: Double,
+        usage: Double,
     ): DashboardGroup =
         DashboardGroup(
             id = id,
             metrics =
                 listOf(
                     DashboardMetric(
-                        sensorId = "$id-temp",
-                        kind = DashboardMetricKind.Temperature,
-                        value = temperature,
-                        unit = "°C",
+                        sensorId = "$id-usage",
+                        kind = DashboardMetricKind.Usage,
+                        value = usage,
+                        unit = "%",
                         state = DashboardMetricState.Ok,
                     ),
                 ),
         )
 
-    private fun dashboardFilesState(
-        uploads: List<UploadTask> = emptyList(),
-        recent: RecentTransfersState = RecentTransfersState(loaded = true),
-    ): FilesUiState =
-        FilesUiState(
-            hasFilesPermission = true,
-            networkAvailable = true,
-            recent = recent,
-            uploads = uploads,
-        )
-
-    private fun dashboardCleanupState(): CleanupUiState =
-        CleanupUiState(
-            hasCleanupPermission = true,
-            networkAvailable = true,
-            loaded = true,
-            preview =
-                CleanupPreview(
-                    confirmationToken = "token-1",
-                    expiresAtUtcMillis = 1_800_000_000_000L,
-                    categories =
-                        listOf(
-                            CleanupCategory(
-                                id = "downloads",
-                                name = "Descargas",
-                                available = true,
-                                files = 1,
-                                bytes = 1_073_741_824,
-                                unavailableReason = null,
-                            ),
-                        ),
-                ),
-        )
-
-    private fun uploadTask(
-        id: String,
-        status: UploadTaskStatus,
-        transferredBytes: Long = 0,
-        failure: FilesFailure? = null,
-    ): UploadTask =
-        UploadTask(
-            id = id,
-            uri = "content://pruebas/a.txt",
-            displayName = "a.txt",
-            sizeBytes = 8,
-            rootId = "root-1",
-            rootName = "Descargas",
-            directoryPath = "docs",
-            chunkBytes = 4,
-            sha256 = null,
-            uploadId = null,
-            transferredBytes = transferredBytes,
-            status = status,
-            failure = failure,
-        )
-
-    private fun remoteTransfer(): RemoteFileTransfer =
-        RemoteFileTransfer(
-            id = "recent-1",
-            rootId = "root-1",
-            path = "docs/a.txt",
-            name = "a.txt",
-            direction = FileTransferDirection.Download,
-            status = FileTransferStatus.Completed,
-            totalBytes = 8,
-            transferredBytes = 8,
-            sha256 = null,
-            errorCode = null,
-            createdAtUtcMillis = 1_000L,
-            updatedAtUtcMillis = 2_000L,
-            completedAtUtcMillis = 2_000L,
+    private fun volume(
+        letter: String,
+        usedPercent: Float,
+    ): DashboardVolume =
+        DashboardVolume(
+            id = "volume:$letter",
+            driveLetter = letter,
+            label = "Disco",
+            fileSystem = "NTFS",
+            usedBytes = 0,
+            freeBytes = 0,
+            totalBytes = 0,
+            usedPercent = usedPercent,
+            temperature = null,
         )
 
     private fun setDashboardContent(
         state: ControlPcUiState,
-        filesState: FilesUiState = dashboardFilesState(),
-        cleanupState: CleanupUiState = dashboardCleanupState(),
         onOpenSettings: () -> Unit = {},
+        onOpenMonitoring: () -> Unit = {},
         onOpenTransfers: () -> Unit = {},
         onOpenCleanup: () -> Unit = {},
     ) {
@@ -298,9 +189,7 @@ class DashboardScreenTest {
             ControlPcTheme {
                 DashboardScreen(
                     state = state,
-                    filesState = filesState,
-                    cleanupState = cleanupState,
-                    onOpenMonitoring = {},
+                    onOpenMonitoring = onOpenMonitoring,
                     onOpenTransfers = onOpenTransfers,
                     onOpenCleanup = onOpenCleanup,
                     onOpenSettings = onOpenSettings,

@@ -1,77 +1,32 @@
-// Las fracciones de dibujo van inline para poder leer la geometría de cada ilustración.
+// Las fracciones de dibujo van inline para poder leer la geometría de cada pieza.
 @file:Suppress("MagicNumber")
 
 package io.github.antoniorb1913.controlpc.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import io.github.antoniorb1913.controlpc.R
 import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
 
 @Composable
-internal fun MonitoringIllustration(
-    modifier: Modifier = Modifier,
-    withHalo: Boolean = true,
-) {
-    Canvas(modifier = modifier) {
-        val width = size.width
-        val height = size.height
-        val stroke = minOf(width, height) * 0.07f
-
-        if (withHalo) drawIllustrationHalo(ControlPcColors.Cyan)
-        drawArc(
-            color = Color.White.copy(alpha = 0.14f),
-            startAngle = ILLUSTRATION_START_ANGLE,
-            sweepAngle = ILLUSTRATION_SWEEP_ANGLE,
-            useCenter = false,
-            topLeft = Offset(width * 0.18f, height * 0.18f),
-            size = Size(width * 0.64f, height * 0.64f),
-            style = Stroke(width = stroke, cap = StrokeCap.Round),
-        )
-        drawArc(
-            brush =
-                Brush.sweepGradient(
-                    colors = listOf(ControlPcColors.Cyan, ControlPcColors.Teal),
-                    center = center,
-                ),
-            startAngle = ILLUSTRATION_START_ANGLE,
-            sweepAngle = ILLUSTRATION_SWEEP_ANGLE * 0.62f,
-            useCenter = false,
-            topLeft = Offset(width * 0.18f, height * 0.18f),
-            size = Size(width * 0.64f, height * 0.64f),
-            style = Stroke(width = stroke, cap = StrokeCap.Round),
-        )
-
-        val pulse =
-            Path().apply {
-                moveTo(width * 0.25f, height * 0.53f)
-                lineTo(width * 0.40f, height * 0.53f)
-                lineTo(width * 0.46f, height * 0.39f)
-                lineTo(width * 0.53f, height * 0.64f)
-                lineTo(width * 0.60f, height * 0.53f)
-                lineTo(width * 0.75f, height * 0.53f)
-            }
-        drawPath(
-            path = pulse,
-            color = Color.White.copy(alpha = 0.55f),
-            style =
-                Stroke(
-                    width = height * 0.035f,
-                    cap = StrokeCap.Round,
-                    join = StrokeJoin.Round,
-                ),
-        )
-    }
+internal fun MonitoringIllustration(modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(R.drawable.illustration_monitoring_empty),
+        contentDescription = null,
+        modifier = modifier,
+        contentScale = ContentScale.Fit,
+    )
 }
 
 @Composable
@@ -110,68 +65,13 @@ internal fun TransferIllustration(
 }
 
 @Composable
-internal fun CleanupIllustration(
-    modifier: Modifier = Modifier,
-    accent: Color = ControlPcColors.Violet,
-    withHalo: Boolean = true,
-) {
-    Canvas(modifier = modifier) {
-        val width = size.width
-        val height = size.height
-        val line = Color.White.copy(alpha = 0.55f)
-        if (withHalo) drawIllustrationHalo(accent)
-
-        drawRoundRect(
-            color = line,
-            topLeft = Offset(width * 0.43f, height * 0.18f),
-            size = Size(width * 0.14f, height * 0.07f),
-            cornerRadius = CornerRadius(width * 0.04f),
-            style = Stroke(width = height * 0.025f),
-        )
-        drawRoundRect(
-            color = accent.copy(alpha = 0.80f),
-            topLeft = Offset(width * 0.27f, height * 0.27f),
-            size = Size(width * 0.46f, height * 0.075f),
-            cornerRadius = CornerRadius(width * 0.04f),
-            style = Stroke(width = height * 0.028f),
-        )
-
-        val bodyTopLeft = Offset(width * 0.33f, height * 0.38f)
-        val bodySize = Size(width * 0.34f, height * 0.42f)
-        val bodyCorner = CornerRadius(width * 0.07f)
-        drawRoundRect(
-            color = accent.copy(alpha = 0.12f),
-            topLeft = bodyTopLeft,
-            size = bodySize,
-            cornerRadius = bodyCorner,
-        )
-        drawRoundRect(
-            color = line,
-            topLeft = bodyTopLeft,
-            size = bodySize,
-            cornerRadius = bodyCorner,
-            style = Stroke(width = height * 0.025f),
-        )
-        TRASH_SLAT_FRACTIONS.forEach { xFraction ->
-            val x = width * xFraction
-            drawLine(
-                color = accent.copy(alpha = 0.55f),
-                start = Offset(x, height * 0.46f),
-                end = Offset(x, height * 0.72f),
-                strokeWidth = height * 0.022f,
-                cap = StrokeCap.Round,
-            )
-        }
-
-        drawSparkle(
-            center = Offset(width * 0.76f, height * 0.25f),
-            color = accent,
-        )
-        drawSparkle(
-            center = Offset(width * 0.81f, height * 0.37f),
-            color = accent.copy(alpha = 0.70f),
-        )
-    }
+internal fun CleanupIllustration(modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(R.drawable.illustration_cleanup_trash),
+        contentDescription = null,
+        modifier = modifier,
+        contentScale = ContentScale.Fit,
+    )
 }
 
 private fun DrawScope.drawDocument(
@@ -245,30 +145,6 @@ private fun DrawScope.drawTransferArrow(
     )
 }
 
-private fun DrawScope.drawSparkle(
-    center: Offset,
-    color: Color,
-) {
-    val arm = size.minDimension * SPARKLE_ARM_FRACTION
-    val stroke = size.minDimension * SPARKLE_STROKE_FRACTION
-    drawLine(
-        color = color,
-        start = Offset(center.x - arm, center.y),
-        end = Offset(center.x + arm, center.y),
-        strokeWidth = stroke,
-        cap = StrokeCap.Round,
-    )
-    drawLine(
-        color = color,
-        start = Offset(center.x, center.y - arm),
-        end = Offset(center.x, center.y + arm),
-        strokeWidth = stroke,
-        cap = StrokeCap.Round,
-    )
-}
-
-private const val ILLUSTRATION_START_ANGLE = 140f
-private const val ILLUSTRATION_SWEEP_ANGLE = 260f
 private const val DOCUMENT_CORNER_FRACTION = 0.10f
 private const val DOCUMENT_STROKE_FRACTION = 0.06f
 private const val DOCUMENT_LINE_FRACTION = 0.035f
@@ -276,6 +152,3 @@ private const val DOCUMENT_LINE_COUNT = 3
 private const val ARROW_STROKE_FRACTION = 0.06f
 private const val ARROW_HEAD_FRACTION = 0.13f
 private const val ARROW_HEAD_SPREAD = 0.55f
-private const val SPARKLE_ARM_FRACTION = 0.035f
-private const val SPARKLE_STROKE_FRACTION = 0.016f
-private val TRASH_SLAT_FRACTIONS = listOf(0.42f, 0.50f, 0.58f)

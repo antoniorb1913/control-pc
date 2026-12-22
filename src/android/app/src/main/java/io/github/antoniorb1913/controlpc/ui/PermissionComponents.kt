@@ -5,18 +5,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.antoniorb1913.controlpc.R
+import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
 
 @Composable
 internal fun AppHeader() {
@@ -24,23 +25,37 @@ internal fun AppHeader() {
         Text(
             text = stringResource(R.string.app_name),
             style = MaterialTheme.typography.headlineMedium,
+            color = ControlPcColors.TextPrimary,
         )
         Text(
             text = stringResource(R.string.home_subtitle),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onBackground,
+            color = ControlPcColors.TextSecondary,
         )
     }
 }
 
 @Composable
 internal fun LoadingCard() {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .interiorGlassPanel(
+                    accent = ControlPcColors.MonitorAccent,
+                    cornerRadius = PERMISSION_CARD_CORNER_RADIUS,
+                ),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = RoundedCornerShape(PERMISSION_CARD_CORNER_RADIUS),
+    ) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            CircularProgressIndicator(modifier = Modifier.size(28.dp))
+            CircularProgressIndicator(
+                modifier = Modifier.size(28.dp),
+                color = ControlPcColors.MonitorAccent,
+            )
             Text(text = stringResource(R.string.loading))
         }
     }
@@ -52,26 +67,33 @@ internal fun NoticeCard(
     onDismiss: () -> Unit,
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-            ),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .interiorGlassPanel(
+                    accent = ControlPcColors.Error,
+                    cornerRadius = PERMISSION_CARD_CORNER_RADIUS,
+                ),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = RoundedCornerShape(PERMISSION_CARD_CORNER_RADIUS),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = stringResource(R.string.notice_title),
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onErrorContainer,
+                color = ControlPcColors.Error,
             )
             Text(
                 text = message,
                 modifier = Modifier.padding(top = 4.dp),
-                color = MaterialTheme.colorScheme.onErrorContainer,
+                color = ControlPcColors.TextSecondary,
             )
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.dismiss))
-            }
+            InteriorTextButton(
+                text = stringResource(R.string.dismiss),
+                onClick = onDismiss,
+                accent = ControlPcColors.TextSecondary,
+                compact = true,
+            )
         }
     }
 }
@@ -85,45 +107,51 @@ internal fun PermissionCard(
     onOpenSettings: () -> Unit,
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            ),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .interiorGlassPanel(
+                    accent = ControlPcColors.Warning,
+                    cornerRadius = PERMISSION_CARD_CORNER_RADIUS,
+                ),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = RoundedCornerShape(PERMISSION_CARD_CORNER_RADIUS),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                color = ControlPcColors.TextPrimary,
             )
             Text(
                 text = message,
                 modifier = Modifier.padding(top = 4.dp),
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                color = ControlPcColors.TextSecondary,
             )
 
             if (primaryLabel != null && onPrimary != null) {
-                Button(
+                InteriorPrimaryButton(
+                    text = primaryLabel,
                     onClick = onPrimary,
+                    accent = ControlPcColors.DashboardBlue,
                     modifier =
                         Modifier
                             .fillMaxWidth()
                             .padding(top = 12.dp),
-                ) {
-                    Text(primaryLabel)
-                }
+                )
             }
 
-            TextButton(
+            InteriorTextButton(
+                text = stringResource(R.string.open_settings),
                 onClick = onOpenSettings,
+                accent = ControlPcColors.DashboardBlue,
                 modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.open_settings))
-            }
+            )
         }
     }
 }
+
+private val PERMISSION_CARD_CORNER_RADIUS = 20.dp
 
 @Composable
 internal fun PermissionNotices(

@@ -1,4 +1,4 @@
-@file:Suppress("CyclomaticComplexMethod", "LongMethod")
+@file:Suppress("CyclomaticComplexMethod", "LongMethod", "MagicNumber")
 
 package io.github.antoniorb1913.controlpc.ui
 
@@ -16,15 +16,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -112,7 +111,7 @@ internal fun TransfersBrowserContent(
         if (browser.loading) {
             LinearProgressIndicator(
                 modifier = Modifier.fillMaxWidth(),
-                color = ControlPcColors.Teal,
+                color = ControlPcColors.TransferAccent,
                 trackColor = ControlPcColors.Track,
             )
         }
@@ -176,7 +175,7 @@ internal fun TransfersBrowserContent(
                         TransfersNoticeCard(
                             title = null,
                             message = stringResource(R.string.transfers_browser_empty),
-                            accent = ControlPcColors.Teal,
+                            accent = ControlPcColors.TransferAccent,
                             modifier = Modifier.testTag("transfers-browser-empty"),
                         )
                     }
@@ -300,8 +299,16 @@ private fun BrowserSelectionBar(
     onDownloadSelected: () -> Unit,
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().testTag("transfers-browser-selection-bar"),
-        colors = CardDefaults.cardColors(containerColor = ControlPcColors.SurfaceHigh),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("transfers-browser-selection-bar")
+                .interiorGlassPanel(
+                    accent = ControlPcColors.TransferAccent,
+                    cornerRadius = BROWSER_CARD_CORNER_RADIUS,
+                ),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = RoundedCornerShape(BROWSER_CARD_CORNER_RADIUS),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
@@ -317,26 +324,24 @@ private fun BrowserSelectionBar(
                     ),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyMedium,
-                color = ControlPcColors.Teal,
+                color = ControlPcColors.TransferAccent,
             )
-            Button(
+            InteriorTextButton(
+                text =
+                    if (selectedCount > 0) {
+                        pluralStringResource(
+                            R.plurals.transfers_browser_download_selected,
+                            selectedCount,
+                            selectedCount,
+                        )
+                    } else {
+                        stringResource(R.string.transfers_action_download)
+                    },
                 onClick = onDownloadSelected,
+                accent = ControlPcColors.TransferAccent,
                 enabled = enabled,
                 modifier = Modifier.heightIn(min = 40.dp).testTag("transfers-browser-download-selected"),
-            ) {
-                Text(
-                    text =
-                        if (selectedCount > 0) {
-                            pluralStringResource(
-                                R.plurals.transfers_browser_download_selected,
-                                selectedCount,
-                                selectedCount,
-                            )
-                        } else {
-                            stringResource(R.string.transfers_action_download)
-                        },
-                )
-            }
+            )
         }
     }
 }
@@ -348,8 +353,16 @@ private fun BrowserUploadBar(
     onUpload: () -> Unit,
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().testTag("transfers-browser-upload-bar"),
-        colors = CardDefaults.cardColors(containerColor = ControlPcColors.SurfaceHigh),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("transfers-browser-upload-bar")
+                .interiorGlassPanel(
+                    accent = ControlPcColors.TransferAccent,
+                    cornerRadius = BROWSER_CARD_CORNER_RADIUS,
+                ),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = RoundedCornerShape(BROWSER_CARD_CORNER_RADIUS),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
@@ -365,15 +378,15 @@ private fun BrowserUploadBar(
                     ),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyMedium,
-                color = ControlPcColors.Teal,
+                color = ControlPcColors.TransferAccent,
             )
-            Button(
+            InteriorTextButton(
+                text = stringResource(R.string.transfers_upload_here),
                 onClick = onUpload,
+                accent = ControlPcColors.TransferAccent,
                 enabled = enabled,
                 modifier = Modifier.heightIn(min = 40.dp).testTag("transfers-browser-upload-here"),
-            ) {
-                Text(stringResource(R.string.transfers_upload_here))
-            }
+            )
         }
     }
 }
@@ -390,13 +403,17 @@ private fun BrowserRootRow(
             Modifier
                 .fillMaxWidth()
                 .testTag("root-${root.id}")
-                .clickable(
+                .interiorGlassPanel(
+                    accent = ControlPcColors.TransferAccent,
+                    cornerRadius = BROWSER_ROOT_CORNER_RADIUS,
+                ).clickable(
                     enabled = actionsEnabled,
                     onClickLabel = openLabel,
                     role = Role.Button,
                     onClick = { callbacks.dispatch(TransfersAction.OpenRoot(root)) },
                 ),
-        colors = CardDefaults.cardColors(containerColor = ControlPcColors.Surface),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = RoundedCornerShape(BROWSER_ROOT_CORNER_RADIUS),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
@@ -412,7 +429,7 @@ private fun BrowserRootRow(
             Text(
                 text = stringResource(R.string.transfers_browser_root_kind),
                 style = MaterialTheme.typography.labelSmall,
-                color = ControlPcColors.Teal,
+                color = ControlPcColors.TransferAccent,
             )
             Text(
                 text = root.path,
@@ -441,7 +458,16 @@ private fun BrowserEntryRow(
             .fillMaxWidth()
             .heightIn(min = 44.dp)
             .testTag("entry-${entry.path}")
-            .then(
+            .interiorGlassPanel(
+                accent =
+                    if (selected) {
+                        ControlPcColors.TransferAccent
+                    } else {
+                        ControlPcColors.TransferDeep
+                    },
+                cornerRadius = BROWSER_ENTRY_CORNER_RADIUS,
+                elevated = selected,
+            ).then(
                 if (selectable) {
                     Modifier.toggleable(
                         value = selected,
@@ -454,7 +480,8 @@ private fun BrowserEntryRow(
             )
     Card(
         modifier = cardModifier,
-        colors = CardDefaults.cardColors(containerColor = ControlPcColors.Surface),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = RoundedCornerShape(BROWSER_ENTRY_CORNER_RADIUS),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
@@ -465,6 +492,12 @@ private fun BrowserEntryRow(
                 Checkbox(
                     checked = selected,
                     onCheckedChange = null,
+                    colors =
+                        CheckboxDefaults.colors(
+                            checkedColor = ControlPcColors.TransferAccent,
+                            checkmarkColor = Color(0xFF190528),
+                            uncheckedColor = ControlPcColors.TextSecondary,
+                        ),
                 )
             }
             Text(
@@ -526,21 +559,16 @@ private fun CompactTextAction(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    contentColor: Color = ControlPcColors.Teal,
+    contentColor: Color = ControlPcColors.TransferAccent,
 ) {
-    TextButton(
+    InteriorTextButton(
+        text = text,
         onClick = onClick,
+        accent = contentColor,
         enabled = enabled,
-        modifier = modifier.heightIn(min = 36.dp),
-        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
-        colors = ButtonDefaults.textButtonColors(contentColor = contentColor),
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-        )
-    }
+        compact = true,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -556,3 +584,7 @@ private fun browserEntryMeta(entry: RemoteEntry): String {
     val date = formatTransferDate(entry.modifiedAtUtcMillis)
     return listOfNotNull(kind, size, date).joinToString(" · ")
 }
+
+private val BROWSER_CARD_CORNER_RADIUS = 20.dp
+private val BROWSER_ROOT_CORNER_RADIUS = 18.dp
+private val BROWSER_ENTRY_CORNER_RADIUS = 16.dp

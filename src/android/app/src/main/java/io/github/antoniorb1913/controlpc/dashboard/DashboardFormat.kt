@@ -26,9 +26,6 @@ internal fun formatDashboardBytes(
     }
 }
 
-internal fun dashboardGaugeProgress(value: Double?): Float? =
-    value?.takeIf { it.isFinite() }?.let { (it / GAUGE_SCALE).toFloat().coerceIn(0f, 1f) }
-
 internal fun dashboardVolumeDriveLetter(volumeId: String): String? {
     if (!volumeId.startsWith("volume:")) {
         return null
@@ -40,4 +37,3 @@ internal fun dashboardVolumeDriveLetter(volumeId: String): String? {
 
 private const val BYTES_PER_GIBIBYTE = 1024.0 * 1024.0 * 1024.0
 private const val GIBIBYTES_PER_TEBIBYTE = 1024.0
-private const val GAUGE_SCALE = 100.0

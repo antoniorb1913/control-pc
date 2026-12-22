@@ -211,6 +211,14 @@ private fun BoxScope.MonitoringFreeEditingControls(
     resizeLabel: String,
     onBoundsChanged: (String, MonitoringChartBounds) -> Unit,
 ) {
+    MonitoringChartDragSurface(
+        chartId = chartId,
+        onDragStart = editor::beginMove,
+        onDrag = editor::update,
+        onDragEnd = { total -> editor.commit(total, chartId, onBoundsChanged) },
+        onDragCancel = editor::cancel,
+        modifier = Modifier.matchParentSize(),
+    )
     MonitoringDragHandle(
         chartId = chartId,
         label = dragLabel,

@@ -23,15 +23,6 @@ class DashboardFormatTest {
     }
 
     @Test
-    fun clampsGaugeProgressAndRejectsMissingValues() {
-        assertEquals(0.5f, dashboardGaugeProgress(50.0)!!, 0.0001f)
-        assertEquals(1f, dashboardGaugeProgress(150.0)!!, 0.0001f)
-        assertEquals(0f, dashboardGaugeProgress(-10.0)!!, 0.0001f)
-        assertNull(dashboardGaugeProgress(null))
-        assertNull(dashboardGaugeProgress(Double.NaN))
-    }
-
-    @Test
     fun extractsDriveLetterFromDocumentedVolumeId() {
         assertEquals("C:", dashboardVolumeDriveLetter("volume:C:"))
         assertNull(dashboardVolumeDriveLetter("volume:CC:"))

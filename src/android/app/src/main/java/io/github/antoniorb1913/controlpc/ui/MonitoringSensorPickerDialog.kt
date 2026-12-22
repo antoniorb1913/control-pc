@@ -1,6 +1,7 @@
 package io.github.antoniorb1913.controlpc.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,11 +12,10 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +33,7 @@ import io.github.antoniorb1913.controlpc.R
 import io.github.antoniorb1913.controlpc.monitoring.SensorTreeGroup
 import io.github.antoniorb1913.controlpc.monitoring.buildSensorTree
 import io.github.antoniorb1913.controlpc.protocol.v1.SensorDescriptor
+import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
 import java.util.Locale
 
 @Composable
@@ -64,10 +65,11 @@ internal fun MonitoringSensorPickerDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background,
-        ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            InteriorBackdrop(
+                accent = ControlPcColors.MonitorAccent,
+                modifier = Modifier.fillMaxSize(),
+            )
             Column(
                 modifier =
                     Modifier
@@ -119,9 +121,12 @@ private fun SensorPickerHeader(
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onBackground,
         )
-        TextButton(onClick = onDismiss) {
-            Text(stringResource(R.string.cancel))
-        }
+        InteriorTextButton(
+            text = stringResource(R.string.cancel),
+            onClick = onDismiss,
+            accent = ControlPcColors.MonitorAccent,
+            compact = true,
+        )
     }
     OutlinedTextField(
         value = query,
@@ -129,6 +134,8 @@ private fun SensorPickerHeader(
         modifier = Modifier.fillMaxWidth().testTag("monitoring-sensor-search"),
         label = { Text(stringResource(R.string.monitoring_sensor_search)) },
         singleLine = true,
+        shape = RoundedCornerShape(14.dp),
+        colors = interiorTextFieldColors(ControlPcColors.MonitorAccent),
     )
 }
 
@@ -208,7 +215,7 @@ private fun SensorGroupRow(
         Text(
             text = if (expanded) "▾" else "▸",
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
+            color = ControlPcColors.MonitorAccent,
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.antoniorb1913.controlpc.R
+import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
 
 @Composable
 internal fun QrScannerScreen(
@@ -132,12 +132,12 @@ private fun ScannerOverlay(onCancel: () -> Unit) {
                     .padding(16.dp)
                     .align(Alignment.BottomCenter),
         ) {
-            Button(
+            InteriorPrimaryButton(
+                text = stringResource(R.string.scanner_cancel),
                 onClick = onCancel,
+                accent = ControlPcColors.DashboardBlue,
                 modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.scanner_cancel))
-            }
+            )
         }
     }
 }
