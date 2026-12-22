@@ -366,7 +366,7 @@
 4. **Cómo comprobar que funciona:** Con la toolchain cargada, en Android pasan `:app:ktlintCheck`, `:app:detekt`, `:app:lintDebug`, `:app:testDebugUnitTest`, `:app:assembleDebug` y `:app:assembleDebugAndroidTest`; en local pasan 198 pruebas JVM en 40 suites y 82 instrumentadas en 14 suites en el móvil Android 13 (API 33) por ADB inalámbrico. T17 no modifica el PC. La app se instaló con `install -r` y el emparejamiento existente se conservó; con la vinculación anterior, sin permiso `cleanup`, se comprobó que la tarjeta mostraba `Sin permiso` y la pantalla `Falta el permiso de limpieza`. Las pruebas automáticas usan respuestas simuladas y no borran archivos. El usuario respondió «todo ok» el 2026-12-21 y confirmó la tarea.
 5. **Fecha de creación:** 2026-12-21
 
-## T24 — Rediseño visual del panel Android · PR pendiente
+## T24 — Rediseño visual del panel Android · PR #22
 
 1. **Nombre:** Rediseño visual del panel Android
 2. **¿Qué hace y por qué?:** Adopta el diseño visual de referencia en MonitorPro: cabecera de marca con indicador
@@ -390,4 +390,37 @@
    - Pruebas: `src/android/app/src/androidTest/java/io/github/antoniorb1913/controlpc/ui/DashboardScreenTest.kt` (1–203), `MonitoringScreenTest.kt` (1–770), `TransfersScreenTest.kt` (1–815), `src/android/app/src/androidTest/java/io/github/antoniorb1913/controlpc/MainActivityTest.kt` (1–32) y el resto de la suite instrumentada (83 pruebas en 14 suites); en JVM pasan 196 pruebas en 40 suites.
    - Documentación: `docs/android-app.md` (1–569), `docs/archivos-android.md` (1–209), `docs/iconos/README.md` (1–54), `docs/entorno.md` (1–185), `docs/tareas.md` (línea 30) y los enlaces actualizados en `README.md`, `AGENTS.md`, `docs/alertas-android.md` y `docs/limpieza-android.md`.
 4. **Cómo comprobar que funciona:** Con la toolchain cargada en Android pasan `:app:ktlintCheck`, `:app:detekt`, `:app:lintDebug`, `:app:testDebugUnitTest`, `:app:assembleDebug` y `:app:assembleDebugAndroidTest`; en local pasan 196 pruebas JVM en 40 suites y 83 instrumentadas en 14 suites en el móvil Android 13 (API 33) por ADB inalámbrico. En la app: el panel muestra los tres iconos del resumen, la barra más estrecha y las tarjetas más altas; el pop-up de una transferencia activa ofrece **Ocultar** y **Cancelar**, y al ocultarlo la tarjeta local usa **Cancelar**; en Monitorización, tras **Editar**, se puede arrastrar un gráfico desde cualquier punto y el asa inferior derecha sigue cambiando el tamaño. Se instaló con `install -r` conservando el emparejamiento. El usuario respondió «ahora mejor perfecto, todo ok» el 2026-12-22 y confirmó la tarea.
+5. **Fecha de creación:** 2026-12-22
+
+## T18 — Instalador Windows · PR pendiente
+
+1. **Nombre:** Instalador Windows
+2. **¿Qué hace y por qué?:** Publica el agente, el servicio de sensores y el ayudante de limpieza como
+   aplicaciones self-contained para `win-x64` y genera con Inno Setup un instalador que los copia en
+   `Program Files\Control PC`. Registra dos servicios con arranque automático, crea reglas de firewall para
+   TCP 54444 y UDP 5353 limitadas a red privada y subred local, añade accesos directos y el agente evita
+   abrir una segunda instancia. La desinstalación retira servicios, reglas, accesos y archivos sin borrar
+   `%LOCALAPPDATA%\ControlPc\Agent`; así el proyecto se usa sin la toolchain de desarrollo y los sensores y
+   el ayudante quedan instalados de forma permanente.
+3. **Dónde verlo (archivo y líneas):**
+   - Instalador: `installer/ControlPc.iss` (1–218), `installer/build.ps1` (1–118) y
+     `installer/scripts/ControlPc.InstallActions.ps1` (1–330).
+   - Agente y servicios: `src/pc/DesktopAgent/SingleInstanceGuard.cs` (1–32), `src/pc/DesktopAgent/App.xaml.cs`
+     (34–47), `src/pc/DesktopAgent/AgentDefaults.cs` (19), `src/pc/Core/ProductInfo.cs` (1–9),
+     `src/pc/CleanupHelper/Program.cs` (1–35) y `src/pc/CleanupHelper/CleanupHelperWorker.cs` (1–37).
+   - Pruebas: `tests/pc/DesktopAgent.Tests/SingleInstanceGuardTests.cs` (1–29) y
+     `tests/pc/Core.Tests/ProductInfoTests.cs` (1–30).
+   - Documentación: `docs/instalador.md` (1–132) y `docs/adr/0003-instalador-windows.md` (1–78).
+4. **Cómo comprobar que funciona:** Con la toolchain cargada, `dotnet format .\src\pc\ControlPc.sln --verify-no-changes`,
+   `dotnet build .\src\pc\ControlPc.sln -c Release -warnaserror` y
+   `dotnet test .\src\pc\ControlPc.sln -c Release` deben pasar; en local pasan 264 pruebas .NET.
+   `.\installer\build.ps1` genera `artifacts\installer\ControlPc-Setup-0.1.0.exe`. Iniciar el Setup como
+   administrador: deben quedar `Control PC - Servicio de sensores` y `Control PC - Ayudante de limpieza` en
+   ejecución y arranque automático, y las reglas `Control PC - API local` y `Control PC - mDNS` con perfil
+   privado, `LocalSubnet` y el agente como programa. Al abrir Control PC desde Inicio, la API local queda
+   activa, MonitorPro sigue emparejada y en vivo y Windows Temp está disponible en Limpieza; una segunda
+   apertura no crea otra instancia. Al cerrar sesión y volver a entrar, el agente arranca solo; el usuario lo
+   confirmó el 2026-12-22. Al desinstalar desaparecen servicios, reglas, accesos directos y archivos y se
+   conservan el certificado y los datos de `%LOCALAPPDATA%\ControlPc\Agent`. Se probó instalación,
+   desinstalación y reinstalación.
 5. **Fecha de creación:** 2026-12-22

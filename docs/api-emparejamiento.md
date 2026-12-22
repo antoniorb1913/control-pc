@@ -341,5 +341,5 @@ También se comprobó en el entorno local que el `.exe` directo no encuentra el 
   [archivos-pc.md](archivos-pc.md).
 - T16: motor de limpieza del PC con vista previa, confirmación, categorías fijas y ayudante elevado para
   Windows Temp. El contrato está en [limpieza-pc.md](limpieza-pc.md).
-- T18: instalador, regla de firewall limitada a perfil privado y subred local y publicación self-contained; está en [instalador.md](instalador.md) y pendiente de validación manual.
+- T18: instalador, regla de firewall limitada a perfil privado y subred local y publicación self-contained; está en [instalador.md](instalador.md) y se validó manualmente el 22 de diciembre de 2026.
 - T19: avisos de terceros, endurecimiento de límites y revisión final de seguridad.

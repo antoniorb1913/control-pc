@@ -1,7 +1,7 @@
 # Entorno de desarrollo
 
-Estado del PC actualizado tras implementar T18 y T24, el **21 de diciembre de 2026**. T24 se validó
-manualmente el **22 de diciembre de 2026**; la validación manual del instalador (T18) queda pendiente.
+Estado del PC actualizado tras implementar T18 y T24 el **21 de diciembre de 2026** y validar ambos el
+**22 de diciembre de 2026**.
 
 ## Herramientas instaladas
 
@@ -90,8 +90,9 @@ En el PC de desarrollo pasan 264 pruebas .NET y 196 pruebas JVM de Android. Las 
 actuales pasaron en un móvil Android 13 (API 33) por ADB inalámbrico; el panel de T20 y la monitorización de
 T21, el historial de T11, el informe de T22, las alertas locales de T13 y T15 se validaron manualmente en ese
 móvil. T23 está implementado y validado manualmente. T16 está implementado y validado manualmente. T17 está
-implementada y validada manualmente. T18 está implementado y pendiente de validación manual. T24 está
-implementado y validado manualmente el 22 de diciembre de 2026. La CI ejecuta comprobaciones equivalentes en Windows y Ubuntu
+implementada y validada manualmente. T18 está implementado y validado manualmente el 22 de diciembre de 2026.
+T24 está implementado y validado manualmente el 22 de diciembre de 2026. La CI ejecuta comprobaciones
+equivalentes en Windows y Ubuntu
 y compila el APK de pruebas.
 
 No se debe usar `connectedDebugAndroidTest` de Gradle sobre un móvil con datos que se quieran conservar: al
@@ -174,8 +175,9 @@ panel de T20 y la monitorización de T21, y el historial de T11 se validaron man
 informe de T22 y las alertas locales de T13 también se validaron manualmente en ese móvil; T15 y T23 están
 implementados y validados manualmente. El motor de limpieza del PC (T16) está implementado y validado
 manualmente; la limpieza Android (T17) está implementada y validada manualmente, y la prueba del permiso de
-red local de Android 17 sigue pendiente. El instalador de Windows (T18) está implementado y pendiente de
-validación manual. El rediseño del panel Android (T24) está implementado y validado manualmente el 22 de diciembre de 2026.
+red local de Android 17 sigue pendiente. El instalador de Windows (T18) está implementado y validado
+manualmente el 22 de diciembre de 2026. El rediseño del panel Android (T24) está implementado y validado
+manualmente el 22 de diciembre de 2026.
 
 ## Notas
 

@@ -1,6 +1,7 @@
 # Instalador de Windows (T18)
 
-Estado: instalador implementado el 21 de diciembre de 2026 y pendiente de validación manual en el PC real.
+Estado: instalador implementado el 21 de diciembre de 2026 y validado manualmente en el PC real el 22 de
+diciembre de 2026.
 La decisión de formato y runtime está en [ADR-0003](adr/0003-instalador-windows.md).
 
 ## Qué instala
@@ -122,3 +123,10 @@ La validación manual debe comprobar:
    instancia.
 5. Al desinstalar desaparecen ambos servicios, las reglas de firewall, los accesos directos y los archivos;
    los datos de `%LOCALAPPDATA%\ControlPc\Agent` se conservan.
+
+Validación realizada el 22 de diciembre de 2026: pasan 264 pruebas .NET y la compilación sin avisos; el
+instalador se construyó y se instaló con ambos servicios en ejecución y arranque automático, las dos reglas
+de firewall correctas y los accesos directos; el agente se abrió desde el menú Inicio, MonitorPro siguió
+emparejada y en vivo, Windows Temp apareció disponible y una segunda apertura no creó otra instancia. El
+usuario confirmó que el agente arranca solo tras cerrar y volver a iniciar sesión. La desinstalación retiró
+servicios, reglas, accesos y archivos y conservó el certificado y los datos; se reinstaló después.
