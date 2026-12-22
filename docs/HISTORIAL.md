@@ -453,7 +453,7 @@
    usuario confirmó la tarea el 2026-12-22.
 5. **Fecha de creación:** 2026-12-22
 
-## T25 — Vigilancia tras reinicio y batería · PR pendiente
+## T25 — Vigilancia tras reinicio y batería · PR #25
 
 1. **Nombre:** Vigilancia tras reinicio y batería
 2. **¿Qué hace y por qué?:** Mantiene el Modo vigilancia al reiniciar el móvil o actualizar la app: un receptor
