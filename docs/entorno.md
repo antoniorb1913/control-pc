@@ -14,7 +14,7 @@ Estado del PC actualizado tras implementar T18 y T24 el **21 de diciembre de 202
 | Android SDK | Command-line tools 24.0; platform-tools 37.0.3; plataforma Android 37.2; build-tools 36.0.0 | `%LOCALAPPDATA%\Android\Sdk`; licencias aceptadas; `ANDROID_HOME` y `ANDROID_SDK_ROOT` definidos |
 | Android Studio | No instalado | Opcional: el proyecto se compila con Gradle desde PowerShell |
 | Gradle | 9.9.4 mediante wrapper | Distribución verificada con SHA-256 en `gradle-wrapper.properties` |
-| Móviles Android de pruebas | Android 15 (API 35) y Android 13 (API 33) | Pruebas instrumentadas y validación manual de T08 y T09 en Android 15; 90 pruebas instrumentadas y validación manual de T20, T21, T11, T22, T13, T15, T23, T17, T24, T25, T26 y T27 en Android 13 por ADB inalámbrico; queda la prueba del permiso de Android 17 |
+| Móviles Android de pruebas | Android 15 (API 35) y Android 13 (API 33) | Pruebas instrumentadas y validación manual de T08 y T09 en Android 15; 90 pruebas instrumentadas y validación manual de T20, T21, T11, T22, T13, T15, T23, T17, T24, T25, T26, T27 y T28 en Android 13 por ADB inalámbrico; queda la prueba del permiso de Android 17 |
 | PawnIO | 2.2.0.0, en ejecución | Ya instalado por Remote System Monitor Server; LHM 0.9.6 lo usa para sensores de bajo nivel |
 | Inno Setup | 6.7.3 | Instalado en `%LOCALAPPDATA%\Programs\Inno Setup 6` para construir el instalador; decisión en ADR-0003 |
 
@@ -185,6 +185,7 @@ manualmente el 22 de diciembre de 2026. El rediseño del panel Android (T24) est
 manualmente el 22 de diciembre de 2026. La recuperación de la vigilancia de T25 y las transferencias en
 segundo plano de T26 se validaron manualmente el 22 de diciembre de 2026.
 El resumen de salud y frescura de T27 está implementado y validado manualmente el 22 de diciembre de 2026.
+La tuerca de Ajustes de T28 se validó manualmente el 22 de diciembre de 2026.
 
 ## Notas
 

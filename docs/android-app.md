@@ -10,7 +10,8 @@ implementado y confirmado manualmente. Las alertas locales de T13 están impleme
 manualmente en ese móvil. La recuperación de la vigilancia tras reinicio y la guía de batería de T25 están
 implementadas y validadas manualmente el 22 de diciembre de 2026. Las transferencias en segundo plano de
 T26 están implementadas y validadas manualmente el 22 de diciembre de 2026. El resumen de salud y frescura
-de T27 está implementado y validado manualmente el 22 de diciembre de 2026. El explorador de archivos de T15 está implementado y validado manualmente en ese
+de T27 está implementado y validado manualmente el 22 de diciembre de 2026. La tuerca de Ajustes de T28 está
+implementada y validada manualmente el 22 de diciembre de 2026. El explorador de archivos de T15 está implementado y validado manualmente en ese
 móvil; las mejoras de Transferencias de T23 están implementadas y validadas manualmente. La pantalla de
 Transferencia muestra un pop-up centrado, con el fondo oscurecido y desenfocado, mientras hay actividad. La
 pantalla de Limpieza de T17 está implementada y validada manualmente. Las 90 pruebas instrumentadas pasan en
@@ -119,8 +120,8 @@ las pantallas de destino.
   (`dashboard_logo_monitorpro.png`), el subtítulo `Rendimiento en tus manos`, un
   indicador de conexión abreviado (`En vivo`, `Conectando…`, `Reconectando…`, `Sin datos` o `Sin conexión`) y,
   a la derecha, el botón de Ajustes. No muestra batería ni hora. La pastilla y el botón de Ajustes tienen
-  bordes redondeados y acabado de cristal; el botón de Ajustes usa un engranaje cian sobre el mismo cristal
-  líquido oscuro. La fila de la cabecera reserva el recorte horizontal de cámara para que ambos queden fuera
+  bordes redondeados y acabado de cristal; el botón de Ajustes usa un engranaje blanco de seis dientes (T28) sobre
+  el mismo cristal líquido oscuro. La fila de la cabecera reserva el recorte horizontal de cámara para que ambos queden fuera
   de él. La app se instala como **MonitorPro** y su icono usa el logo del proyecto.
 - Debajo hay una tarjeta de resumen con el estado de salud y tres métricas reales: CPU (métrica `Usage` del
   grupo `cpu`), RAM (`Usage` del grupo `memory`) y almacenamiento (porcentaje usado del volumen `C:`; si no

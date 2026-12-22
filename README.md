@@ -101,7 +101,7 @@ instrumentadas de Android pasaron en un móvil Android 13 (API 33) por ADB inal�
 manuales de T20, T21 y T11 se completaron en ese móvil, y las de T22 y T13 también. T15 está implementado y
 validado manualmente; T23 está implementado y validado manualmente; T16 está implementado y validado
 manualmente; T17 está implementada y validada manualmente; T18 está implementado y validado manualmente;
-T24 está implementado y validado manualmente; T25, T26 y T27 están implementados y validados manualmente.
+T24 está implementado y validado manualmente; T25, T26, T27 y T28 están implementados y validados manualmente.
 La CI ejecuta las comprobaciones automáticas en cada push a `main` y en cada PR y compila el APK de pruebas.
 
 Para consultar el inventario real de sensores con la sonda de diagnóstico, abre una terminal de PowerShell como administrador (cobertura completa), carga la toolchain y ejecuta:

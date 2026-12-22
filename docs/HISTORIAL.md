@@ -552,3 +552,23 @@
    `assembleDebugAndroidTest`; pasan 90 pruebas instrumentadas en 15 suites. El usuario confirmó la tarea
    el 2026-12-22.
 5. **Fecha de creación:** 2026-12-22
+
+## T28 — Tuerca de Ajustes · PR pendiente
+
+1. **Nombre:** Tuerca de Ajustes
+2. **¿Qué hace y por qué?:** Sustituye la tuerca azul de ocho dientes del botón de Ajustes del panel por una
+   blanca de seis dientes, manteniendo el tamaño, la posición y la apertura de Ajustes. Busca una lectura más
+   limpia del botón sobre la cabecera.
+3. **Dónde verlo (archivo y líneas):**
+   - Icono: `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/DashboardArtwork.kt`
+     (líneas 208–249; seis dientes en la línea 249).
+   - Botón: `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/DashboardHeader.kt`
+     (líneas 212–233; color blanco en la línea 230).
+   - Comportamiento: `src/android/app/src/androidTest/java/io/github/antoniorb1913/controlpc/ui/DashboardScreenTest.kt`
+     (líneas 55–80).
+4. **Cómo comprobar que funciona:** En Android 13 (API 33), con el APK final, se comprobó visualmente que la
+   tuerca del botón de Ajustes es blanca y de seis dientes, y el botón sigue abriendo Ajustes. Pasan
+   `ktlintCheck`, `detekt`, `lintDebug`, `testDebugUnitTest` (213 pruebas JVM en 43 suites), `assembleDebug` y
+   `assembleDebugAndroidTest`; pasan 90 pruebas instrumentadas en 15 suites. El usuario confirmó la tarea el
+   2026-12-22.
+5. **Fecha de creación:** 2026-12-22
