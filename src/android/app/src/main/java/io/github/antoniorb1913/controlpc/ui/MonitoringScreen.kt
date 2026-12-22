@@ -52,6 +52,7 @@ private class MonitoringScreenUiState {
     var showRenameProfile by mutableStateOf(false)
     var showDeleteProfile by mutableStateOf(false)
     var showSensorPicker by mutableStateOf(false)
+    var showTransferProfiles by mutableStateOf(false)
     var configuringNewChartId by mutableStateOf<String?>(null)
     var presentingProfileId by mutableStateOf<String?>(null)
     val snackbarHostState = SnackbarHostState()
@@ -60,6 +61,7 @@ private class MonitoringScreenUiState {
         showRenameProfile = false
         showSensorPicker = false
         showDeleteProfile = false
+        showTransferProfiles = false
     }
 
     companion object {
@@ -73,6 +75,7 @@ private class MonitoringScreenUiState {
                         state.presentingProfileId.orEmpty(),
                         state.showRenameProfile,
                         state.configuringNewChartId.orEmpty(),
+                        state.showTransferProfiles,
                     )
                 },
                 restore = { values ->
@@ -83,6 +86,7 @@ private class MonitoringScreenUiState {
                         presentingProfileId = (values[3] as String).ifEmpty { null }
                         showRenameProfile = values[4] as Boolean
                         configuringNewChartId = (values.getOrNull(5) as? String).orEmpty().ifEmpty { null }
+                        showTransferProfiles = (values.getOrNull(6) as? Boolean) ?: false
                     }
                 },
             )
@@ -98,6 +102,8 @@ internal fun MonitoringScreen(
     onDismissMessage: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenHistory: () -> Unit = {},
+    onExportProfiles: () -> Unit = {},
+    onImportProfiles: () -> Unit = {},
 ) {
     val ui = rememberSaveable(saver = MonitoringScreenUiState.saver) { MonitoringScreenUiState() }
     val selectedProfile =
@@ -150,6 +156,8 @@ internal fun MonitoringScreen(
         readings = readings,
         ui = ui,
         onAction = onAction,
+        onExportProfiles = onExportProfiles,
+        onImportProfiles = onImportProfiles,
     )
 }
 
@@ -216,6 +224,7 @@ private fun MonitoringScreenScaffold(
 }
 
 @Composable
+@Suppress("LongMethod")
 private fun MonitoringBody(
     monitoringState: MonitoringUiState,
     selectedProfile: MonitoringProfile?,
@@ -264,6 +273,7 @@ private fun MonitoringBody(
                     canAddProfile = canAddProfile,
                     onSelectProfile = onSelectProfile,
                     onAddProfile = { ui.showAddProfile = true },
+                    onTransferProfiles = { ui.showTransferProfiles = true },
                     modifier = Modifier.width(SIDEBAR_WIDTH).fillMaxHeight(),
                 )
                 profileContent(Modifier.weight(1f).fillMaxHeight())
@@ -279,6 +289,7 @@ private fun MonitoringBody(
                     canAddProfile = canAddProfile,
                     onSelectProfile = onSelectProfile,
                     onAddProfile = { ui.showAddProfile = true },
+                    onTransferProfiles = { ui.showTransferProfiles = true },
                 )
                 profileContent(Modifier.weight(1f).fillMaxHeight())
             }
@@ -310,6 +321,7 @@ private fun MonitoringProfilePanel(
 }
 
 @Composable
+@Suppress("LongMethod")
 private fun MonitoringScreenDialogs(
     monitoringState: MonitoringUiState,
     selectedProfile: MonitoringProfile?,
@@ -317,7 +329,22 @@ private fun MonitoringScreenDialogs(
     readings: Map<String, SensorReading>,
     ui: MonitoringScreenUiState,
     onAction: (MonitoringAction) -> Unit,
+    onExportProfiles: () -> Unit,
+    onImportProfiles: () -> Unit,
 ) {
+    if (ui.showTransferProfiles) {
+        MonitoringTransferProfilesDialog(
+            onExport = {
+                ui.showTransferProfiles = false
+                onExportProfiles()
+            },
+            onImport = {
+                ui.showTransferProfiles = false
+                onImportProfiles()
+            },
+            onDismiss = { ui.showTransferProfiles = false },
+        )
+    }
     if (ui.showAddProfile) {
         MonitoringAddProfileDialog(
             profiles = monitoringState.profiles,

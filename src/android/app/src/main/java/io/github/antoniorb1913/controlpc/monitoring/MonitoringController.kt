@@ -136,6 +136,29 @@ internal class MonitoringController(
         return false
     }
 
+    fun profilesForExport(): List<MonitoringProfile>? = if (loaded) document.profiles else null
+
+    fun importProfiles(profiles: List<MonitoringProfile>): MonitoringProfileImportResult {
+        if (!loaded) {
+            return MonitoringProfileImportResult.NotReady
+        }
+
+        return try {
+            validateImportedMonitoringProfiles(profiles)
+            val merged = mergeImportedMonitoringProfiles(document, profiles, newId)
+            if (merged == null) {
+                MonitoringProfileImportResult.LimitReached
+            } else {
+                document = merged
+                publish()
+                persist()
+                MonitoringProfileImportResult.Imported(profiles.size)
+            }
+        } catch (_: IllegalArgumentException) {
+            MonitoringProfileImportResult.Invalid
+        }
+    }
+
     fun recordSample(
         data: TelemetryData,
         nowMillis: Long,

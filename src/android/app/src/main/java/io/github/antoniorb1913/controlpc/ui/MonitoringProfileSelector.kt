@@ -31,6 +31,7 @@ internal fun MonitoringProfileSidebar(
     canAddProfile: Boolean,
     onSelectProfile: (String) -> Unit,
     onAddProfile: () -> Unit,
+    onTransferProfiles: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -71,6 +72,16 @@ internal fun MonitoringProfileSidebar(
                     .fillMaxWidth()
                     .testTag("monitoring-add-profile"),
         )
+        InteriorTextButton(
+            text = stringResource(R.string.monitoring_transfer_profiles),
+            onClick = onTransferProfiles,
+            accent = ControlPcColors.MonitorAccent,
+            compact = true,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .testTag("monitoring-transfer-profiles"),
+        )
     }
 }
 
@@ -81,6 +92,7 @@ internal fun MonitoringProfileStrip(
     canAddProfile: Boolean,
     onSelectProfile: (String) -> Unit,
     onAddProfile: () -> Unit,
+    onTransferProfiles: () -> Unit,
 ) {
     Row(
         modifier =
@@ -104,6 +116,13 @@ internal fun MonitoringProfileStrip(
             accent = ControlPcColors.MonitorAccent,
             enabled = canAddProfile,
             modifier = Modifier.testTag("monitoring-add-profile"),
+        )
+        InteriorTextButton(
+            text = stringResource(R.string.monitoring_transfer_profiles),
+            onClick = onTransferProfiles,
+            accent = ControlPcColors.MonitorAccent,
+            compact = true,
+            modifier = Modifier.testTag("monitoring-transfer-profiles"),
         )
     }
 }

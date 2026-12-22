@@ -576,11 +576,41 @@ class MonitoringScreenTest {
         }
     }
 
+    @Test
+    fun exportsProfilesFromTransferDialog() {
+        var exported = false
+        setMonitoringContent(
+            profiles = listOf(profile()),
+            onExportProfiles = { exported = true },
+        )
+
+        composeTestRule.onNodeWithTag("monitoring-transfer-profiles").performClick()
+        composeTestRule.onNodeWithText("Transferir perfiles").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("monitoring-export-profiles").assertIsDisplayed().performClick()
+        composeTestRule.runOnIdle { assertTrue(exported) }
+    }
+
+    @Test
+    fun importsProfilesFromTransferDialog() {
+        var imported = false
+        setMonitoringContent(
+            profiles = listOf(profile()),
+            onImportProfiles = { imported = true },
+        )
+
+        composeTestRule.onNodeWithTag("monitoring-transfer-profiles").performClick()
+        composeTestRule.onNodeWithText("Transferir perfiles").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("monitoring-import-profiles").assertIsDisplayed().performClick()
+        composeTestRule.runOnIdle { assertTrue(imported) }
+    }
+
     private fun setMonitoringContent(
         profiles: List<MonitoringProfile>,
         history: Map<String, List<SensorHistorySample>> = emptyMap(),
         onAction: (MonitoringAction) -> Unit = {},
         onOpenHistory: () -> Unit = {},
+        onExportProfiles: () -> Unit = {},
+        onImportProfiles: () -> Unit = {},
     ) {
         composeTestRule.setContent {
             ControlPcTheme {
@@ -597,6 +627,8 @@ class MonitoringScreenTest {
                     onBack = {},
                     onDismissMessage = {},
                     onOpenHistory = onOpenHistory,
+                    onExportProfiles = onExportProfiles,
+                    onImportProfiles = onImportProfiles,
                 )
             }
         }

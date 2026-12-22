@@ -641,3 +641,54 @@
    `lintDebug`, `testDebugUnitTest` (224 pruebas JVM en 46 suites), `assembleDebug` y
    `assembleDebugAndroidTest`; pasan 93 pruebas instrumentadas en 16 suites.
 5. **Fecha de creación:** 2026-12-22
+
+## T31 — Exportar e importar perfiles de monitorización · PR pendiente
+
+1. **Nombre:** Exportar e importar perfiles de monitorización
+2. **¿Qué hace y por qué?:** Permite guardar todos los perfiles de Monitorización en un JSON versionado y
+   recuperarlos después o en otro móvil sin volver a crearlos. En Monitorización, el botón `Transferir` abre un
+   diálogo con `Exportar perfiles` e `Importar perfiles`. La exportación usa el selector de archivos de Android,
+   propone `monitorpro-perfiles.json` y guarda solo el formato, la versión y las definiciones de perfiles y
+   gráficos, sin credenciales, dirección del PC ni lecturas. La importación valida el archivo (formato, versión,
+   reglas de T21, límite de 16 perfiles y 1 MiB), lo rechaza completo si no cabe o no es válido y añade los
+   perfiles a los actuales con identificadores nuevos y nombres únicos con sufijo numérico. Nunca borra perfiles
+   locales y mantiene el perfil seleccionado. La lectura y la escritura usan el selector de documentos de Android,
+   así que no se añaden permisos.
+3. **Dónde verlo (archivo y líneas):**
+   - Códec, validación y fusión:
+     `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/monitoring/MonitoringProfileTransfer.kt`
+     (líneas 1–155).
+   - Acceso a archivos:
+     `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/monitoring/MonitoringProfileTransferStore.kt`
+     (líneas 1–68).
+   - Controlador e integración:
+     `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/monitoring/MonitoringController.kt`
+     (líneas 139–160), `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/MainViewModel.kt`
+     (líneas 101–102 y 424–491) y
+     `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/ControlPcApp.kt` (líneas 297–337).
+   - Interfaz y textos:
+     `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/MonitoringProfileSelector.kt`
+     (líneas 28–126), `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/MonitoringScreen.kt`
+     (líneas 55, 78, 89, 105–106, 159–160, 276, 292 y 335–345),
+     `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/MonitoringTransferProfilesDialog.kt`
+     (líneas 1–41) y `src/android/app/src/main/res/values/strings_t31.xml` (líneas 1–15).
+   - Pruebas:
+     `src/android/app/src/test/java/io/github/antoniorb1913/controlpc/monitoring/MonitoringProfileTransferTest.kt`
+     (líneas 1–245), `src/android/app/src/test/java/io/github/antoniorb1913/controlpc/monitoring/MonitoringControllerTest.kt`
+     (líneas 497–568) y
+     `src/android/app/src/androidTest/java/io/github/antoniorb1913/controlpc/ui/MonitoringScreenTest.kt`
+     (líneas 579–605).
+4. **Cómo comprobar que funciona:** En Android 13 (API 33), con el APK final:
+   1. Abre `Monitorización` y pulsa `Transferir`.
+   2. Pulsa `Exportar perfiles`; en el selector abre `Descargar` y pulsa `GUARDAR`.
+   3. Deberías ver `Perfiles exportados.` y `monitorpro-perfiles.json` en Descargas.
+   4. Pulsa otra vez `Transferir` → `Importar perfiles` y elige el mismo archivo.
+   5. Deberías ver `Perfiles importados: 1.` y un perfil duplicado con sufijo `(2)`; la importación no borra los
+      locales.
+   6. Si no quieres conservar las copias, elimínalas con `Eliminar perfil`.
+
+   La comprobación manual se hizo con el selector del sistema: se exportó el perfil local, se importó el mismo
+   archivo y se restauraron los perfiles originales del móvil. El usuario confirmó la tarea el 2026-12-22. Pasan
+   `ktlintCheck`, `detekt`, `lintDebug`, `testDebugUnitTest` (233 pruebas JVM en 47 suites), `assembleDebug` y
+   `assembleDebugAndroidTest`; pasan 95 pruebas instrumentadas en 16 suites.
+5. **Fecha de creación:** 2026-12-22

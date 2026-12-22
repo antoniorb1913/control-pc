@@ -13,10 +13,11 @@ T26 están implementadas y validadas manualmente el 22 de diciembre de 2026. El 
 de T27 está implementado y validado manualmente el 22 de diciembre de 2026. La tuerca de Ajustes de T28 está
 implementada y validada manualmente el 22 de diciembre de 2026. La accesibilidad y el modo inmersivo de T29
 están implementados y validados manualmente el 22 de diciembre de 2026. El redescubrimiento del PC por mDNS de
-T30 está implementado y validado manualmente el 22 de diciembre de 2026. El explorador de archivos de T15 está implementado y validado manualmente en ese
+T30 está implementado y validado manualmente el 22 de diciembre de 2026. La transferencia de perfiles de
+monitorización de T31 está implementada y validada manualmente el 22 de diciembre de 2026. El explorador de archivos de T15 está implementado y validado manualmente en ese
 móvil; las mejoras de Transferencias de T23 están implementadas y validadas manualmente. La pantalla de
 Transferencia muestra un pop-up centrado, con el fondo oscurecido y desenfocado, mientras hay actividad. La
-pantalla de Limpieza de T17 está implementada y validada manualmente. Las 93 pruebas instrumentadas pasan en
+pantalla de Limpieza de T17 está implementada y validada manualmente. Las 95 pruebas instrumentadas pasan en
 un móvil Android 13 (API 33). La ruta del permiso de red local de Android 17 queda pendiente de probar en un
 dispositivo con esa versión. La FASE 2 de T24, que adapta visualmente los menús y submenús interiores, está
 implementada y validada manualmente el 22 de diciembre de 2026; el dibujo de los gráficos no cambia y su
@@ -82,6 +83,10 @@ para usarse principalmente en horizontal; en vertical las tarjetas se apilan y s
   panel, barras y líneas, color con degradado, título personalizado, rangos, unidad automática, historial de
   60 segundos y disposición libre editable y persistente, además de una vista de solo gráficos a pantalla
   completa con la edición dentro.
+- **Transferencia de perfiles (T31)**: Monitorización añade el botón `Transferir` para exportar todos los
+  perfiles a un JSON versionado o importarlos desde el selector de archivos de Android. La importación valida
+  formato, versión y límites, y añade perfiles con identificadores nuevos y nombres únicos sin borrar los
+  locales; no incluye credenciales ni datos del PC y no añade permisos.
 - **Historial T11/T22**: el botón `Historial` de Monitorización abre directamente el panel de informes de
   T22, con selección manual de sensores, presets de periodo o fechas personalizadas, resumen estadístico sin
   gráficos y PDF guardado en Descargas. La pantalla de gráficos de T11 ya no está accesible.
@@ -387,6 +392,23 @@ desplazamiento; los gráficos pueden llegar hasta los bordes. Las asas de mover 
 excluidas de los gestos del sistema para poder agarrarlas también junto a los bordes. La pantalla de gestión
 no muestra el lienzo: muestra la lista de tarjetas descrita arriba.
 
+## Transferencia de perfiles (T31)
+
+En la gestión de Monitorización, el botón `Transferir` de la barra lateral —o de la tira horizontal en
+vertical— abre un diálogo con `Exportar perfiles` e `Importar perfiles`. Tocar fuera del diálogo o usar Atrás
+lo cierra. La exportación guarda todos los perfiles en un archivo JSON elegido con el selector del sistema;
+la app propone `monitorpro-perfiles.json`. El archivo incluye el identificador y la versión del formato y las
+definiciones de los perfiles y sus gráficos: nombres, sensores, tipos, colores, rangos, títulos y disposición.
+No incluye credenciales, la dirección del PC ni lecturas.
+
+La importación lee el archivo con el selector del sistema y admite hasta 1 MiB. Comprueba el formato
+`monitorpro.monitoring.profiles`, la versión 1 y las mismas reglas de perfiles y gráficos de T21; si algo no
+cuadra, no aplica ningún cambio y muestra un aviso en español. Los perfiles importados se añaden a los
+actuales: reciben identificadores nuevos y, si su nombre coincide con uno local, se renombran con un sufijo
+numérico como `General (2)`. El perfil seleccionado no cambia. Si la suma supera el máximo de 16 perfiles, se
+rechaza la importación completa. La app no añade permisos de almacenamiento: la lectura y la escritura usan el
+selector de documentos de Android.
+
 ## Historial (T11/T22)
 
 El botón `Historial` de la barra superior de la gestión de Monitorización aparece siempre que haya un perfil
@@ -535,10 +557,11 @@ descargas —incluida la descarga simultánea de varios archivos—, navegación
   rediseño de Transferencias), el resumen real de CPU, RAM y almacenamiento, la salud del panel de T24 y la
   frescura de T27, la limpieza Android (cliente HTTP, validación de respuestas, selección, ejecución y
   estados), la política de visibilidad de las barras del sistema, la selección de candidatos de
-  redescubrimiento mDNS y la verificación de la dirección candidata. En el PC de desarrollo pasan 224 pruebas en
-  46 suites.
+  redescubrimiento mDNS, la verificación de la dirección candidata y la transferencia de perfiles de
+  monitorización (códec, validación, fusión de nombres y límite de 16). En el PC de desarrollo pasan 233
+  pruebas JVM en 47 suites.
 
-En el repositorio hay 93 pruebas instrumentadas (16 suites):
+En el repositorio hay 95 pruebas instrumentadas (16 suites):
 
 - `AndroidPairingStoreTest` (4 pruebas): guardado, lectura, cifrado en reposo, borrado y detección de
   corrupción con Android Keystore. Usan preferencias y una clave de prueba propias, no tocan el emparejamiento
@@ -558,7 +581,7 @@ En el repositorio hay 93 pruebas instrumentadas (16 suites):
 - `AndroidAlertWatchStoreTest` (1): persistencia del estado de vigilancia, el cursor y el error.
 - `AlertNotificationsTest` (2): creación de los canales de alerta y vigilancia, y título y texto de las
   notificaciones para umbrales `Above` y `Below`.
-- `MonitoringScreenTest` (22): estado vacío con el botón inferior de añadir, sin botón superior de añadir
+- `MonitoringScreenTest` (24): estado vacío con el botón inferior de añadir, sin botón superior de añadir
   gráfico y con Historial visible, apertura del
   historial desde la barra superior, fila de
   perfil con título, tipo, sensor y valor, mínimo y máximo compactos de un circular, alta de perfil, renombrado
@@ -570,7 +593,8 @@ En el repositorio hay 93 pruebas instrumentadas (16 suites):
   perfil y muestra su lista y segunda que abre el visor, edición de disposición desde el menú de pulsación
   larga, redimensionado libre de un gráfico sin tocar al otro, movimiento libre desde cualquier punto del
   gráfico, apertura de la vista de solo gráficos y vuelta
-  atrás, salida del modo edición con Atrás y confirmación de borrado de perfil.
+  atrás, salida del modo edición con Atrás, confirmación de borrado de perfil y el diálogo de transferencia con
+  sus acciones de exportar e importar.
 - `HistoryReportScreenTest` (3): estado inicial y validación, selección de sensores con búsqueda, cambio de
   periodo y generación de la petición, y estados de guardado, generando, sin datos y error.
 - `AndroidHistoryReportRendererTest` (1): renderiza un PDF válido con `PdfDocument` y comprueba con
@@ -588,7 +612,7 @@ En el repositorio hay 93 pruebas instrumentadas (16 suites):
 - `TransferNotificationsTest` (4): canal de transferencias, notificación de subida con progreso y cola,
   descarga con progreso indeterminado y estado de cancelación.
 
-Las 93 pruebas instrumentadas pasaron en un móvil Android 13 (API 33) por ADB inalámbrico. Para conservar
+Las 95 pruebas instrumentadas pasaron en un móvil Android 13 (API 33) por ADB inalámbrico. Para conservar
 los datos del emparejamiento, se instala con `install -r` y se lanza la instrumentación directamente. No se
 usa `connectedDebugAndroidTest` de Gradle si hay datos que conservar: al terminar desinstala la app y borra
 sus preferencias locales, incluido el emparejamiento.
@@ -613,6 +637,13 @@ verificación de un endpoint candidato con el certificado fijado y el token (`Ht
 La comprobación manual se hizo en Android 13 (API 33) con el APK final: se guardó temporalmente una IP
 incorrecta en el emparejamiento y la app recuperó la real por mDNS, verificó el certificado y el token y volvió a
 `En vivo` sin pedir QR. El usuario confirmó la tarea el 2026-12-22.
+
+T31 cubre con pruebas JVM el códec, la validación del archivo, la fusión con identificadores y nombres nuevos
+y el límite de 16 (`MonitoringProfileTransferTest`), además del guardado a través del controlador
+(`MonitoringControllerTest`). `MonitoringScreenTest` añade dos pruebas del diálogo y sus acciones. La
+comprobación manual en Android 13 (API 33) se hizo con el selector del sistema: se exportó el perfil local a
+Descargas, se importó el mismo archivo y la app mostró `General (2)` y `Perfiles importados: 1.`. Después se
+restauraron los perfiles originales del móvil. El usuario confirmó la tarea el 2026-12-22.
 
 ```powershell
 . .\scripts\use-toolchain.ps1

@@ -1,6 +1,7 @@
 package io.github.antoniorb1913.controlpc.ui
 
 import android.app.Application
+import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
@@ -33,9 +34,15 @@ import io.github.antoniorb1913.controlpc.history.HistoryReportRequest
 import io.github.antoniorb1913.controlpc.history.HistoryReportUiState
 import io.github.antoniorb1913.controlpc.history.HttpHistoryApi
 import io.github.antoniorb1913.controlpc.history.RoomHistoryCache
+import io.github.antoniorb1913.controlpc.monitoring.AndroidMonitoringProfileTransferStore
 import io.github.antoniorb1913.controlpc.monitoring.AndroidMonitoringStore
 import io.github.antoniorb1913.controlpc.monitoring.MonitoringAction
 import io.github.antoniorb1913.controlpc.monitoring.MonitoringController
+import io.github.antoniorb1913.controlpc.monitoring.MonitoringProfileImportResult
+import io.github.antoniorb1913.controlpc.monitoring.MonitoringProfileTransferCodec
+import io.github.antoniorb1913.controlpc.monitoring.MonitoringProfileTransferError
+import io.github.antoniorb1913.controlpc.monitoring.MonitoringProfileTransferException
+import io.github.antoniorb1913.controlpc.monitoring.MonitoringProfileTransferStore
 import io.github.antoniorb1913.controlpc.monitoring.MonitoringUiState
 import io.github.antoniorb1913.controlpc.monitoring.withMonitoringVolumeSensors
 import io.github.antoniorb1913.controlpc.network.AgentTls
@@ -91,6 +98,8 @@ internal class MainViewModel(
                 showSystemBars = displaySettingsStore.showSystemBars(),
             ),
         )
+    private val monitoringProfileTransferStore: MonitoringProfileTransferStore =
+        AndroidMonitoringProfileTransferStore(appContext)
     private val pairingRediscovery =
         PairingRediscovery(
             scope = viewModelScope,
@@ -189,6 +198,7 @@ internal class MainViewModel(
         )
     private var pairingJob: Job? = null
     private var unpairJob: Job? = null
+    private var monitoringTransferJob: Job? = null
 
     val uiState: StateFlow<ControlPcUiState> = _uiState.asStateFlow()
     val monitoringState: StateFlow<MonitoringUiState> = monitoringController.state
@@ -409,6 +419,75 @@ internal class MainViewModel(
 
     fun onMonitoringAction(action: MonitoringAction) {
         monitoringController.handle(action)
+    }
+
+    fun exportMonitoringProfiles(uri: Uri) {
+        if (monitoringTransferJob?.isActive == true) {
+            return
+        }
+
+        val profiles = monitoringController.profilesForExport()
+        if (profiles == null) {
+            showMessage(appContext.uiText(R.string.monitoring_export_error))
+            return
+        }
+
+        monitoringTransferJob =
+            viewModelScope.launch {
+                try {
+                    val contents = MonitoringProfileTransferCodec.encode(profiles)
+                    monitoringProfileTransferStore.write(uri, contents)
+                    showMessage(appContext.uiText(R.string.monitoring_export_success))
+                } catch (exception: CancellationException) {
+                    throw exception
+                } catch (_: Exception) {
+                    showMessage(appContext.uiText(R.string.monitoring_export_error))
+                }
+            }
+    }
+
+    fun importMonitoringProfiles(uri: Uri) {
+        if (monitoringTransferJob?.isActive == true) {
+            return
+        }
+
+        monitoringTransferJob =
+            viewModelScope.launch {
+                try {
+                    val contents = monitoringProfileTransferStore.read(uri)
+                    val profiles = MonitoringProfileTransferCodec.decode(contents)
+
+                    when (val result = monitoringController.importProfiles(profiles)) {
+                        is MonitoringProfileImportResult.Imported ->
+                            showMessage(
+                                appContext.getString(R.string.monitoring_import_success, result.count),
+                            )
+
+                        MonitoringProfileImportResult.LimitReached ->
+                            showMessage(appContext.uiText(R.string.monitoring_import_limit))
+
+                        MonitoringProfileImportResult.Invalid ->
+                            showMessage(appContext.uiText(R.string.monitoring_import_invalid))
+
+                        MonitoringProfileImportResult.NotReady ->
+                            showMessage(appContext.uiText(R.string.monitoring_import_error))
+                    }
+                } catch (exception: MonitoringProfileTransferException) {
+                    val messageResource =
+                        when (exception.reason) {
+                            MonitoringProfileTransferError.InvalidFile ->
+                                R.string.monitoring_import_invalid
+
+                            MonitoringProfileTransferError.UnsupportedVersion ->
+                                R.string.monitoring_import_version
+                        }
+                    showMessage(appContext.uiText(messageResource))
+                } catch (exception: CancellationException) {
+                    throw exception
+                } catch (_: Exception) {
+                    showMessage(appContext.uiText(R.string.monitoring_import_error))
+                }
+            }
     }
 
     fun onTransfersAction(action: TransfersAction) {
