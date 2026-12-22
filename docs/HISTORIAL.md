@@ -693,7 +693,7 @@
    `assembleDebugAndroidTest`; pasan 95 pruebas instrumentadas en 16 suites.
 5. **Fecha de creación:** 2026-12-22
 
-## T32 — Release firmada con minify · PR pendiente
+## T32 — Release firmada con minify · PR #32
 
 1. **Nombre:** Release firmada con minify
 2. **¿Qué hace y por qué?:** Activa R8 y la reducción de recursos en la build de release y firma el APK con un
