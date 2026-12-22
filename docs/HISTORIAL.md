@@ -612,7 +612,7 @@
    2026-12-22.
 5. **Fecha de creación:** 2026-12-22
 
-## T30 — Redescubrimiento del PC por mDNS · PR pendiente
+## T30 — Redescubrimiento del PC por mDNS · PR #30
 
 1. **Nombre:** Redescubrimiento del PC por mDNS
 2. **¿Qué hace y por qué?:** Cuando el PC cambia de IP o vuelve a aparecer, la app refresca el descubrimiento
