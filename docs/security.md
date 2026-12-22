@@ -64,6 +64,8 @@ No se recopilan datos de uso, analítica ni telemetría hacia Internet. No hay n
   perfil privado, a `LocalSubnet` y al ejecutable del agente para TCP 54444 y UDP 5353.
 - mDNS publica `_controlpc._tcp` y el puerto; no se usa para autenticar. La app obtiene la huella del
   certificado del QR, no de mDNS.
+- Para actualizar la dirección de un emparejamiento (T30), mDNS solo aporta un candidato: la app exige TLS con
+  la huella fijada y que `GET /api/v1/me` acepte el token antes de sustituir host y puerto.
 - No se permite tráfico saliente a Internet, UPnP, NAT-PMP, *port forwarding*, relay ni VPN.
 
 ### 5.2. Emparejamiento
@@ -214,7 +216,7 @@ Estado de la revisión final:
 - Los avisos de terceros están en [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 - El instalador de T18 se validó manualmente en el PC real y se fusionó en `main` (PR #23). Los checks
   finales del 2026-12-22 se repitieron sobre el estado fusionado: formato, compilación sin avisos y 264
-  pruebas .NET; `ktlint`, `detekt`, `lintDebug`, 217 pruebas JVM y generación de los APK de Android.
+  pruebas .NET; `ktlint`, `detekt`, `lintDebug`, 224 pruebas JVM y generación de los APK de Android.
 - No se identificaron vulnerabilidades críticas ni altas en la revisión estática y de controles. No es una
   auditoría de seguridad externa.
 

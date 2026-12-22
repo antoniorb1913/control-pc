@@ -81,7 +81,7 @@ están en [limpieza-pc.md](limpieza-pc.md).
 
 ## Pruebas
 
-T17 añade 11 pruebas JVM y 12 instrumentadas. En el PC de desarrollo pasan 217 pruebas JVM en 44 suites y
+T17 añade 11 pruebas JVM y 12 instrumentadas. En el PC de desarrollo pasan 224 pruebas JVM en 46 suites y
 93 pruebas instrumentadas en 16 suites en el móvil Android 13 (API 33) por ADB inalámbrico:
 
 - `HttpCleanupApiTest` (4): vista previa con TLS fijado, ejecución y cuerpo enviado, errores HTTP, permiso

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pairing_endpoint_save_error">El PC cambió de dirección, pero no se pudo guardar la nueva dirección en este móvil.</string>
+</resources>

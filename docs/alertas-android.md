@@ -118,7 +118,7 @@ Push-Location .\src\android
 Pop-Location
 ```
 
-En el PC de desarrollo pasan 217 pruebas JVM en 44 suites. Las pruebas de esta tarea cubren el cliente HTTP y
+En el PC de desarrollo pasan 224 pruebas JVM en 46 suites. Las pruebas de esta tarea cubren el cliente HTTP y
 su validación, el cursor, la inicialización, la paginación, la política de notificaciones y, desde T25, la
 política de reinicio tras `BOOT_COMPLETED` o `MY_PACKAGE_REPLACED`. Las 93 pruebas instrumentadas en 16
 suites pasaron en el móvil de pruebas con Android 13 (API 33), incluidas las de canales y contenido de
@@ -130,6 +130,10 @@ servicio y la notificación `Vigilando alertas del PC.` volvieron solos.
 
 En T26 se añadió una prueba de que la limpieza de notificaciones de alertas y vigilancia no cancela los canales
 de transferencias.
+
+En T30 la actualización de la dirección del emparejamiento se hace en la app al redescubrir el PC. El servicio
+de vigilancia carga el emparejamiento al iniciar su bucle y no hace descubrimiento mDNS propio, así que una
+vigilancia que ya estuviera en marcha debe reiniciarse para tomar la dirección nueva.
 
 En la comprobación real se emparejó temporalmente el móvil, se activó el modo vigilancia desde Ajustes y se
 verificó que el servicio aparecía en primer plano con su notificación. Después:
