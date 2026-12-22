@@ -60,7 +60,8 @@ catálogo en vivo o de su caché y los usa al pintar el historial.
 ## Retención
 
 La retención se configura en `src/pc/DesktopAgent/appsettings.json`, que se copia junto
-al ejecutable del agente:
+al ejecutable del agente. En una instalación de T18, el archivo está en
+`C:\Program Files\Control PC\Agent\appsettings.json` y editarlo requiere permisos de administrador:
 
 ```json
 {

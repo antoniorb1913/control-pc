@@ -146,7 +146,8 @@ Al terminar se muestran los archivos eliminados y, si los hay, los omitidos por 
 ## Ayudante elevado de temporales de Windows
 
 El agente de escritorio y su API nunca se elevan. La categoría de temporales de Windows la ejecuta un proceso
-separado, `ControlPc.CleanupHelper`, que:
+separado, `ControlPc.CleanupHelper`, que desde T18 se instala como servicio de Windows con arranque
+automático y que:
 
 - requiere permisos de administrador;
 - no abre puertos ni hace peticiones de red;
@@ -155,8 +156,8 @@ separado, `ControlPc.CleanupHelper`, que:
 - se comunica por el named pipe local `ControlPc.CleanupHelper.v1` con un protocolo versionado.
 
 Si el ayudante no está en ejecución, la categoría de temporales de Windows aparece como no disponible y el
-resto de la limpieza sigue funcionando. El instalador de T18 deberá instalarlo y arrancarlo; mientras tanto se
-inicia a mano con permisos de administrador para probarlo:
+resto de la limpieza sigue funcionando. El instalador de T18 lo instala como servicio y lo arranca; para
+probar el ayudante en desarrollo también se puede iniciar a mano con permisos de administrador:
 
 ```powershell
 Start-Process -Verb RunAs -FilePath .\src\pc\CleanupHelper\bin\Release\net10.0-windows\ControlPc.CleanupHelper.exe

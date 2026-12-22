@@ -96,7 +96,7 @@ Las unidades se interpretan según el tipo de sensor de LibreHardwareMonitor: te
 
 - PawnIO 2.2.0.0 ya estaba instalado y en ejecución antes de T03, instalado por Remote System Monitor Server.
 - LibreHardwareMonitorLib 0.9.6 usa PawnIO para el acceso de bajo nivel. La lectura completa necesita además ejecutar el proceso con permisos de administrador.
-- T04 debe comprobar al arrancar que PawnIO está disponible y mostrar un estado claro si falta. El instalador de T18 deberá incluir o verificar PawnIO; no se debe depender de que siga instalado Remote System Monitor.
+- T04 debe comprobar al arrancar que PawnIO está disponible y mostrar un estado claro si falta. El instalador de T18 verifica que el servicio `PawnIO` existe y avisa si falta; no lo incluye ni depende de Remote System Monitor.
 - La sonda no instala drivers ni modifica la configuración de PawnIO.
 
 ## Limitaciones y recomendaciones para T04

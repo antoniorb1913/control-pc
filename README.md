@@ -2,7 +2,7 @@
 
 Aplicación personal para monitorizar el hardware de un PC Windows y gestionar sus archivos y limpieza desde dos móviles Android (uno fijo en el escritorio y otro personal), conectados a la misma red local.
 
-> **Estado:** base técnica con la sonda, el servicio de sensores, la API local de emparejamiento, el agente de escritorio WPF (bandeja, emparejamiento por QR, dispositivos, revocación y red), la telemetría WebSocket con Protobuf y la base de la app Android (descubrimiento, QR, TLS fijado, credencial en Keystore y conexión) validada en un móvil real con Android 15. El panel principal Android se ha rediseñado en T20 y la monitorización con perfiles (T21) está implementada y validada manualmente en Android 13. El historial del PC (T10) está validado y la pantalla de historial Android (T11) fue implementada y validada manualmente en Android 13. Desde T22, el botón Historial abre directamente el informe de historial Android (T22), que está implementado y validado manualmente en ese móvil. El motor de alertas del PC (T12) está implementado y validado manualmente en el PC de desarrollo. Las alertas locales Android (T13) están implementadas y validadas manualmente. La API de archivos del PC (T14) está implementada y validada manualmente; el explorador de transferencias Android (T15) está implementado y validado manualmente; las mejoras de transferencias de T23 están implementadas y validadas manualmente; el motor de limpieza del PC (T16) está implementado y validado manualmente; la pantalla Android de limpieza (T17) está implementada y validada manualmente. La ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa versión. "Control PC" es el nombre provisional.
+> **Estado:** base técnica con la sonda, el servicio de sensores, la API local de emparejamiento, el agente de escritorio WPF (bandeja, emparejamiento por QR, dispositivos, revocación y red), la telemetría WebSocket con Protobuf y la base de la app Android (descubrimiento, QR, TLS fijado, credencial en Keystore y conexión) validada en un móvil real con Android 15. El panel principal Android se rediseñó en T20 y se ha renovado en T24; la monitorización con perfiles (T21) está implementada y validada manualmente en Android 13. El historial del PC (T10) está validado y la pantalla de historial Android (T11) fue implementada y validada manualmente en Android 13. Desde T22, el botón Historial abre directamente el informe de historial Android (T22), que está implementado y validado manualmente en ese móvil. El motor de alertas del PC (T12) está implementado y validado manualmente en el PC de desarrollo. Las alertas locales Android (T13) están implementadas y validadas manualmente. La API de archivos del PC (T14) está implementada y validada manualmente; el explorador de transferencias Android (T15) está implementado y validado manualmente; las mejoras de transferencias de T23 están implementadas y validadas manualmente; el motor de limpieza del PC (T16) está implementado y validado manualmente; la pantalla Android de limpieza (T17) está implementada y validada manualmente. El instalador Windows (T18) está implementado y validado manualmente. El rediseño visual del panel y de los interiores Android (T24) está implementado y validado manualmente. La ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa versión. La app Android se instala como **MonitorPro** y usa el logo del proyecto como icono; el agente de escritorio, el instalador y el paquete Android conservan la identidad técnica Control PC.
 
 ## Alcance del MVP
 
@@ -46,17 +46,21 @@ El servicio de sensores usa LibreHardwareMonitor y PawnIO. Los móviles se empar
 - [Archivos en Android](docs/archivos-android.md)
 - [Limpieza en el PC](docs/limpieza-pc.md)
 - [Limpieza en Android](docs/limpieza-android.md)
+- [Instalador de Windows](docs/instalador.md)
 - [Agente de escritorio](docs/app-escritorio.md)
 - [App Android](docs/android-app.md)
+- [Iconos 3D de las tarjetas](docs/iconos/README.md)
 - [Plantilla de ADR](docs/adr/0000-plantilla.md)
 - [ADR-0001: arquitectura y stack](docs/adr/0001-arquitectura-y-stack.md)
 - [ADR-0002: seguridad y red local](docs/adr/0002-seguridad-y-red-local.md)
+- [ADR-0003: instalador de Windows](docs/adr/0003-instalador-windows.md)
 
 ## Requisitos
 
 - PC con Windows 11.
 - .NET SDK 10.0.405.
 - JDK 21 y Android SDK (plataforma 37.2 y build-tools 36.0.0). Android Studio es opcional.
+- Inno Setup 6.7.3 solo para construir el instalador de Windows; la app instalada no lo necesita.
 - Dos móviles Android reales (Android 8.0 o superior): el móvil fijo y el personal.
 - Git.
 
@@ -77,17 +81,20 @@ dotnet format .\src\pc\ControlPc.sln --verify-no-changes
 dotnet build .\src\pc\ControlPc.sln -c Release -warnaserror
 dotnet test .\src\pc\ControlPc.sln -c Release --no-build
 
+.\installer\build.ps1
+
 Push-Location .\src\android
 .\gradlew.bat --no-daemon :app:ktlintCheck :app:detekt :app:lintDebug :app:testDebugUnitTest `
     :app:assembleDebug :app:assembleDebugAndroidTest
 Pop-Location
 ```
 
-En el PC de desarrollo pasan las 261 pruebas .NET y las 198 pruebas JVM de Android. Las 82 pruebas
+En el PC de desarrollo pasan las 264 pruebas .NET y las 196 pruebas JVM de Android. Las 83 pruebas
 instrumentadas de Android pasaron en un móvil Android 13 (API 33) por ADB inalámbrico; las validaciones
 manuales de T20, T21 y T11 se completaron en ese móvil, y las de T22 y T13 también. T15 está implementado y
 validado manualmente; T23 está implementado y validado manualmente; T16 está implementado y validado
-manualmente; T17 está implementada y validada manualmente.
+manualmente; T17 está implementada y validada manualmente; T18 está implementado y validado manualmente;
+T24 está implementado y validado manualmente.
 La CI ejecuta las comprobaciones automáticas en cada push a `main` y en cada PR y compila el APK de pruebas.
 
 Para consultar el inventario real de sensores con la sonda de diagnóstico, abre una terminal de PowerShell como administrador (cobertura completa), carga la toolchain y ejecuta:
@@ -110,6 +117,11 @@ comprobar la red, además de autorizar carpetas para archivos; al cerrarla queda
 [docs/app-escritorio.md](docs/app-escritorio.md) y el contrato de TLS, rutas, QR, tokens y SQLite en
 [docs/api-emparejamiento.md](docs/api-emparejamiento.md).
 
+El instalador de Windows se construye con `.\installer\build.ps1` y deja
+`artifacts\installer\ControlPc-Setup-0.1.0.exe`. Instala el agente, el servicio de sensores, el ayudante de
+limpieza, el arranque del agente con la sesión y las reglas de firewall. El detalle está en
+[docs/instalador.md](docs/instalador.md).
+
 La app Android está en `src/android`. Se construye con `.\gradlew.bat :app:assembleDebug` y el APK
 queda en `src\android\app\build\outputs\apk\debug\app-debug.apk`. En Android 17 hay que conceder el permiso
 de red local; la cámara se pide al escanear el QR. El detalle de la pantalla, permisos, seguridad, límites
@@ -129,22 +141,24 @@ de las carpetas autorizadas desde la pestaña **Archivos** del agente. Todas sus
 `files` y mantienen las transferencias aisladas por dispositivo; el contrato está en
 [docs/archivos-pc.md](docs/archivos-pc.md). El cliente Android implementado en T15 permite descargar, subir
 en cola, descargar varios archivos a la vez y borrar a la papelera; T23 añade pestañas Inicio/Descargar/Subir,
-navegador compacto, Inicio en dos columnas y borrado del historial de transferencias. Su tarjeta del panel
-resume el estado, incluido el tamaño transferido, y la pantalla muestra un pop-up de progreso con el fondo
+navegador compacto y borrado del historial de transferencias. En la revisión de T24 la pantalla de
+Transferencia pasa a tener cabecera con título y un menú lateral de modos siempre visible: solo cambia el
+contenido de la derecha y desaparece la barra de pestañas superior. Desde T24 la tarjeta del panel es estática;
+la pantalla muestra un pop-up de progreso con el fondo
 oscurecido y desenfocado durante las transferencias activas. El detalle está en
 [docs/archivos-android.md](docs/archivos-android.md); T15 y T23 están validados manualmente.
 
 El motor de limpieza del PC permite vaciar la papelera de reciclaje y eliminar el contenido de Descargas y de
 los temporales del usuario y de Windows. Ofrece vista previa, confirmación explícita, omisión de bloqueados y
 auditoría. Los temporales de Windows se limpian con un ayudante elevado separado, sin red, que en T16 se inicia
-a mano y en T18 deberá quedar instalado. El contrato, la pestaña **Limpieza** y la API con permiso `cleanup`
+a mano y desde T18 el instalador crea y arranca como servicio. El contrato, la pestaña **Limpieza** y la API con permiso `cleanup`
 están en [docs/limpieza-pc.md](docs/limpieza-pc.md). El cliente Android de T17 está implementado y validado
-manualmente; su tarjeta muestra el tamaño o el estado de la limpieza y su pantalla permite revisar,
-seleccionar y ejecutar categorías. El detalle está en [docs/limpieza-android.md](docs/limpieza-android.md).
+manualmente; su pantalla permite revisar, seleccionar y ejecutar categorías. Desde T24 su tarjeta del panel es
+estática. El detalle está en [docs/limpieza-android.md](docs/limpieza-android.md).
 
 ## Seguridad y privacidad
 
-El proyecto se trata como si fuera público aunque solo se use en la red local. La API no se expone a Internet, usa TLS con certificado fijado y tokens por dispositivo; el agente que atiende la red y los archivos corre con permisos de usuario; las operaciones de borrado tienen papelera, vista previa y auditoría. No hay telemetría ni servicios de terceros.
+El proyecto se trata como si fuera público aunque solo se use en la red local. La API no se expone a Internet, usa TLS con certificado fijado y tokens por dispositivo; el agente que atiende la red y los archivos corre con permisos de usuario y solo dos servicios acotados, sin red, se ejecutan elevados: el de sensores y el ayudante de temporales de Windows. Las operaciones de borrado tienen papelera, vista previa y auditoría. No hay telemetría ni servicios de terceros.
 
 ## Repositorio
 

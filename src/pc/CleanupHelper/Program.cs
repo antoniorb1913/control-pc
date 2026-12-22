@@ -1,6 +1,8 @@
 using System.Security.Principal;
 using ControlPc.CleanupHelper;
-using ControlPc.Core.Cleanup;
+using ControlPc.Core;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 if (!OperatingSystem.IsWindows())
 {
@@ -19,24 +21,15 @@ using (var identity = WindowsIdentity.GetCurrent())
     }
 }
 
-var windowsDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-var windowsTempPath = Path.Combine(windowsDirectory, "Temp");
-using var cancellation = new CancellationTokenSource();
-Console.CancelKeyPress += (_, eventArgs) =>
+var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
 {
-    eventArgs.Cancel = true;
-    cancellation.Cancel();
-};
+    Args = args,
+    ContentRootPath = AppContext.BaseDirectory,
+});
+builder.Services.AddWindowsService(options => options.ServiceName = ProductInfo.CleanupHelperServiceName);
+builder.Services.AddHostedService<CleanupHelperWorker>();
 
-using var server = new CleanupPipeServer(windowsTempPath, CleanupHelperProtocol.PipeName);
-
-try
-{
-    await server.RunAsync(cancellation.Token).ConfigureAwait(false);
-}
-catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
-{
-    // La cancelación de Ctrl+C es el cierre normal del ayudante.
-}
+using var host = builder.Build();
+await host.RunAsync();
 
 return 0;

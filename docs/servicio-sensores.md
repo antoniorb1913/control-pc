@@ -9,7 +9,7 @@
 - muestrea a **1 Hz** por defecto;
 - expone catálogo, lecturas y estado por un **named pipe local con ACL**.
 
-Queda fuera de T04: instalar el servicio de forma permanente, abrir puertos, TLS, historial, alertas, archivos y la app Android. El instalador se hará en T18.
+Queda fuera de T04: instalar el servicio de forma permanente, abrir puertos, TLS, historial, alertas, archivos y la app Android. El instalador de T18 lo registra como servicio de Windows con arranque automático.
 
 ## Arranque en desarrollo
 
@@ -31,7 +31,7 @@ dotnet run --project .\src\pc\SensorProbe\ControlPc.SensorProbe.csproj -c Releas
 
 `SensorProbe --pipe snapshot` muestra la última lectura correcta, los estados y las temperaturas y RPM disponibles. Sin administrador el servicio arranca, pero avisa de que faltan sensores.
 
-El host usa `Microsoft.Extensions.Hosting.WindowsServices` con el nombre de servicio `ControlPcSensorService`. En T04 se validó temporalmente con una publicación self-contained, se arrancó como servicio de Windows, se consultó por el pipe y se eliminó el registro. La instalación permanente y el arranque con el sistema son parte de T18.
+El host usa `Microsoft.Extensions.Hosting.WindowsServices` con el nombre de servicio `ControlPcSensorService`. En T04 se validó temporalmente con una publicación self-contained; desde T18 el instalador lo registra con arranque automático, lo publica self-contained y lo arranca.
 
 ## Named pipe
 
@@ -163,15 +163,15 @@ La sonda de T03 veía 511 sensores sin filtrar; la diferencia principal son los 
 - En consola elevada el servicio vio 221 sensores y PawnIO 2.2.0.0; sin administrador vio 112 y avisó de cobertura parcial.
 - Se comprobó que las marcas `lastSuccessAtUtc` avanzan con el intervalo de muestreo en consola.
 - Se registró temporalmente como Windows Service con `sc.exe`, se arrancó como LocalSystem, se consultó por el pipe y se eliminó. No queda ningún servicio instalado.
-- Para esa prueba se publicó self-contained porque el runtime .NET 10 está instalado solo en el perfil del usuario. T18 deberá decidir si instala el runtime para todos los usuarios o publica el servicio self-contained.
+- Para esa prueba se publicó self-contained porque el runtime .NET 10 está instalado solo en el perfil del usuario. El instalador de T18 también publica el servicio self-contained, de modo que no depende del runtime del perfil de desarrollo.
 - La app Android no se ha modificado en T04.
 
 ## Limitaciones y tareas siguientes
 
-- No hay instalador ni arranque automático permanente; T18.
+- El instalador de T18 crea `ControlPcSensorService` con arranque automático y la tarea de servicios queda resuelta; se validó manualmente el 22 de diciembre de 2026.
 - No hay historial ni suscripciones en el servicio; las suscripciones de telemetría y el historial viven en el agente (T07 y T10).
 - El agente de escritorio consulta el estado del pipe desde T06 y consume catálogo y lecturas desde T07; desde T10 su hub arranca al iniciar el agente y guarda agregados sin necesitar clientes WebSocket. El contrato del historial está en [historial-pc.md](historial-pc.md).
 - La fuente es solo LibreHardwareMonitor; no hay proveedores adicionales.
 - Sin pasarela IPv4 no se publican sensores de red.
-- El ACL permite a cualquier usuario de una sesión interactiva local; el PC es de un solo usuario. La frontera real frente a la red será el agente y el firewall de T05/T18.
+- El ACL permite a cualquier usuario de una sesión interactiva local; el PC es de un solo usuario. La frontera real frente a la red es el agente y el firewall configurado por T05/T18.
 - La disponibilidad de algunos sensores depende del hardware, los permisos y PawnIO; el servicio no inventa valores y usa los estados anteriores.

@@ -3,7 +3,7 @@
 Estado: interfaz WPF implementada en T06. El cliente Android que escanea el QR se implementó en T08 y se
 validó en un móvil real con Android 15.
 
-El agente de escritorio es la aplicación Windows que el usuario abre para ver el estado del PC, emparejar un móvil, gestionar los dispositivos autorizados, comprobar la red, autorizar carpetas para archivos y revisar la limpieza. Corre con permisos normales y la API solo escucha en una interfaz local privada. Desde T12 incluye el motor de alertas del PC; su configuración y su API están en [alertas-pc.md](alertas-pc.md). Desde T14 permite autorizar y retirar carpetas para la API de archivos; el contrato está en [archivos-pc.md](archivos-pc.md). Desde T16 incluye la pestaña Limpieza y el contrato de la limpieza está en [limpieza-pc.md](limpieza-pc.md).
+El agente de escritorio es la aplicación Windows que el usuario abre para ver el estado del PC, emparejar un móvil, gestionar los dispositivos autorizados, comprobar la red, autorizar carpetas para archivos y revisar la limpieza. Corre con permisos normales y la API solo escucha en una interfaz local privada. Desde T12 incluye el motor de alertas del PC; su configuración y su API están en [alertas-pc.md](alertas-pc.md). Desde T14 permite autorizar y retirar carpetas para la API de archivos; el contrato está en [archivos-pc.md](archivos-pc.md). Desde T16 incluye la pestaña Limpieza y el contrato de la limpieza está en [limpieza-pc.md](limpieza-pc.md). Desde T18 se instala con el instalador Windows, arranca con la sesión y solo permite una instancia; el detalle está en [instalador.md](instalador.md).
 
 ## Arranque y bandeja
 
@@ -14,6 +14,8 @@ Se inicia con:
 dotnet run --project .\src\pc\DesktopAgent\ControlPc.DesktopAgent.csproj -c Release
 ```
 
+- En una instalación de T18, el acceso directo de la carpeta de inicio común abre el agente en cada inicio de sesión; también se puede abrir desde el menú Inicio.
+- El agente usa un mutex de instancia única. Si ya está abierto, el segundo proceso muestra un aviso y se cierra.
 - Cerrar la ventana con la X la oculta en la bandeja del sistema; no detiene la API, el anuncio mDNS ni el vigilante de red.
 - El menú de la bandeja ofrece abrir la ventana, ir a Estado, ir a Emparejar y Salir.
 - El botón Salir del pie de la ventana y la opción Salir de la bandeja detienen el runtime, cierran la API y liberan el certificado y la base antes de terminar el proceso.
@@ -87,8 +89,8 @@ El runtime evalúa la red y el firewall al arrancar y cada cinco segundos mientr
 - `src/pc/DesktopAgent/AgentRuntime.cs`: ciclo de vida de la API, certificado, mDNS, dispositivos, red y vigilante.
 - `src/pc/DesktopAgent/Files`: raíces autorizadas, resolución segura de rutas, catálogo, descarga con `Range`, subida reanudable, papelera de reciclaje y auditoría de archivos.
 - `src/pc/DesktopAgent/Cleanup`: categorías fijas, vista previa, confirmación, limpieza de Descargas y temporales del usuario, papelera y cliente del ayudante de Windows Temp.
-- `src/pc/CleanupHelper`: ayudante elevado, sin red, que solo limpia `%SystemRoot%\Temp` a través de un named pipe local.
-- `src/pc/DesktopAgent/App.xaml` y `App.xaml.cs`: recursos visuales, arranque, bandeja y cierre ordenado.
+- `src/pc/CleanupHelper`: servicio de Windows elevado y sin red que instala T18; solo limpia `%SystemRoot%\Temp` a través de un named pipe local.
+- `src/pc/DesktopAgent/App.xaml` y `App.xaml.cs`: recursos visuales, instancia única, arranque, bandeja y cierre ordenado.
 - `src/pc/DesktopAgent/MainWindow.xaml` y `MainWindow.xaml.cs`: ventana principal, pestañas y comportamiento de ocultar/minimizar.
 - `src/pc/DesktopAgent/Ui/ViewModels`: estado de cada pestaña, comandos y refresco.
 - `src/pc/DesktopAgent/Ui/Views`: interfaz XAML de Estado, Emparejar, Dispositivos, Red, Archivos y Limpieza.
@@ -107,16 +109,20 @@ dotnet build .\src\pc\ControlPc.sln -c Release --no-restore -warnaserror
 dotnet test .\src\pc\ControlPc.sln -c Release --no-build --no-restore
 ```
 
-Tras T16, las pruebas del PC pasan a 261: 50 de SensorService, 12 de SensorProbe, 11 de Core y 188 de
-DesktopAgent. La pestaña Limpieza y el ayudante elevado se validaron a mano el 2026-12-21; el resto del motor
-y la API tienen pruebas automáticas.
+Tras T18, las pruebas del PC pasan a 264: 50 de SensorService, 12 de SensorProbe, 12 de Core y 190 de
+DesktopAgent. La pestaña Limpieza y el ayudante elevado se validaron a mano el 2026-12-21; las pruebas de T18
+cubren el nombre del servicio del ayudante y el mutex de instancia única. La instalación y desinstalación del
+agente se comprueban a mano con administrador.
 
 ## Límites conocidos
 
 - La ruta del permiso de red local de Android 17 está pendiente de probar en un dispositivo con esa versión;
   el detalle de la app está en [android-app.md](android-app.md).
-- La regla de firewall restringida al perfil privado y a la subred local se añade en T18. T06 sigue exigiendo que el firewall esté activado, pero no crea reglas.
-- El agente no se inicia con Windows ni se instala como servicio; eso corresponde a T18.
-- El ayudante de limpieza de T16 no se instala automáticamente; mientras T18 no lo haga, para limpiar los
-  temporales de Windows hay que iniciarlo a mano con permisos de administrador.
+- El instalador no está firmado; Windows SmartScreen puede mostrar un aviso.
+- El `appsettings.json` de la instalación está en `Program Files`, por lo que editarlo requiere permisos de
+  administrador.
+- El desinstalador conserva el historial, los emparejamientos y el certificado en
+  `%LOCALAPPDATA%\ControlPc\Agent`.
+- El instalador está pensado para un único usuario simultáneo en el PC; no se ha validado con varias sesiones
+  interactivas a la vez.
 - No se exportan diagnósticos ni registros desde la interfaz en esta tarea.
