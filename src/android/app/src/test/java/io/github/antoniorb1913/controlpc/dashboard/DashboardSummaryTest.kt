@@ -24,7 +24,7 @@ class DashboardSummaryTest {
         assertEquals(34, summary.cpuPercent)
         assertEquals(67, summary.memoryPercent)
         assertEquals(72, summary.storagePercent)
-        assertEquals(DashboardHealth.Healthy, dashboardHealth(true, summary))
+        assertEquals(DashboardHealth.Healthy, dashboardHealth(isLive = true, isFresh = true, summary = summary))
     }
 
     @Test
@@ -42,14 +42,14 @@ class DashboardSummaryTest {
         assertNull(summary.cpuPercent)
         assertEquals(50, summary.memoryPercent)
         assertEquals(80, summary.storagePercent)
-        assertEquals(DashboardHealth.Partial, dashboardHealth(true, summary))
+        assertEquals(DashboardHealth.Partial, dashboardHealth(isLive = true, isFresh = true, summary = summary))
     }
 
     @Test
     fun reportsNoDataWithoutLiveTelemetry() {
         val summary = DashboardSummary(cpuPercent = 20, memoryPercent = 30, storagePercent = 40)
 
-        assertEquals(DashboardHealth.NoData, dashboardHealth(false, summary))
+        assertEquals(DashboardHealth.NoData, dashboardHealth(isLive = false, isFresh = false, summary = summary))
     }
 
     @Test
@@ -57,8 +57,15 @@ class DashboardSummaryTest {
         val healthy = DashboardSummary(cpuPercent = 89, memoryPercent = 80, storagePercent = 70)
         val atLimit = healthy.copy(memoryPercent = 90)
 
-        assertEquals(DashboardHealth.Healthy, dashboardHealth(true, healthy))
-        assertEquals(DashboardHealth.HighLoad, dashboardHealth(true, atLimit))
+        assertEquals(DashboardHealth.Healthy, dashboardHealth(isLive = true, isFresh = true, summary = healthy))
+        assertEquals(DashboardHealth.HighLoad, dashboardHealth(isLive = true, isFresh = true, summary = atLimit))
+    }
+
+    @Test
+    fun reportsStaleBeforeLoadWhenTelemetryIsNotFresh() {
+        val summary = DashboardSummary(cpuPercent = 95, memoryPercent = 40, storagePercent = 30)
+
+        assertEquals(DashboardHealth.Stale, dashboardHealth(isLive = true, isFresh = false, summary = summary))
     }
 
     @Test

@@ -157,6 +157,7 @@ internal class MainViewModel(
                         dashboardGroups = dashboard.groups,
                         dashboardVolumes = dashboard.volumes,
                         telemetryData = telemetryData?.withMonitoringVolumeSensors(),
+                        lastTelemetryReceivedAtElapsedMillis = snapshot.lastTelemetryReceivedAtElapsedMillis,
                     )
                 }
             },

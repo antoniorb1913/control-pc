@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.antoniorb1913.controlpc.R
+import io.github.antoniorb1913.controlpc.dashboard.DashboardFreshness
 import io.github.antoniorb1913.controlpc.dashboard.DashboardHealth
 import io.github.antoniorb1913.controlpc.dashboard.DashboardSummary
 import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
@@ -45,6 +46,7 @@ import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
 internal fun DashboardSummaryCard(
     summary: DashboardSummary,
     health: DashboardHealth,
+    freshness: DashboardFreshness,
     live: Boolean,
     wide: Boolean,
     modifier: Modifier = Modifier,
@@ -91,12 +93,14 @@ internal fun DashboardSummaryCard(
             SummaryWideContent(
                 summary = summary,
                 health = health,
+                freshness = freshness,
                 live = live,
             )
         } else {
             SummaryStackedContent(
                 summary = summary,
                 health = health,
+                freshness = freshness,
                 live = live,
             )
         }
@@ -107,6 +111,7 @@ internal fun DashboardSummaryCard(
 private fun SummaryWideContent(
     summary: DashboardSummary,
     health: DashboardHealth,
+    freshness: DashboardFreshness,
     live: Boolean,
 ) {
     Row(
@@ -115,6 +120,7 @@ private fun SummaryWideContent(
     ) {
         HealthBlock(
             health = health,
+            freshness = freshness,
             wide = true,
             ringSize = 66.dp,
             modifier = Modifier.weight(HEALTH_BLOCK_WEIGHT),
@@ -147,6 +153,7 @@ private fun SummaryWideContent(
 private fun SummaryStackedContent(
     summary: DashboardSummary,
     health: DashboardHealth,
+    freshness: DashboardFreshness,
     live: Boolean,
 ) {
     Column(
@@ -155,6 +162,7 @@ private fun SummaryStackedContent(
     ) {
         HealthBlock(
             health = health,
+            freshness = freshness,
             wide = false,
             ringSize = 52.dp,
             modifier = Modifier.fillMaxWidth(),

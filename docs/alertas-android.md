@@ -118,9 +118,9 @@ Push-Location .\src\android
 Pop-Location
 ```
 
-En el PC de desarrollo pasan 208 pruebas JVM en 42 suites. Las pruebas de esta tarea cubren el cliente HTTP y
+En el PC de desarrollo pasan 213 pruebas JVM en 43 suites. Las pruebas de esta tarea cubren el cliente HTTP y
 su validación, el cursor, la inicialización, la paginación, la política de notificaciones y, desde T25, la
-política de reinicio tras `BOOT_COMPLETED` o `MY_PACKAGE_REPLACED`. Las 89 pruebas instrumentadas en 15
+política de reinicio tras `BOOT_COMPLETED` o `MY_PACKAGE_REPLACED`. Las 90 pruebas instrumentadas en 15
 suites pasaron en el móvil de pruebas con Android 13 (API 33), incluidas las de canales y contenido de
 notificaciones, el almacén de vigilancia y los siete casos de Ajustes.
 

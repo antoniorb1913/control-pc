@@ -12,6 +12,7 @@ internal enum class DashboardHealth {
     Healthy,
     HighLoad,
     Partial,
+    Stale,
     NoData,
 }
 
@@ -27,11 +28,13 @@ internal fun dashboardSummary(
 
 internal fun dashboardHealth(
     isLive: Boolean,
+    isFresh: Boolean,
     summary: DashboardSummary,
 ): DashboardHealth {
     val percentages = listOfNotNull(summary.cpuPercent, summary.memoryPercent, summary.storagePercent)
     return when {
         !isLive -> DashboardHealth.NoData
+        !isFresh -> DashboardHealth.Stale
         percentages.size < METRIC_COUNT -> DashboardHealth.Partial
         percentages.any { it >= HIGH_LOAD_THRESHOLD } -> DashboardHealth.HighLoad
         else -> DashboardHealth.Healthy

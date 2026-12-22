@@ -1,5 +1,6 @@
 package io.github.antoniorb1913.controlpc.ui
 
+import android.os.SystemClock
 import io.github.antoniorb1913.controlpc.network.AgentTls
 import io.github.antoniorb1913.controlpc.pairing.PairingRecord
 import io.github.antoniorb1913.controlpc.protocol.v1.ServerMessage
@@ -101,6 +102,7 @@ internal class TelemetryController(
                         sensorCount = data.sensors.size,
                         telemetryStatus = data.status?.toUi(),
                         telemetryData = data,
+                        lastTelemetryReceivedAtElapsedMillis = SystemClock.elapsedRealtime(),
                     ),
                 )
             }
@@ -113,6 +115,7 @@ internal class TelemetryController(
                         sensorCount = data.sensors.size,
                         telemetryStatus = data.status?.toUi(),
                         telemetryData = data,
+                        lastTelemetryReceivedAtElapsedMillis = SystemClock.elapsedRealtime(),
                     ),
                 )
             }

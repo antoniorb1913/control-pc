@@ -1,5 +1,6 @@
 package io.github.antoniorb1913.controlpc.ui
 
+import android.os.SystemClock
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -21,17 +22,22 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.antoniorb1913.controlpc.R
+import io.github.antoniorb1913.controlpc.dashboard.DashboardFreshness
 import io.github.antoniorb1913.controlpc.dashboard.DashboardHealth
 import io.github.antoniorb1913.controlpc.dashboard.DashboardSummary
+import io.github.antoniorb1913.controlpc.dashboard.dashboardFreshness
 import io.github.antoniorb1913.controlpc.dashboard.dashboardHealth
 import io.github.antoniorb1913.controlpc.dashboard.dashboardSummary
 import io.github.antoniorb1913.controlpc.telemetry.TelemetryConnectionState
+import kotlinx.coroutines.delay
 
 @Composable
 internal fun DashboardScreen(
@@ -46,11 +52,12 @@ internal fun DashboardScreen(
     modifier: Modifier = Modifier,
 ) {
     val live = isDashboardLive(state)
+    val freshness = rememberDashboardFreshness(state)
     val summary =
         remember(state.dashboardGroups, state.dashboardVolumes) {
             dashboardSummary(state.dashboardGroups, state.dashboardVolumes)
         }
-    val health = remember(live, summary) { dashboardHealth(live, summary) }
+    val health = remember(live, freshness.isFresh, summary) { dashboardHealth(live, freshness.isFresh, summary) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(state.message) {
@@ -75,6 +82,7 @@ internal fun DashboardScreen(
                     state = state,
                     summary = summary,
                     health = health,
+                    freshness = freshness,
                     live = live,
                     onOpenMonitoring = onOpenMonitoring,
                     onOpenTransfers = onOpenTransfers,
@@ -88,6 +96,7 @@ internal fun DashboardScreen(
                     state = state,
                     summary = summary,
                     health = health,
+                    freshness = freshness,
                     live = live,
                     onOpenMonitoring = onOpenMonitoring,
                     onOpenTransfers = onOpenTransfers,
@@ -119,6 +128,7 @@ private fun DashboardWideLayout(
     state: ControlPcUiState,
     summary: DashboardSummary,
     health: DashboardHealth,
+    freshness: DashboardFreshness,
     live: Boolean,
     onOpenMonitoring: () -> Unit,
     onOpenTransfers: () -> Unit,
@@ -131,6 +141,7 @@ private fun DashboardWideLayout(
         DashboardTopBar(
             state = state,
             live = live,
+            isFresh = freshness.isFresh,
             onOpenSettings = onOpenSettings,
         )
         Spacer(modifier = Modifier.height(HEADER_SECTION_GAP))
@@ -138,6 +149,7 @@ private fun DashboardWideLayout(
             DashboardSummaryCard(
                 summary = summary,
                 health = health,
+                freshness = freshness,
                 live = live,
                 wide = true,
             )
@@ -168,6 +180,7 @@ private fun DashboardStackedLayout(
     state: ControlPcUiState,
     summary: DashboardSummary,
     health: DashboardHealth,
+    freshness: DashboardFreshness,
     live: Boolean,
     onOpenMonitoring: () -> Unit,
     onOpenTransfers: () -> Unit,
@@ -182,6 +195,7 @@ private fun DashboardStackedLayout(
         DashboardTopBar(
             state = state,
             live = live,
+            isFresh = freshness.isFresh,
             onOpenSettings = onOpenSettings,
         )
         Spacer(modifier = Modifier.height(HEADER_SECTION_GAP))
@@ -189,6 +203,7 @@ private fun DashboardStackedLayout(
             DashboardSummaryCard(
                 summary = summary,
                 health = health,
+                freshness = freshness,
                 live = live,
                 wide = false,
             )
@@ -239,6 +254,27 @@ private fun isDashboardLive(state: ControlPcUiState): Boolean =
         state.sensorCount != null &&
         state.telemetryStatus?.availability == TelemetryServiceAvailabilityUi.Available
 
+@Composable
+private fun rememberDashboardFreshness(state: ControlPcUiState): DashboardFreshness {
+    val freshnessEnabled = state.lastTelemetryReceivedAtElapsedMillis != null
+    val nowElapsed by
+        produceState(
+            initialValue = SystemClock.elapsedRealtime(),
+            key1 = freshnessEnabled,
+        ) {
+            if (!freshnessEnabled) {
+                return@produceState
+            }
+            while (true) {
+                value = SystemClock.elapsedRealtime()
+                delay(FRESHNESS_TICK_MILLIS)
+            }
+        }
+    return remember(state.lastTelemetryReceivedAtElapsedMillis, nowElapsed) {
+        dashboardFreshness(state.lastTelemetryReceivedAtElapsedMillis, nowElapsed)
+    }
+}
+
 private val DASHBOARD_HORIZONTAL_PADDING = 16.dp
 private val DASHBOARD_TOP_PADDING = 16.dp
 private val DASHBOARD_BOTTOM_PADDING = 0.dp
@@ -248,3 +284,4 @@ private val CARDS_BOTTOM_MARGIN = 8.dp
 private val DASHBOARD_SNACKBAR_PADDING = 16.dp
 private val PERMISSION_PANEL_TOP_PADDING = 24.dp
 private val WIDE_LAYOUT_MIN_WIDTH = 600.dp
+private const val FRESHNESS_TICK_MILLIS = 1_000L
