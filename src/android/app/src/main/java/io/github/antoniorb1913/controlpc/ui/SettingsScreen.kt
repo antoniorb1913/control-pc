@@ -1,7 +1,6 @@
 package io.github.antoniorb1913.controlpc.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,17 +14,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -46,7 +42,10 @@ internal fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
-        DashboardBackdrop(Modifier.fillMaxSize())
+        InteriorBackdrop(
+            accent = ControlPcColors.DashboardBlue,
+            modifier = Modifier.fillMaxSize(),
+        )
         Column(
             modifier =
                 Modifier
@@ -57,6 +56,7 @@ internal fun SettingsScreen(
             SectionHeader(
                 title = stringResource(R.string.settings_title),
                 onBack = onBack,
+                accent = ControlPcColors.DashboardBlue,
             )
             Column(
                 modifier =
@@ -107,7 +107,6 @@ private fun SettingsAlertsEntry(
     onRequestNotifications: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(SETTINGS_ITEM_RADIUS)
     val switchLabel = stringResource(R.string.settings_alerts_watch_title)
     val canMonitor = state.pairing?.permissions?.contains("monitor") == true
     val canWatchByPermission =
@@ -125,13 +124,10 @@ private fun SettingsAlertsEntry(
     Box(
         modifier =
             modifier
-                .clip(shape)
-                .background(
-                    Brush.linearGradient(
-                        listOf(ControlPcColors.SurfaceHigh, ControlPcColors.Surface),
-                    ),
-                ).border(SETTINGS_ITEM_BORDER, ControlPcColors.Border, shape)
-                .padding(SETTINGS_ITEM_PADDING),
+                .interiorGlassPanel(
+                    accent = ControlPcColors.Warning,
+                    cornerRadius = SETTINGS_ITEM_RADIUS,
+                ).padding(SETTINGS_ITEM_PADDING),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
@@ -164,9 +160,12 @@ private fun SettingsAlertsEntry(
             }
 
             if (!state.notificationsEnabled) {
-                TextButton(onClick = onRequestNotifications) {
-                    Text(stringResource(R.string.settings_alerts_allow_notifications))
-                }
+                InteriorTextButton(
+                    text = stringResource(R.string.settings_alerts_allow_notifications),
+                    onClick = onRequestNotifications,
+                    accent = ControlPcColors.Warning,
+                    compact = true,
+                )
             }
 
             Row(
@@ -183,6 +182,14 @@ private fun SettingsAlertsEntry(
                     checked = state.alertWatchEnabled,
                     onCheckedChange = onAlertWatchToggle,
                     enabled = switchEnabled,
+                    colors =
+                        SwitchDefaults.colors(
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = ControlPcColors.Warning.copy(alpha = 0.78f),
+                            uncheckedThumbColor = ControlPcColors.TextSecondary,
+                            uncheckedTrackColor = ControlPcColors.SurfaceHigh,
+                            uncheckedBorderColor = ControlPcColors.Border,
+                        ),
                     modifier =
                         Modifier.semantics {
                             contentDescription = switchLabel
@@ -224,18 +231,13 @@ private fun SettingsEntry(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(SETTINGS_ITEM_RADIUS)
-
     Box(
         modifier =
             modifier
-                .clip(shape)
-                .background(
-                    Brush.linearGradient(
-                        listOf(ControlPcColors.SurfaceHigh, ControlPcColors.Surface),
-                    ),
-                ).border(SETTINGS_ITEM_BORDER, ControlPcColors.Border, shape)
-                .clickable(
+                .interiorGlassPanel(
+                    accent = accent,
+                    cornerRadius = SETTINGS_ITEM_RADIUS,
+                ).clickable(
                     onClickLabel = title,
                     onClick = onClick,
                 ).padding(SETTINGS_ITEM_PADDING),
@@ -272,5 +274,4 @@ private fun SettingsEntry(
 }
 
 private val SETTINGS_ITEM_RADIUS = 22.dp
-private val SETTINGS_ITEM_BORDER = 1.dp
 private val SETTINGS_ITEM_PADDING = 18.dp

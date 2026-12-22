@@ -1,13 +1,14 @@
+@file:Suppress("LongMethod")
+
 package io.github.antoniorb1913.controlpc.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +22,7 @@ import io.github.antoniorb1913.controlpc.R
 import io.github.antoniorb1913.controlpc.monitoring.MONITORING_MAX_PROFILES
 import io.github.antoniorb1913.controlpc.monitoring.MonitoringProfile
 import io.github.antoniorb1913.controlpc.monitoring.isValidMonitoringProfileName
+import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
 import java.util.Locale
 
 @Composable
@@ -85,7 +87,8 @@ private fun MonitoringProfileNameDialog(
             else -> null
         }
 
-    AlertDialog(
+    InteriorAlertDialog(
+        accent = ControlPcColors.MonitorAccent,
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -97,6 +100,8 @@ private fun MonitoringProfileNameDialog(
                     label = { Text(stringResource(R.string.monitoring_profile_name)) },
                     singleLine = true,
                     isError = errorText != null,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = interiorTextFieldColors(ControlPcColors.MonitorAccent),
                 )
                 if (errorText != null) {
                     Spacer(modifier = Modifier.height(6.dp))
@@ -109,18 +114,22 @@ private fun MonitoringProfileNameDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            InteriorTextButton(
+                text = confirmLabel,
                 onClick = { onConfirm(trimmed) },
+                accent = ControlPcColors.MonitorAccent,
                 enabled = errorText == null,
+                compact = true,
                 modifier = Modifier.testTag("monitoring-confirm-profile-name"),
-            ) {
-                Text(confirmLabel)
-            }
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
-            }
+            InteriorTextButton(
+                text = stringResource(R.string.cancel),
+                onClick = onDismiss,
+                accent = ControlPcColors.TextSecondary,
+                compact = true,
+            )
         },
     )
 }
@@ -131,24 +140,29 @@ internal fun MonitoringDeleteProfileDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    InteriorAlertDialog(
+        accent = ControlPcColors.MonitorAccent,
         onDismissRequest = onDismiss,
         title = {
             Text(stringResource(R.string.monitoring_profile_delete_title, profileName))
         },
         text = { Text(stringResource(R.string.monitoring_profile_delete_text)) },
         confirmButton = {
-            TextButton(
+            InteriorTextButton(
+                text = stringResource(R.string.monitoring_profile_delete),
                 onClick = onConfirm,
+                accent = ControlPcColors.Error,
+                compact = true,
                 modifier = Modifier.testTag("monitoring-confirm-delete-profile"),
-            ) {
-                Text(stringResource(R.string.monitoring_profile_delete))
-            }
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
-            }
+            InteriorTextButton(
+                text = stringResource(R.string.cancel),
+                onClick = onDismiss,
+                accent = ControlPcColors.TextSecondary,
+                compact = true,
+            )
         },
     )
 }

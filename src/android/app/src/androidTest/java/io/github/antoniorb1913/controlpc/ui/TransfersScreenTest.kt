@@ -1,6 +1,7 @@
 package io.github.antoniorb1913.controlpc.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -129,7 +130,8 @@ class TransfersScreenTest {
 
         composeTestRule.onNodeWithTag("transfers-permission-missing").assertIsDisplayed()
         composeTestRule.onNodeWithText("Falta el permiso de archivos").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("transfers-tab-download").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("transfers-navigation-rail").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("transfers-tab-download").assertIsDisplayed().assertIsNotEnabled()
     }
 
     @Test
@@ -261,6 +263,52 @@ class TransfersScreenTest {
     }
 
     @Test
+    fun progressPopupCancelsActiveUpload() {
+        val upload =
+            uploadTask(
+                id = "upload-1",
+                status = UploadTaskStatus.Uploading,
+                transferredBytes = 4,
+            )
+        val callbacks = ScreenCallbacks()
+        render(
+            state = homeState(uploads = listOf(upload)),
+            callbacks = callbacks,
+        )
+
+        composeTestRule.onNodeWithTag("transfers-progress-cancel").assertIsDisplayed().performClick()
+        composeTestRule.runOnIdle {
+            assertEquals(
+                listOf(TransfersAction.RemoveUpload("upload-1")),
+                callbacks.actions,
+            )
+        }
+    }
+
+    @Test
+    fun progressPopupCancelsActiveDownload() {
+        val download =
+            downloadTask(
+                id = "download-1",
+                status = DownloadTaskStatus.Downloading,
+                transferredBytes = 3,
+            )
+        val callbacks = ScreenCallbacks()
+        render(
+            state = homeState(downloads = listOf(download)),
+            callbacks = callbacks,
+        )
+
+        composeTestRule.onNodeWithTag("transfers-progress-cancel").assertIsDisplayed().performClick()
+        composeTestRule.runOnIdle {
+            assertEquals(
+                listOf(TransfersAction.DismissDownload("download-1")),
+                callbacks.actions,
+            )
+        }
+    }
+
+    @Test
     fun hidingProgressPopupReturnsToTheTransferScreen() {
         val upload =
             uploadTask(
@@ -281,6 +329,7 @@ class TransfersScreenTest {
         composeTestRule.onNodeWithTag("transfers-progress-hide").performTouchInput { click() }
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("transfers-progress-popup").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Cancelar").assertIsDisplayed()
 
         composeTestRule.onNodeWithTag("transfers-tab-download").performClick()
         composeTestRule.runOnIdle {
@@ -412,7 +461,8 @@ class TransfersScreenTest {
 
         scrollRecentTo("recent-${transfer.id}")
         composeTestRule.onNodeWithTag("recent-${transfer.id}").performClick()
-        composeTestRule.onNodeWithTag("transfers-tab-home").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("transfers-navigation-rail").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("transfers-tab-home").assertIsDisplayed()
         composeTestRule
             .onNodeWithTag("transfers-detail")
             .performScrollToNode(hasTestTag("transfers-detail-delete-history"))

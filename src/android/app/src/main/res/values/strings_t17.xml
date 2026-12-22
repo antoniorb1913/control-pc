@@ -2,17 +2,8 @@
 <resources>
     <string name="cleanup_refresh">Actualizar</string>
 
-    <string name="cleanup_dashboard_reclaim">Se pueden liberar en el PC.</string>
     <string name="cleanup_dashboard_empty">Todo limpio</string>
     <string name="cleanup_dashboard_empty_detail">No hay basura acumulada.</string>
-    <string name="cleanup_dashboard_permission">Sin permiso</string>
-    <string name="cleanup_dashboard_permission_detail">Vuelve a emparejar este móvil con Limpieza.</string>
-    <string name="cleanup_dashboard_network">Sin conexión</string>
-    <string name="cleanup_dashboard_network_detail">No se pudo consultar el PC.</string>
-    <string name="cleanup_dashboard_loading">Calculando…</string>
-    <string name="cleanup_dashboard_loading_detail">Consultando el PC.</string>
-    <string name="cleanup_dashboard_error">No se pudo consultar</string>
-    <string name="cleanup_dashboard_error_detail">Abre Limpieza para reintentar.</string>
 
     <string name="cleanup_summary_title">Basura acumulada · solo PC</string>
     <string name="cleanup_summary_empty">No hay archivos que limpiar en las categorías disponibles.</string>

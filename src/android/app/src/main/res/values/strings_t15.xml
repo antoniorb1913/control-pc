@@ -4,6 +4,9 @@
     <string name="transfers_tab_home">Inicio</string>
     <string name="transfers_tab_download">Descargar</string>
     <string name="transfers_tab_upload">Subir</string>
+    <string name="transfers_nav_home_detail">Actividad y recientes</string>
+    <string name="transfers_nav_download_detail">Traer archivos del PC</string>
+    <string name="transfers_nav_upload_detail">Enviar archivos al PC</string>
 
     <string name="transfers_section_local">En este móvil</string>
     <string name="transfers_section_recent">Recientes</string>
@@ -13,15 +16,6 @@
     <string name="transfers_refresh">Actualizar</string>
     <string name="transfers_recent_loading">Cargando transferencias…</string>
     <string name="transfers_recent_empty">Todavía no hay transferencias con este PC.</string>
-    <string name="transfers_dashboard_empty">Sin transferencias todavía</string>
-    <string name="transfers_dashboard_permission_detail">Vuelve a emparejar con Archivos desde Ajustes.</string>
-    <plurals name="transfers_dashboard_attention">
-        <item quantity="one">%1$d transferencia necesita atención</item>
-        <item quantity="other">%1$d transferencias necesitan atención</item>
-    </plurals>
-    <string name="transfers_dashboard_attention_detail">Conflicto, pausa o error</string>
-    <string name="transfers_dashboard_unavailable">No se pudo consultar el PC</string>
-    <string name="transfers_dashboard_unavailable_detail">Abre Transferencia para reintentar.</string>
     <string name="transfers_dashboard_latest_upload">Última subida</string>
     <string name="transfers_dashboard_latest_download">Última descarga</string>
 
@@ -33,7 +27,7 @@
 
     <string name="transfers_error_title">No se pudo completar la acción</string>
     <string name="transfers_retry">Reintentar</string>
-    <string name="transfers_action_remove">Quitar</string>
+    <string name="transfers_action_cancel">Cancelar</string>
     <string name="transfers_action_overwrite">Sobrescribir</string>
     <string name="transfers_action_download">Descargar</string>
     <string name="transfers_action_delete">Borrar</string>

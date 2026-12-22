@@ -1,6 +1,5 @@
 package io.github.antoniorb1913.controlpc.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,13 +13,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,29 +48,32 @@ internal fun MonitoringDialog(
                     .padding(DIALOG_OUTER_PADDING),
             contentAlignment = Alignment.Center,
         ) {
-            Surface(
+            Box(
                 modifier =
                     Modifier
                         .fillMaxWidth(DIALOG_WIDTH_FRACTION)
                         .widthIn(max = DIALOG_MAX_WIDTH)
-                        .fillMaxHeight(heightFraction),
-                shape = RoundedCornerShape(DIALOG_CORNER_RADIUS),
-                color = ControlPcColors.Surface,
-                border = BorderStroke(DIALOG_BORDER_WIDTH, ControlPcColors.Border),
+                        .fillMaxHeight(heightFraction)
+                        .interiorGlassPanel(
+                            accent = ControlPcColors.MonitorAccent,
+                            cornerRadius = DIALOG_CORNER_RADIUS,
+                        ),
             ) {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    MonitoringDialogHeader(title)
-                    Column(
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .verticalScroll(rememberScrollState())
-                                .padding(horizontal = DIALOG_HORIZONTAL_PADDING),
-                        verticalArrangement = Arrangement.spacedBy(DIALOG_CONTENT_GAP),
-                        content = content,
-                    )
-                    HorizontalDivider(color = ControlPcColors.Border)
-                    MonitoringDialogActions(actions)
+                CompositionLocalProvider(LocalContentColor provides ControlPcColors.TextPrimary) {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        MonitoringDialogHeader(title)
+                        Column(
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(horizontal = DIALOG_HORIZONTAL_PADDING),
+                            verticalArrangement = Arrangement.spacedBy(DIALOG_CONTENT_GAP),
+                            content = content,
+                        )
+                        HorizontalDivider(color = ControlPcColors.Border)
+                        MonitoringDialogActions(actions)
+                    }
                 }
             }
         }
@@ -116,7 +118,6 @@ private val DIALOG_TITLE_BOTTOM_PADDING = 6.dp
 private val DIALOG_ACTIONS_HORIZONTAL_PADDING = 12.dp
 private val DIALOG_CONTENT_GAP = 10.dp
 private val DIALOG_MAX_WIDTH = 680.dp
-private val DIALOG_CORNER_RADIUS = 20.dp
-private val DIALOG_BORDER_WIDTH = 1.dp
+private val DIALOG_CORNER_RADIUS = 22.dp
 private const val DIALOG_WIDTH_FRACTION = 0.86f
 private const val DIALOG_HEIGHT_FRACTION = 0.86f

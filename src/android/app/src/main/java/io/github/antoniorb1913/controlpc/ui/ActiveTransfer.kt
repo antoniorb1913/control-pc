@@ -5,7 +5,6 @@ package io.github.antoniorb1913.controlpc.ui
 import io.github.antoniorb1913.controlpc.files.DownloadTask
 import io.github.antoniorb1913.controlpc.files.DownloadTaskStatus
 import io.github.antoniorb1913.controlpc.files.FilesUiState
-import io.github.antoniorb1913.controlpc.files.RemoteFileTransfer
 import io.github.antoniorb1913.controlpc.files.UploadTask
 import io.github.antoniorb1913.controlpc.files.UploadTaskStatus
 import kotlin.math.roundToInt
@@ -38,28 +37,6 @@ internal sealed interface ActiveTransfer {
     }
 }
 
-internal sealed interface DashboardTransferStatus {
-    data object PermissionRequired : DashboardTransferStatus
-
-    data class NeedsAttention(
-        val count: Int,
-    ) : DashboardTransferStatus
-
-    data class Active(
-        val transfer: ActiveTransfer,
-    ) : DashboardTransferStatus
-
-    data object Unavailable : DashboardTransferStatus
-
-    data object Loading : DashboardTransferStatus
-
-    data class Latest(
-        val transfer: RemoteFileTransfer,
-    ) : DashboardTransferStatus
-
-    data object Empty : DashboardTransferStatus
-}
-
 internal fun FilesUiState.primaryActiveTransfer(): ActiveTransfer? {
     val upload =
         uploads.firstOrNull {
@@ -75,34 +52,7 @@ internal fun FilesUiState.primaryActiveTransfer(): ActiveTransfer? {
     return activeDownload?.let(ActiveTransfer::Download)
 }
 
-internal fun FilesUiState.attentionTaskCount(): Int {
-    val failedDownloads = downloads.count { task -> task.status == DownloadTaskStatus.Failed }
-    return uploads.count { task ->
-        task.status == UploadTaskStatus.Conflict ||
-            task.status == UploadTaskStatus.Paused ||
-            task.status == UploadTaskStatus.Failed
-    } + failedDownloads
-}
-
 internal fun FilesUiState.queuedUploadCount(): Int = uploads.count { task -> task.status == UploadTaskStatus.Queued }
-
-internal fun FilesUiState.latestRecentTransfer(): RemoteFileTransfer? =
-    recent.transfers.maxByOrNull { transfer -> transfer.updatedAtUtcMillis }
-
-internal fun FilesUiState.dashboardTransferStatus(): DashboardTransferStatus {
-    val attention = attentionTaskCount()
-    val active = primaryActiveTransfer()
-    return when {
-        !hasFilesPermission -> DashboardTransferStatus.PermissionRequired
-        attention > 0 -> DashboardTransferStatus.NeedsAttention(attention)
-        active != null -> DashboardTransferStatus.Active(active)
-        recent.error != null -> DashboardTransferStatus.Unavailable
-        !recent.loaded -> DashboardTransferStatus.Loading
-        else ->
-            latestRecentTransfer()?.let(DashboardTransferStatus::Latest)
-                ?: DashboardTransferStatus.Empty
-    }
-}
 
 internal fun ActiveTransfer.progressFractionOrNull(): Float? =
     when (this) {

@@ -8,13 +8,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,8 +44,15 @@ internal fun TransfersNoticeCard(
     action: (@Composable () -> Unit)? = null,
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = ControlPcColors.Surface),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .interiorGlassPanel(
+                    accent = accent,
+                    cornerRadius = TRANSFER_CARD_CORNER_RADIUS,
+                ),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = RoundedCornerShape(TRANSFER_CARD_CORNER_RADIUS),
     ) {
         Column(
             modifier = Modifier.padding(TRANSFER_CARD_PADDING),
@@ -90,8 +96,16 @@ internal fun UploadTaskCard(
 ) {
     val detailsLabel = stringResource(R.string.dashboard_details)
     Card(
-        modifier = modifier.fillMaxWidth().testTag("upload-card-${task.id}"),
-        colors = CardDefaults.cardColors(containerColor = ControlPcColors.Surface),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .testTag("upload-card-${task.id}")
+                .interiorGlassPanel(
+                    accent = ControlPcColors.TransferAccent,
+                    cornerRadius = TRANSFER_CARD_CORNER_RADIUS,
+                ),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = RoundedCornerShape(TRANSFER_CARD_CORNER_RADIUS),
     ) {
         Column {
             Column(
@@ -197,36 +211,36 @@ internal fun UploadTaskActions(
     ) {
         when (task.status) {
             UploadTaskStatus.Conflict -> {
-                TextButton(
+                InteriorTextButton(
+                    text = stringResource(R.string.transfers_action_overwrite),
                     onClick = { callbacks.requestOverwrite(task) },
+                    accent = ControlPcColors.TransferAccent,
+                    compact = true,
                     modifier = Modifier.testTag("upload-overwrite-${task.id}"),
-                    colors = ButtonDefaults.textButtonColors(contentColor = ControlPcColors.Teal),
-                ) {
-                    Text(stringResource(R.string.transfers_action_overwrite))
-                }
+                )
             }
 
             UploadTaskStatus.Paused,
             UploadTaskStatus.Failed,
             -> {
-                TextButton(
+                InteriorTextButton(
+                    text = stringResource(R.string.transfers_retry),
                     onClick = { callbacks.dispatch(TransfersAction.RetryUpload(task.id)) },
+                    accent = ControlPcColors.TransferAccent,
+                    compact = true,
                     modifier = Modifier.testTag("upload-retry-${task.id}"),
-                    colors = ButtonDefaults.textButtonColors(contentColor = ControlPcColors.Teal),
-                ) {
-                    Text(stringResource(R.string.transfers_retry))
-                }
+                )
             }
 
             else -> Unit
         }
-        TextButton(
+        InteriorTextButton(
+            text = stringResource(R.string.transfers_action_cancel),
             onClick = { callbacks.dispatch(TransfersAction.RemoveUpload(task.id)) },
+            accent = ControlPcColors.TextSecondary,
+            compact = true,
             modifier = Modifier.testTag("upload-remove-${task.id}"),
-            colors = ButtonDefaults.textButtonColors(contentColor = ControlPcColors.TextSecondary),
-        ) {
-            Text(stringResource(R.string.transfers_action_remove))
-        }
+        )
     }
 }
 
@@ -238,8 +252,16 @@ internal fun DownloadTaskCard(
 ) {
     val detailsLabel = stringResource(R.string.dashboard_details)
     Card(
-        modifier = modifier.fillMaxWidth().testTag("download-card-${task.id}"),
-        colors = CardDefaults.cardColors(containerColor = ControlPcColors.Surface),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .testTag("download-card-${task.id}")
+                .interiorGlassPanel(
+                    accent = ControlPcColors.TransferAccent,
+                    cornerRadius = TRANSFER_CARD_CORNER_RADIUS,
+                ),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = RoundedCornerShape(TRANSFER_CARD_CORNER_RADIUS),
     ) {
         Column {
             Column(
@@ -340,21 +362,21 @@ internal fun DownloadTaskActions(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (task.status == DownloadTaskStatus.Failed) {
-            TextButton(
+            InteriorTextButton(
+                text = stringResource(R.string.transfers_retry),
                 onClick = { callbacks.dispatch(TransfersAction.RetryDownload(task.id)) },
+                accent = ControlPcColors.TransferAccent,
+                compact = true,
                 modifier = Modifier.testTag("download-retry-${task.id}"),
-                colors = ButtonDefaults.textButtonColors(contentColor = ControlPcColors.Teal),
-            ) {
-                Text(stringResource(R.string.transfers_retry))
-            }
+            )
         }
-        TextButton(
+        InteriorTextButton(
+            text = stringResource(R.string.transfers_action_cancel),
             onClick = { callbacks.dispatch(TransfersAction.DismissDownload(task.id)) },
+            accent = ControlPcColors.TextSecondary,
+            compact = true,
             modifier = Modifier.testTag("download-remove-${task.id}"),
-            colors = ButtonDefaults.textButtonColors(contentColor = ControlPcColors.TextSecondary),
-        ) {
-            Text(stringResource(R.string.transfers_action_remove))
-        }
+        )
     }
 }
 
@@ -366,8 +388,16 @@ internal fun RecentTransferRow(
 ) {
     Card(
         onClick = { callbacks.openDetail(TransferDetailTarget.Remote(transfer.id)) },
-        modifier = modifier.fillMaxWidth().testTag("recent-${transfer.id}"),
-        colors = CardDefaults.cardColors(containerColor = ControlPcColors.Surface),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .testTag("recent-${transfer.id}")
+                .interiorGlassPanel(
+                    accent = ControlPcColors.TransferAccent,
+                    cornerRadius = TRANSFER_CARD_CORNER_RADIUS,
+                ),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = RoundedCornerShape(TRANSFER_CARD_CORNER_RADIUS),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(TRANSFER_CARD_PADDING),
@@ -440,14 +470,14 @@ internal fun TransferProgressBar(
     if (progress == null) {
         LinearProgressIndicator(
             modifier = modifier,
-            color = ControlPcColors.Teal,
+            color = ControlPcColors.TransferAccent,
             trackColor = ControlPcColors.Track,
         )
     } else {
         LinearProgressIndicator(
             progress = { progress },
             modifier = modifier,
-            color = ControlPcColors.Teal,
+            color = ControlPcColors.TransferAccent,
             trackColor = ControlPcColors.Track,
         )
     }
@@ -465,9 +495,13 @@ internal fun TransfersFailureCard(
         accent = ControlPcColors.Error,
         modifier = modifier,
         action = {
-            TextButton(onClick = onRetry, modifier = Modifier.testTag("transfers-failure-retry")) {
-                Text(stringResource(R.string.transfers_retry))
-            }
+            InteriorTextButton(
+                text = stringResource(R.string.transfers_retry),
+                onClick = onRetry,
+                accent = ControlPcColors.TransferAccent,
+                compact = true,
+                modifier = Modifier.testTag("transfers-failure-retry"),
+            )
         },
     )
 }
@@ -505,3 +539,4 @@ internal fun remoteTransferStatusColor(status: FileTransferStatus): Color =
     }
 
 private val TRANSFER_CARD_PADDING = 16.dp
+private val TRANSFER_CARD_CORNER_RADIUS = 20.dp

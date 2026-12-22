@@ -3,7 +3,6 @@
 package io.github.antoniorb1913.controlpc.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,14 +16,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -33,7 +30,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -85,7 +81,10 @@ internal fun CleanupScreen(
     }
 
     Box(modifier = modifier.fillMaxSize().testTag("cleanup-screen")) {
-        DashboardBackdrop(Modifier.matchParentSize())
+        InteriorBackdrop(
+            accent = ControlPcColors.CleanupAccent,
+            modifier = Modifier.matchParentSize(),
+        )
         Column(
             modifier =
                 Modifier
@@ -101,7 +100,7 @@ internal fun CleanupScreen(
             if (state.loading && preview != null) {
                 LinearProgressIndicator(
                     modifier = Modifier.fillMaxWidth().height(2.dp).testTag("cleanup-refreshing"),
-                    color = ControlPcColors.Violet,
+                    color = ControlPcColors.CleanupAccent,
                     trackColor = ControlPcColors.Track,
                 )
             }
@@ -177,12 +176,12 @@ private fun CleanupBody(
                 accent = ControlPcColors.Warning,
                 tag = "cleanup-network-missing",
                 action = {
-                    Button(
+                    InteriorTextButton(
+                        text = stringResource(R.string.cleanup_request_local_network),
                         onClick = onRequestLocalNetwork,
+                        accent = ControlPcColors.CleanupAccent,
                         modifier = Modifier.testTag("cleanup-request-local-network"),
-                    ) {
-                        Text(stringResource(R.string.cleanup_request_local_network))
-                    }
+                    )
                 },
             )
         }
@@ -204,12 +203,12 @@ private fun CleanupBody(
                 accent = ControlPcColors.Error,
                 tag = "cleanup-error",
                 action = {
-                    Button(
+                    InteriorTextButton(
+                        text = stringResource(R.string.cleanup_retry),
                         onClick = { onAction(CleanupAction.Refresh) },
+                        accent = ControlPcColors.CleanupAccent,
                         modifier = Modifier.testTag("cleanup-retry"),
-                    ) {
-                        Text(stringResource(R.string.cleanup_retry))
-                    }
+                    )
                 },
             )
         }
@@ -228,13 +227,15 @@ private fun CleanupTopBar(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TextButton(
+        InteriorTextButton(
+            text = stringResource(R.string.back),
             onClick = onBack,
+            accent = ControlPcColors.CleanupAccent,
             enabled = !state.executing,
+            compact = true,
             modifier = Modifier.testTag("cleanup-back"),
-        ) {
-            Text(stringResource(R.string.back))
-        }
+        )
+        Spacer(modifier = Modifier.width(6.dp))
         Text(
             text = stringResource(R.string.dashboard_section_cleanup),
             modifier = Modifier.weight(1f),
@@ -243,13 +244,14 @@ private fun CleanupTopBar(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        TextButton(
+        InteriorTextButton(
+            text = stringResource(R.string.cleanup_refresh),
             onClick = onRefresh,
+            accent = ControlPcColors.CleanupAccent,
             enabled = state.canRefresh,
+            compact = true,
             modifier = Modifier.testTag("cleanup-refresh"),
-        ) {
-            Text(stringResource(R.string.cleanup_refresh))
-        }
+        )
     }
 }
 
@@ -276,7 +278,6 @@ private fun CleanupMessageState(
         ) {
             CleanupIllustration(
                 modifier = Modifier.size(84.dp),
-                accent = ControlPcColors.Violet,
             )
             Text(
                 text = title,
@@ -305,7 +306,7 @@ private fun CleanupLoadingState() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            CircularProgressIndicator(color = ControlPcColors.Violet)
+            CircularProgressIndicator(color = ControlPcColors.CleanupAccent)
             Text(
                 text = stringResource(R.string.cleanup_loading),
                 style = MaterialTheme.typography.bodyMedium,
@@ -351,10 +352,16 @@ private fun CleanupLoadedContent(
 @Composable
 private fun CleanupSummary(preview: CleanupPreview) {
     Card(
-        modifier = Modifier.fillMaxWidth().testTag("cleanup-summary"),
-        colors = CardDefaults.cardColors(containerColor = ControlPcColors.Surface),
-        border = BorderStroke(1.dp, ControlPcColors.Border),
-        shape = RoundedCornerShape(20.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("cleanup-summary")
+                .interiorGlassPanel(
+                    accent = ControlPcColors.CleanupAccent,
+                    cornerRadius = 22.dp,
+                ),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = RoundedCornerShape(22.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
@@ -373,7 +380,7 @@ private fun CleanupSummary(preview: CleanupPreview) {
                 Text(
                     text = formatTransferSize(preview.totalBytes),
                     style = MaterialTheme.typography.titleLarge,
-                    color = ControlPcColors.Violet,
+                    color = ControlPcColors.CleanupAccent,
                 )
                 if (preview.isEmpty) {
                     Text(
@@ -397,9 +404,7 @@ private fun CleanupSummary(preview: CleanupPreview) {
                 }
             }
             CleanupIllustration(
-                modifier = Modifier.size(52.dp),
-                accent = ControlPcColors.Violet,
-                withHalo = false,
+                modifier = Modifier.size(64.dp),
             )
         }
     }
@@ -459,22 +464,23 @@ private fun CleanupCategoryCard(
             modifier
                 .fillMaxWidth()
                 .testTag("cleanup-category-${category.id}")
-                .toggleable(
+                .interiorGlassPanel(
+                    accent =
+                        if (selected) {
+                            ControlPcColors.CleanupAccent
+                        } else {
+                            ControlPcColors.CleanupDeep
+                        },
+                    cornerRadius = 18.dp,
+                    elevated = selected,
+                ).toggleable(
                     value = selected,
                     enabled = enabled,
                     role = Role.Checkbox,
                     onValueChange = { onToggle(category.id) },
                 ),
         shape = RoundedCornerShape(18.dp),
-        colors =
-            CardDefaults.cardColors(
-                containerColor = if (selected) ControlPcColors.SurfaceHigh else ControlPcColors.Surface,
-            ),
-        border =
-            BorderStroke(
-                1.dp,
-                if (selected) ControlPcColors.Violet else ControlPcColors.Border,
-            ),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
@@ -487,8 +493,9 @@ private fun CleanupCategoryCard(
                 enabled = enabled,
                 colors =
                     CheckboxDefaults.colors(
-                        checkedColor = ControlPcColors.Violet,
-                        checkmarkColor = MaterialTheme.colorScheme.onTertiary,
+                        checkedColor = ControlPcColors.CleanupAccent,
+                        checkmarkColor = Color(0xFF002218),
+                        uncheckedColor = ControlPcColors.TextSecondary,
                     ),
             )
             Column(
@@ -568,10 +575,16 @@ private fun CleanupSelectionBar(
         }
 
     Card(
-        modifier = Modifier.fillMaxWidth().testTag("cleanup-selection-bar"),
-        colors = CardDefaults.cardColors(containerColor = ControlPcColors.SurfaceHigh),
-        border = BorderStroke(1.dp, ControlPcColors.Border),
-        shape = RoundedCornerShape(20.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("cleanup-selection-bar")
+                .interiorGlassPanel(
+                    accent = ControlPcColors.CleanupAccent,
+                    cornerRadius = 22.dp,
+                ),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = RoundedCornerShape(22.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
@@ -586,18 +599,13 @@ private fun CleanupSelectionBar(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Button(
+            InteriorTextButton(
+                text = stringResource(R.string.cleanup_execute),
                 onClick = onRequestExecute,
+                accent = ControlPcColors.CleanupAccent,
                 enabled = state.canExecute,
                 modifier = Modifier.testTag("cleanup-execute"),
-                colors =
-                    ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.tertiary,
-                        contentColor = MaterialTheme.colorScheme.onTertiary,
-                    ),
-            ) {
-                Text(stringResource(R.string.cleanup_execute))
-            }
+            )
         }
     }
 }
@@ -617,7 +625,7 @@ private fun CleanupEmptyState() {
             Text(
                 text = stringResource(R.string.cleanup_dashboard_empty),
                 style = MaterialTheme.typography.titleLarge,
-                color = ControlPcColors.Violet,
+                color = ControlPcColors.CleanupAccent,
             )
             Text(
                 text = stringResource(R.string.cleanup_dashboard_empty_detail),
@@ -654,11 +662,13 @@ private fun CleanupExecutingOverlay(modifier: Modifier = Modifier) {
                     .padding(horizontal = 24.dp)
                     .widthIn(max = 380.dp)
                     .fillMaxWidth()
-                    .testTag("cleanup-executing"),
+                    .testTag("cleanup-executing")
+                    .interiorGlassPanel(
+                        accent = ControlPcColors.CleanupAccent,
+                        cornerRadius = 26.dp,
+                    ),
             shape = RoundedCornerShape(26.dp),
-            colors = CardDefaults.cardColors(containerColor = ControlPcColors.SurfaceHigh),
-            elevation = CardDefaults.cardElevation(defaultElevation = 12.dp),
-            border = BorderStroke(1.dp, ControlPcColors.Border),
+            colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(22.dp),
@@ -667,8 +677,6 @@ private fun CleanupExecutingOverlay(modifier: Modifier = Modifier) {
             ) {
                 CleanupIllustration(
                     modifier = Modifier.size(60.dp),
-                    accent = ControlPcColors.Violet,
-                    withHalo = false,
                 )
                 Text(
                     text = stringResource(R.string.cleanup_executing_title),
@@ -681,7 +689,7 @@ private fun CleanupExecutingOverlay(modifier: Modifier = Modifier) {
                     color = ControlPcColors.TextSecondary,
                     textAlign = TextAlign.Center,
                 )
-                CircularProgressIndicator(color = ControlPcColors.Violet)
+                CircularProgressIndicator(color = ControlPcColors.CleanupAccent)
             }
         }
     }
@@ -693,7 +701,8 @@ private fun CleanupConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    InteriorAlertDialog(
+        accent = ControlPcColors.CleanupAccent,
         modifier = Modifier.testTag("cleanup-confirm-dialog"),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.cleanup_confirm_title)) },
@@ -714,21 +723,22 @@ private fun CleanupConfirmDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            InteriorTextButton(
+                text = stringResource(R.string.cleanup_execute),
                 onClick = onConfirm,
+                accent = ControlPcColors.Error,
+                compact = true,
                 modifier = Modifier.testTag("cleanup-confirm-execute"),
-                colors = ButtonDefaults.textButtonColors(contentColor = ControlPcColors.Error),
-            ) {
-                Text(stringResource(R.string.cleanup_execute))
-            }
+            )
         },
         dismissButton = {
-            TextButton(
+            InteriorTextButton(
+                text = stringResource(R.string.cancel),
                 onClick = onDismiss,
+                accent = ControlPcColors.TextSecondary,
+                compact = true,
                 modifier = Modifier.testTag("cleanup-confirm-cancel"),
-            ) {
-                Text(stringResource(R.string.cancel))
-            }
+            )
         },
     )
 }
@@ -747,7 +757,8 @@ private fun CleanupResultDialog(
             },
         )
 
-    AlertDialog(
+    InteriorAlertDialog(
+        accent = ControlPcColors.CleanupAccent,
         modifier = Modifier.testTag("cleanup-result-dialog"),
         onDismissRequest = onClose,
         title = { Text(title) },
@@ -787,12 +798,13 @@ private fun CleanupResultDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            InteriorTextButton(
+                text = stringResource(R.string.cleanup_result_close),
                 onClick = onClose,
+                accent = ControlPcColors.CleanupAccent,
+                compact = true,
                 modifier = Modifier.testTag("cleanup-result-close"),
-            ) {
-                Text(stringResource(R.string.cleanup_result_close))
-            }
+            )
         },
     )
 }
@@ -808,28 +820,31 @@ private fun CleanupExecutionErrorDialog(
             failure.kind == CleanupFailureKind.CategoryUnavailable ||
             failure.kind == CleanupFailureKind.Conflict
 
-    AlertDialog(
+    InteriorAlertDialog(
+        accent = ControlPcColors.CleanupAccent,
         modifier = Modifier.testTag("cleanup-execution-error"),
         onDismissRequest = onClose,
         title = { Text(stringResource(R.string.cleanup_execution_error_title)) },
         text = { Text(cleanupFailureText(failure)) },
         confirmButton = {
-            TextButton(
+            InteriorTextButton(
+                text = stringResource(R.string.cleanup_result_close),
                 onClick = onClose,
+                accent = ControlPcColors.CleanupAccent,
+                compact = true,
                 modifier = Modifier.testTag("cleanup-error-close"),
-            ) {
-                Text(stringResource(R.string.cleanup_result_close))
-            }
+            )
         },
         dismissButton =
             if (needsRefresh) {
                 {
-                    TextButton(
+                    InteriorTextButton(
+                        text = stringResource(R.string.cleanup_refresh),
                         onClick = onRefresh,
+                        accent = ControlPcColors.CleanupAccent,
+                        compact = true,
                         modifier = Modifier.testTag("cleanup-error-refresh"),
-                    ) {
-                        Text(stringResource(R.string.cleanup_refresh))
-                    }
+                    )
                 }
             } else {
                 null

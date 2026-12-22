@@ -165,6 +165,14 @@ private fun BoxScope.MonitoringPlacedChartHandles(
     if (!editing) {
         return
     }
+    MonitoringChartDragSurface(
+        chartId = chart.id,
+        onDragStart = onDragStart,
+        onDrag = onDrag,
+        onDragEnd = onDragEnd,
+        onDragCancel = onDragCancel,
+        modifier = Modifier.matchParentSize(),
+    )
     MonitoringDragHandle(
         chartId = chart.id,
         label = dragLabel,
@@ -254,27 +262,68 @@ internal fun MonitoringDragHandle(
                 .background(HANDLE_BACKGROUND)
                 .border(HANDLE_BORDER_WIDTH, HANDLE_BORDER, shape)
                 .semantics { contentDescription = label }
-                .pointerInput(chartId) {
-                    var total = Offset.Zero
-                    detectDragGestures(
-                        onDragStart = {
-                            total = Offset.Zero
-                            latestOnDragStart()
-                        },
-                        onDrag = { change, dragAmount ->
-                            change.consume()
-                            total += dragAmount
-                            latestOnDrag(total)
-                        },
-                        onDragEnd = { latestOnDragEnd(total) },
-                        onDragCancel = { latestOnDragCancel() },
-                    )
-                },
+                .monitoringDragInput(
+                    chartId = chartId,
+                    onDragStart = { latestOnDragStart() },
+                    onDrag = { total -> latestOnDrag(total) },
+                    onDragEnd = { total -> latestOnDragEnd(total) },
+                    onDragCancel = { latestOnDragCancel() },
+                ),
         contentAlignment = Alignment.Center,
     ) {
         DragGripGlyph(modifier = Modifier.size(HANDLE_GLYPH_SIZE))
     }
 }
+
+@Composable
+internal fun MonitoringChartDragSurface(
+    chartId: String,
+    onDragStart: () -> Unit,
+    onDrag: (Offset) -> Unit,
+    onDragEnd: (Offset) -> Unit,
+    onDragCancel: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val latestOnDragStart by rememberUpdatedState(onDragStart)
+    val latestOnDrag by rememberUpdatedState(onDrag)
+    val latestOnDragEnd by rememberUpdatedState(onDragEnd)
+    val latestOnDragCancel by rememberUpdatedState(onDragCancel)
+
+    Box(
+        modifier =
+            modifier.monitoringDragInput(
+                chartId = chartId,
+                onDragStart = { latestOnDragStart() },
+                onDrag = { total -> latestOnDrag(total) },
+                onDragEnd = { total -> latestOnDragEnd(total) },
+                onDragCancel = { latestOnDragCancel() },
+            ),
+    )
+}
+
+private fun Modifier.monitoringDragInput(
+    chartId: String,
+    onDragStart: () -> Unit,
+    onDrag: (Offset) -> Unit,
+    onDragEnd: (Offset) -> Unit,
+    onDragCancel: () -> Unit,
+): Modifier =
+    pointerInput(chartId) {
+        var total = Offset.Zero
+        detectDragGestures(
+            onDragStart = {
+                total = Offset.Zero
+                onDragStart()
+            },
+            onDrag = { change, dragAmount ->
+                change.consume()
+                total += dragAmount
+                onDrag(total)
+            },
+            onDragEnd = { onDragEnd(total) },
+            onDragCancel = onDragCancel,
+        )
+    }
 
 @Composable
 private fun MonitoringResizeHandle(

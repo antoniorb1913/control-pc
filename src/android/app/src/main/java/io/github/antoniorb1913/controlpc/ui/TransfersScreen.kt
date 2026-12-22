@@ -3,27 +3,23 @@
 package io.github.antoniorb1913.controlpc.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -183,10 +178,36 @@ internal fun TransfersScreen(
         } else {
             Modifier
         }
-    val showModeTabs = gate == null && resolvedDetail == null
+    val openHome = {
+        if (resolvedDetail != null) {
+            clearDetail()
+        }
+        if (browser != null) {
+            onAction(TransfersAction.CloseBrowser)
+        }
+    }
+    val openDownload = {
+        if (resolvedDetail != null) {
+            clearDetail()
+        }
+        if (browser?.mode != BrowserMode.Download) {
+            onAction(TransfersAction.OpenDownloadBrowser)
+        }
+    }
+    val openUpload = {
+        if (resolvedDetail != null) {
+            clearDetail()
+        }
+        if (browser?.mode != BrowserMode.UploadDestination) {
+            onAction(TransfersAction.OpenUploadBrowser)
+        }
+    }
 
     Box(modifier = modifier.fillMaxSize().testTag("transfers-screen")) {
-        DashboardBackdrop(Modifier.fillMaxSize())
+        InteriorBackdrop(
+            accent = ControlPcColors.TransferAccent,
+            modifier = Modifier.fillMaxSize(),
+        )
         Column(
             modifier =
                 Modifier
@@ -195,40 +216,7 @@ internal fun TransfersScreen(
                     .padding(horizontal = 16.dp, vertical = 8.dp)
                     .then(progressBlur),
         ) {
-            if (showModeTabs) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    TextButton(
-                        onClick = navigateBack,
-                        modifier = Modifier.testTag("transfers-back"),
-                    ) {
-                        Text(stringResource(R.string.back))
-                    }
-                    TransfersModeTabs(
-                        activeTab = activeTab,
-                        onHome = {
-                            if (browser != null) {
-                                onAction(TransfersAction.CloseBrowser)
-                            }
-                        },
-                        onDownload = {
-                            if (browser?.mode != BrowserMode.Download) {
-                                onAction(TransfersAction.OpenDownloadBrowser)
-                            }
-                        },
-                        onUpload = {
-                            if (browser?.mode != BrowserMode.UploadDestination) {
-                                onAction(TransfersAction.OpenUploadBrowser)
-                            }
-                        },
-                        modifier = Modifier.weight(1f).padding(start = 4.dp),
-                    )
-                }
-            } else {
-                TransfersTopBar(title = title, onBack = navigateBack)
-            }
+            TransfersTopBar(title = title, onBack = navigateBack)
 
             if (gate == null && state.error != null) {
                 TransfersNoticeCard(
@@ -237,46 +225,63 @@ internal fun TransfersScreen(
                     accent = ControlPcColors.Error,
                     modifier = Modifier.padding(top = 8.dp).testTag("transfers-error"),
                     action = {
-                        TextButton(onClick = { onAction(TransfersAction.DismissError) }) {
-                            Text(stringResource(R.string.dismiss))
-                        }
+                        InteriorTextButton(
+                            text = stringResource(R.string.dismiss),
+                            onClick = { onAction(TransfersAction.DismissError) },
+                            accent = ControlPcColors.Error,
+                            compact = true,
+                        )
                     },
                 )
             }
 
-            Box(modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp)) {
-                when {
-                    gate == TransfersGate.Permission -> {
-                        TransfersGateContent(gate = gate, callbacks = callbacks)
-                    }
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp)) {
+                val compactRail = maxWidth < TRANSFERS_HOME_RAIL_MIN_WIDTH
+                val railWidth = if (compactRail) TRANSFERS_COMPACT_RAIL_WIDTH else TRANSFERS_HOME_RAIL_WIDTH
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.spacedBy(if (compactRail) 8.dp else 12.dp),
+                ) {
+                    TransfersHomeRail(
+                        activeTab = activeTab,
+                        onHome = openHome,
+                        onDownload = openDownload,
+                        onUpload = openUpload,
+                        compact = compactRail,
+                        enabled = gate == null,
+                        modifier = Modifier.width(railWidth).fillMaxHeight(),
+                    )
+                    Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                        when {
+                            gate != null -> {
+                                TransfersGateContent(gate = gate, callbacks = callbacks)
+                            }
 
-                    gate == TransfersGate.Network -> {
-                        TransfersGateContent(gate = gate, callbacks = callbacks)
-                    }
+                            browser != null -> {
+                                TransfersBrowserContent(
+                                    browser = browser,
+                                    callbacks = callbacks,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
 
-                    browser != null -> {
-                        TransfersBrowserContent(
-                            browser = browser,
-                            callbacks = callbacks,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
+                            resolvedDetail != null -> {
+                                TransfersDetailContent(
+                                    detail = resolvedDetail,
+                                    callbacks = callbacks,
+                                    historyDeleteEnabled = historyActionsEnabled,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
 
-                    resolvedDetail != null -> {
-                        TransfersDetailContent(
-                            detail = resolvedDetail,
-                            callbacks = callbacks,
-                            historyDeleteEnabled = historyActionsEnabled,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
-
-                    else -> {
-                        TransfersHomeContent(
-                            state = state,
-                            callbacks = callbacks,
-                            modifier = Modifier.fillMaxSize(),
-                        )
+                            else -> {
+                                TransfersHomeContent(
+                                    state = state,
+                                    callbacks = callbacks,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -286,13 +291,25 @@ internal fun TransfersScreen(
                 active = activeTransfer,
                 queuedUploadCount = state.queuedUploadCount(),
                 onHide = { hiddenProgressKey = activeTransferKey },
+                onCancel = {
+                    when (val transfer = activeTransfer) {
+                        is ActiveTransfer.Upload -> {
+                            onAction(TransfersAction.RemoveUpload(transfer.task.id))
+                        }
+
+                        is ActiveTransfer.Download -> {
+                            onAction(TransfersAction.DismissDownload(transfer.task.id))
+                        }
+                    }
+                },
                 modifier = Modifier.matchParentSize(),
             )
         }
     }
 
     pendingOverwrite?.let { task ->
-        AlertDialog(
+        InteriorAlertDialog(
+            accent = ControlPcColors.TransferAccent,
             onDismissRequest = { pendingOverwrite = null },
             title = { Text(stringResource(R.string.transfers_conflict_title)) },
             text = {
@@ -305,27 +322,32 @@ internal fun TransfersScreen(
                 )
             },
             confirmButton = {
-                TextButton(
+                InteriorTextButton(
+                    text = stringResource(R.string.transfers_action_overwrite),
                     onClick = {
                         pendingOverwrite = null
                         onAction(TransfersAction.OverwriteUpload(task.id))
                     },
+                    accent = ControlPcColors.Warning,
+                    compact = true,
                     modifier = Modifier.testTag("transfers-confirm-overwrite"),
-                ) {
-                    Text(stringResource(R.string.transfers_action_overwrite))
-                }
+                )
             },
             dismissButton = {
-                TextButton(onClick = { pendingOverwrite = null }) {
-                    Text(stringResource(R.string.cancel))
-                }
+                InteriorTextButton(
+                    text = stringResource(R.string.cancel),
+                    onClick = { pendingOverwrite = null },
+                    accent = ControlPcColors.TextSecondary,
+                    compact = true,
+                )
             },
         )
     }
 
     pendingDelete?.let { entry ->
         val isDirectory = entry.kind == RemoteEntryKind.Directory
-        AlertDialog(
+        InteriorAlertDialog(
+            accent = ControlPcColors.TransferAccent,
             onDismissRequest = { pendingDelete = null },
             title = { Text(stringResource(R.string.transfers_delete_title)) },
             text = {
@@ -341,54 +363,60 @@ internal fun TransfersScreen(
                 )
             },
             confirmButton = {
-                TextButton(
+                InteriorTextButton(
+                    text = stringResource(R.string.transfers_delete_confirm),
                     onClick = {
                         pendingDelete = null
                         onAction(TransfersAction.DeleteEntry(entry))
                     },
+                    accent = ControlPcColors.Error,
+                    compact = true,
                     modifier = Modifier.testTag("transfers-confirm-delete"),
-                ) {
-                    Text(stringResource(R.string.transfers_delete_confirm))
-                }
+                )
             },
             dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) {
-                    Text(stringResource(R.string.cancel))
-                }
+                InteriorTextButton(
+                    text = stringResource(R.string.cancel),
+                    onClick = { pendingDelete = null },
+                    accent = ControlPcColors.TextSecondary,
+                    compact = true,
+                )
             },
         )
     }
 
     if (pendingClearHistory) {
-        AlertDialog(
+        InteriorAlertDialog(
+            accent = ControlPcColors.TransferAccent,
             onDismissRequest = { pendingClearHistory = false },
             title = { Text(stringResource(R.string.transfers_clear_history_title)) },
             text = { Text(stringResource(R.string.transfers_clear_history_message)) },
             confirmButton = {
-                TextButton(
+                InteriorTextButton(
+                    text = stringResource(R.string.transfers_clear_history),
                     onClick = {
                         pendingClearHistory = false
                         onAction(TransfersAction.ClearRecentTransfers)
                     },
+                    accent = ControlPcColors.Error,
+                    compact = true,
                     modifier = Modifier.testTag("transfers-confirm-clear-history"),
-                    colors =
-                        ButtonDefaults.textButtonColors(
-                            contentColor = ControlPcColors.Error,
-                        ),
-                ) {
-                    Text(stringResource(R.string.transfers_clear_history))
-                }
+                )
             },
             dismissButton = {
-                TextButton(onClick = { pendingClearHistory = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
+                InteriorTextButton(
+                    text = stringResource(R.string.cancel),
+                    onClick = { pendingClearHistory = false },
+                    accent = ControlPcColors.TextSecondary,
+                    compact = true,
+                )
             },
         )
     }
 
     pendingHistoryEntry?.let { transfer ->
-        AlertDialog(
+        InteriorAlertDialog(
+            accent = ControlPcColors.TransferAccent,
             onDismissRequest = { pendingHistoryEntry = null },
             title = { Text(stringResource(R.string.transfers_delete_history_title)) },
             text = {
@@ -400,99 +428,139 @@ internal fun TransfersScreen(
                 )
             },
             confirmButton = {
-                TextButton(
+                InteriorTextButton(
+                    text = stringResource(R.string.transfers_delete_history_confirm),
                     onClick = {
                         pendingHistoryEntry = null
                         clearDetail()
                         onAction(TransfersAction.DeleteRecentTransfer(transfer.id))
                     },
+                    accent = ControlPcColors.Error,
+                    compact = true,
                     modifier = Modifier.testTag("transfers-confirm-delete-history"),
-                    colors =
-                        ButtonDefaults.textButtonColors(
-                            contentColor = ControlPcColors.Error,
-                        ),
-                ) {
-                    Text(stringResource(R.string.transfers_delete_history_confirm))
-                }
+                )
             },
             dismissButton = {
-                TextButton(onClick = { pendingHistoryEntry = null }) {
-                    Text(stringResource(R.string.cancel))
-                }
+                InteriorTextButton(
+                    text = stringResource(R.string.cancel),
+                    onClick = { pendingHistoryEntry = null },
+                    accent = ControlPcColors.TextSecondary,
+                    compact = true,
+                )
             },
         )
     }
 }
 
 @Composable
-private fun TransfersModeTabs(
+private fun TransfersHomeRail(
     activeTab: TransfersTab,
     onHome: () -> Unit,
     onDownload: () -> Unit,
     onUpload: () -> Unit,
+    compact: Boolean,
+    enabled: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Row(
+    Column(
         modifier =
             modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .background(ControlPcColors.Surface)
-                .padding(3.dp),
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                .interiorGlassPanel(
+                    accent = ControlPcColors.TransferAccent,
+                    cornerRadius = TRANSFERS_RAIL_CORNER_RADIUS,
+                ).padding(if (compact) 6.dp else 10.dp)
+                .testTag("transfers-navigation-rail"),
+        verticalArrangement =
+            Arrangement.spacedBy(
+                if (compact) 6.dp else 8.dp,
+                Alignment.CenterVertically,
+            ),
     ) {
-        TransfersModeTab(
-            label = stringResource(R.string.transfers_tab_home),
+        TransfersRailItem(
+            title = stringResource(R.string.transfers_tab_home),
+            description = if (compact) null else stringResource(R.string.transfers_nav_home_detail),
             selected = activeTab == TransfersTab.Home,
             onClick = onHome,
+            compact = compact,
+            enabled = enabled,
             modifier = Modifier.testTag("transfers-tab-home"),
         )
-        TransfersModeTab(
-            label = stringResource(R.string.transfers_tab_download),
+        TransfersRailItem(
+            title = stringResource(R.string.transfers_tab_download),
+            description = if (compact) null else stringResource(R.string.transfers_nav_download_detail),
             selected = activeTab == TransfersTab.Download,
             onClick = onDownload,
+            compact = compact,
+            enabled = enabled,
             modifier = Modifier.testTag("transfers-tab-download"),
         )
-        TransfersModeTab(
-            label = stringResource(R.string.transfers_tab_upload),
+        TransfersRailItem(
+            title = stringResource(R.string.transfers_tab_upload),
+            description = if (compact) null else stringResource(R.string.transfers_nav_upload_detail),
             selected = activeTab == TransfersTab.Upload,
             onClick = onUpload,
+            compact = compact,
+            enabled = enabled,
             modifier = Modifier.testTag("transfers-tab-upload"),
         )
     }
 }
 
 @Composable
-private fun RowScope.TransfersModeTab(
-    label: String,
+private fun TransfersRailItem(
+    title: String,
+    description: String?,
     selected: Boolean,
     onClick: () -> Unit,
+    compact: Boolean,
+    enabled: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Box(
+    Column(
         modifier =
             modifier
-                .weight(1f)
-                .height(38.dp)
-                .clip(RoundedCornerShape(9.dp))
-                .then(
-                    if (selected) {
-                        Modifier.background(ControlPcColors.Teal.copy(alpha = 0.18f))
-                    } else {
-                        Modifier
-                    },
+                .fillMaxWidth()
+                .interiorGlassChip(
+                    accent = ControlPcColors.TransferAccent,
+                    selected = selected,
+                    cornerRadius = TRANSFERS_RAIL_ITEM_CORNER_RADIUS,
                 ).selectable(
                     selected = selected,
+                    enabled = enabled,
                     onClick = onClick,
                     role = Role.Tab,
+                ).padding(
+                    horizontal = if (compact) 8.dp else 14.dp,
+                    vertical = 12.dp,
                 ),
-        contentAlignment = Alignment.Center,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = if (selected) ControlPcColors.Teal else ControlPcColors.TextSecondary,
+            text = title,
+            style =
+                if (compact) {
+                    MaterialTheme.typography.labelLarge
+                } else {
+                    MaterialTheme.typography.titleMedium
+                },
+            color =
+                when {
+                    !enabled -> ControlPcColors.TextSecondary
+                    selected -> ControlPcColors.TransferAccent
+                    else -> ControlPcColors.TextPrimary
+                },
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
+        description?.let { text ->
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodySmall,
+                color = ControlPcColors.TextSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
@@ -505,12 +573,14 @@ private fun TransfersTopBar(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TextButton(
+        InteriorTextButton(
+            text = stringResource(R.string.back),
             onClick = onBack,
+            accent = ControlPcColors.TransferAccent,
+            compact = true,
             modifier = Modifier.testTag("transfers-back"),
-        ) {
-            Text(stringResource(R.string.back))
-        }
+        )
+        Spacer(modifier = Modifier.width(6.dp))
         Text(
             text = title,
             modifier = Modifier.weight(1f),
@@ -551,12 +621,12 @@ private fun TransfersGateContent(
                     accent = ControlPcColors.Warning,
                     modifier = Modifier.testTag("transfers-network-missing"),
                     action = {
-                        Button(
+                        InteriorTextButton(
+                            text = stringResource(R.string.transfers_request_local_network),
                             onClick = callbacks.requestLocalNetwork,
+                            accent = ControlPcColors.TransferAccent,
                             modifier = Modifier.testTag("transfers-request-local-network"),
-                        ) {
-                            Text(stringResource(R.string.transfers_request_local_network))
-                        }
+                        )
                     },
                 )
             }
@@ -576,3 +646,8 @@ private enum class TransfersTab {
 }
 
 private val PROGRESS_OVERLAY_BLUR = 20.dp
+private val TRANSFERS_HOME_RAIL_WIDTH = 152.dp
+private val TRANSFERS_COMPACT_RAIL_WIDTH = 96.dp
+private val TRANSFERS_HOME_RAIL_MIN_WIDTH = 700.dp
+private val TRANSFERS_RAIL_CORNER_RADIUS = 24.dp
+private val TRANSFERS_RAIL_ITEM_CORNER_RADIUS = 16.dp

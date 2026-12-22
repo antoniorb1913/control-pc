@@ -168,9 +168,10 @@ almacenada en caché: cada instantánea y cada delta reflejan el muestreo actual
 
 - T08 añade el cliente Android y la generación de clases desde este `.proto`; su contrato y sus pruebas se
   describen en [android-app.md](android-app.md).
-- El panel Android de T20 consume este contrato: usa un acumulador de catálogo, lecturas y volúmenes para
-  mostrar las temperaturas de CPU y GPU en la tarjeta de Monitorización. El resto de tarjetas todavía no
-  consume nuevos mensajes.
+- El panel Android consume este contrato: T20 usaba un acumulador de catálogo, lecturas y volúmenes para
+  mostrar las temperaturas de CPU y GPU en su tarjeta de Monitorización. T24 usa `Usage` de los grupos `cpu`
+  y `memory` y el porcentaje usado de los volúmenes para el resumen; sus tres tarjetas son estáticas y no
+  añaden mensajes al protocolo.
 - T10 añade el historial en el PC: este protocolo solo transporta la telemetría en vivo y las consultas
   históricas se hacen por la API REST descrita en [historial-pc.md](historial-pc.md).
 

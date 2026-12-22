@@ -3,10 +3,11 @@ package io.github.antoniorb1913.controlpc.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,9 +34,13 @@ internal fun MonitoringTopBar(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = onBack) {
-                    Text(stringResource(R.string.back))
-                }
+                InteriorTextButton(
+                    text = stringResource(R.string.back),
+                    onClick = onBack,
+                    accent = ControlPcColors.MonitorAccent,
+                    compact = true,
+                )
+                Spacer(modifier = Modifier.width(6.dp))
                 MonitoringTitle(Modifier.weight(1f))
             }
             if (showHistory || showAddChart) {
@@ -59,9 +64,13 @@ internal fun MonitoringTopBar(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = onBack) {
-                Text(stringResource(R.string.back))
-            }
+            InteriorTextButton(
+                text = stringResource(R.string.back),
+                onClick = onBack,
+                accent = ControlPcColors.MonitorAccent,
+                compact = true,
+            )
+            Spacer(modifier = Modifier.width(6.dp))
             MonitoringTitle(Modifier.weight(1f))
             if (showHistory || showAddChart) {
                 MonitoringHeaderActions(
@@ -99,24 +108,25 @@ private fun MonitoringHeaderActions(
     onOpenHistory: () -> Unit,
 ) {
     if (showHistory) {
-        TextButton(
+        InteriorTextButton(
+            text = stringResource(R.string.history_title),
             onClick = onOpenHistory,
+            accent = ControlPcColors.MonitorAccent,
+            compact = true,
             modifier = Modifier.testTag("monitoring-history"),
-        ) {
-            Text(stringResource(R.string.history_title))
-        }
+        )
     }
     if (showAddChart) {
-        TextButton(
-            onClick = onAddChart,
-            enabled = canAddChart,
-            modifier = Modifier.testTag("monitoring-add-chart"),
-        ) {
-            Text(
+        InteriorTextButton(
+            text =
                 stringResource(
                     if (compact) R.string.monitoring_add_chart_short else R.string.monitoring_add_chart,
                 ),
-            )
-        }
+            onClick = onAddChart,
+            accent = ControlPcColors.MonitorAccent,
+            enabled = canAddChart,
+            compact = true,
+            modifier = Modifier.testTag("monitoring-add-chart"),
+        )
     }
 }

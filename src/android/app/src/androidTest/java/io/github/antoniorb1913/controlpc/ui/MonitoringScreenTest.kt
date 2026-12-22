@@ -497,6 +497,49 @@ class MonitoringScreenTest {
     }
 
     @Test
+    fun movesChartDraggingFromAnyPointOfCardInFreeLayout() {
+        val actions = mutableListOf<MonitoringAction>()
+        setMonitoringContent(
+            profiles =
+                listOf(
+                    profile(
+                        charts =
+                            listOf(
+                                chart(
+                                    id = "chart-1",
+                                    bounds = MonitoringChartBounds(0f, 0f, 0.5f, 0.5f),
+                                ),
+                                chart(
+                                    id = "chart-2",
+                                    sensorId = "gpu-temp",
+                                    bounds = MonitoringChartBounds(0.5f, 0f, 0.5f, 0.5f),
+                                ),
+                            ),
+                    ),
+                ),
+            onAction = { actions.add(it) },
+        )
+
+        composeTestRule.onNodeWithTag("monitoring-profile-profile-1").performClick()
+        composeTestRule.onNodeWithTag("monitoring-chart-chart-1").performTouchInput { longClick() }
+        composeTestRule.onNodeWithText("Editar").performClick()
+        composeTestRule.onNodeWithTag("monitoring-chart-chart-1").performTouchInput {
+            swipe(
+                start = center,
+                end = center + Offset(90f, 60f),
+                durationMillis = 500,
+            )
+        }
+
+        composeTestRule.runOnIdle {
+            val update = actions.filterIsInstance<MonitoringAction.UpdateChartBounds>().single()
+            assertEquals("chart-1", update.chartId)
+            assertTrue(update.bounds.left > 0f)
+            assertTrue(update.bounds.top > 0f)
+        }
+    }
+
+    @Test
     fun opensProfileChartsFullScreenAndReturnsWithBack() {
         setMonitoringContent(
             profiles = listOf(profile(charts = listOf(chart()))),

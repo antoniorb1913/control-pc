@@ -1,11 +1,9 @@
 package io.github.antoniorb1913.controlpc.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -13,11 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,50 +35,18 @@ internal fun TransfersHomeContent(
 ) {
     val hasLocalTransfers = state.uploads.isNotEmpty() || state.downloads.isNotEmpty()
 
-    BoxWithConstraints(modifier = modifier.fillMaxSize().testTag("transfers-home")) {
-        if (hasLocalTransfers && maxWidth >= HOME_TWO_COLUMNS_MIN_WIDTH) {
-            Row(
-                modifier = Modifier.fillMaxSize(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                LazyColumn(
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .testTag("transfers-local-column"),
-                    contentPadding = PaddingValues(bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    localTransferItems(state, callbacks)
-                }
-                LazyColumn(
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .testTag("transfers-recent-column"),
-                    contentPadding = PaddingValues(bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    recentTransferItems(state, callbacks)
-                }
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize().testTag("transfers-home-list"),
-                contentPadding = PaddingValues(bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (hasLocalTransfers) {
-                    localTransferItems(state, callbacks)
-                    item(key = "local-divider") {
-                        Spacer(Modifier.height(4.dp))
-                    }
-                }
-                recentTransferItems(state, callbacks)
+    LazyColumn(
+        modifier = modifier.fillMaxSize().testTag("transfers-home-list"),
+        contentPadding = PaddingValues(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (hasLocalTransfers) {
+            localTransferItems(state, callbacks)
+            item(key = "local-divider") {
+                Spacer(Modifier.height(4.dp))
             }
         }
+        recentTransferItems(state, callbacks)
     }
 }
 
@@ -116,7 +80,7 @@ private fun LazyListScope.recentTransferItems(
         item(key = "recent-progress") {
             LinearProgressIndicator(
                 modifier = Modifier.fillMaxWidth().testTag("transfers-recent-progress"),
-                color = ControlPcColors.Teal,
+                color = ControlPcColors.TransferAccent,
                 trackColor = ControlPcColors.Track,
             )
         }
@@ -145,7 +109,7 @@ private fun LazyListScope.recentTransferItems(
             TransfersNoticeCard(
                 title = null,
                 message = stringResource(R.string.transfers_recent_empty),
-                accent = ControlPcColors.Teal,
+                accent = ControlPcColors.TransferAccent,
                 modifier = Modifier.testTag("transfers-recent-empty"),
             )
         }
@@ -180,35 +144,23 @@ private fun RecentTransferHeader(
             title = stringResource(R.string.transfers_section_recent),
             modifier = Modifier.weight(1f),
         )
-        TextButton(
+        InteriorTextButton(
+            text = stringResource(R.string.transfers_refresh),
             onClick = { callbacks.dispatch(TransfersAction.RefreshRecent) },
+            accent = ControlPcColors.TransferAccent,
             enabled = !busy,
+            compact = true,
             modifier = Modifier.testTag("transfers-refresh-recent"),
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.transfers_refresh),
-                style = MaterialTheme.typography.labelLarge,
-            )
-        }
+        )
         if (hasFinishedTransfers) {
-            TextButton(
+            InteriorTextButton(
+                text = stringResource(R.string.transfers_clear_history),
                 onClick = callbacks.requestClearHistory,
+                accent = ControlPcColors.Error,
                 enabled = !busy,
+                compact = true,
                 modifier = Modifier.testTag("transfers-clear-recent"),
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                colors =
-                    ButtonDefaults.textButtonColors(
-                        contentColor = ControlPcColors.Error,
-                    ),
-            ) {
-                Text(
-                    text = stringResource(R.string.transfers_clear_history),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
+            )
         }
     }
 }
-
-private val HOME_TWO_COLUMNS_MIN_WIDTH = 600.dp

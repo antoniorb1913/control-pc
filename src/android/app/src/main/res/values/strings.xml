@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Control PC</string>
+    <string name="app_name">MonitorPro</string>
     <string name="home_subtitle">Monitorización local del PC</string>
     <string name="loading">Cargando…</string>
     <string name="notice_title">Aviso</string>
@@ -8,7 +8,7 @@
     <string name="open_settings">Abrir ajustes</string>
 
     <string name="local_network_title">Permiso de red local</string>
-    <string name="local_network_explanation">Android necesita permiso de red local para encontrar y conectar con tu PC. Control PC no usa Internet.</string>
+    <string name="local_network_explanation">Android necesita permiso de red local para encontrar y conectar con tu PC. MonitorPro no usa Internet.</string>
     <string name="local_network_allow">Permitir red local</string>
     <string name="local_network_required">Concede el permiso de red local antes de emparejar.</string>
     <string name="camera_permission_title">Permiso de cámara</string>
@@ -87,11 +87,16 @@
 
     <string name="back">Volver</string>
     <string name="dashboard_details">Ver detalles</string>
+    <string name="dashboard_brand_prefix">Monitor</string>
+    <string name="dashboard_brand_suffix">Pro</string>
+    <string name="dashboard_brand_subtitle">Rendimiento en tus manos</string>
     <string name="dashboard_section_monitoring">Monitorización</string>
     <string name="dashboard_section_transfers">Transferencia de archivos</string>
     <string name="dashboard_section_cleanup">Limpieza</string>
     <string name="dashboard_transfers_title">Transferencia</string>
-    <string name="dashboard_transfers_preview">Descarga, sube y reanuda archivos con el PC.</string>
+    <string name="dashboard_monitoring_subtitle">Consulta el rendimiento\nde tu dispositivo</string>
+    <string name="dashboard_transfers_subtitle">Gestiona tus archivos\nfácilmente</string>
+    <string name="dashboard_cleanup_subtitle">Libera espacio y\nmejora el rendimiento</string>
     <string name="dashboard_status_live">En vivo</string>
     <string name="dashboard_status_connecting">Conectando…</string>
     <string name="dashboard_status_reconnecting">Reconectando…</string>
@@ -99,13 +104,19 @@
     <string name="dashboard_status_no_data">Sin datos</string>
 
     <string name="dashboard_group_cpu">CPU</string>
-    <string name="dashboard_group_gpu">GPU</string>
+    <string name="dashboard_summary_ram">RAM</string>
+    <string name="dashboard_summary_storage">Almacenamiento</string>
+    <string name="dashboard_summary_healthy_title">Todo en perfecto estado</string>
+    <string name="dashboard_summary_healthy_highlight">perfecto</string>
+    <string name="dashboard_summary_healthy_subtitle">Tu dispositivo funciona de manera óptima</string>
+    <string name="dashboard_summary_high_load_title">Carga elevada</string>
+    <string name="dashboard_summary_high_load_subtitle">Uno o varios recursos están al límite</string>
+    <string name="dashboard_summary_partial_title">Datos parciales</string>
+    <string name="dashboard_summary_partial_subtitle">Faltan lecturas del PC ahora mismo</string>
+    <string name="dashboard_summary_no_data_title">Sin datos en vivo</string>
+    <string name="dashboard_summary_no_data_subtitle">Conecta con el PC para ver su estado</string>
+    <string name="dashboard_percent">%1$d%%</string>
     <string name="dashboard_no_value">—</string>
-    <string name="dashboard_state_no_data">Sin datos</string>
-    <string name="dashboard_state_no_disponible">No disponible</string>
-    <string name="dashboard_state_obsoleto">Obsoleto</string>
-    <string name="dashboard_state_error">Error</string>
-    <string name="dashboard_state_not_live">Sin datos en vivo</string>
 
     <string name="settings_title">Ajustes</string>
     <string name="settings_connection_title">Conexión y emparejamiento</string>

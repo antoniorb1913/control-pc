@@ -1,6 +1,7 @@
 package io.github.antoniorb1913.controlpc.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,29 +11,30 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.antoniorb1913.controlpc.R
 import io.github.antoniorb1913.controlpc.pairing.PairingRecord
 import io.github.antoniorb1913.controlpc.telemetry.TelemetryConnectionState
+import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
 
 @Composable
 internal fun ControlPcHome(
@@ -49,45 +51,51 @@ internal fun ControlPcHome(
 ) {
     var showUnpairDialog by rememberSaveable { mutableStateOf(false) }
 
-    Surface(
-        modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
-    ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .safeDrawingPadding()
-                    .imePadding()
-                    .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            if (onBack != null) {
-                TextButton(onClick = onBack) {
-                    Text(stringResource(R.string.back))
+    Box(modifier = modifier.fillMaxSize()) {
+        InteriorBackdrop(
+            accent = ControlPcColors.DashboardBlue,
+            modifier = Modifier.matchParentSize(),
+        )
+        CompositionLocalProvider(LocalContentColor provides ControlPcColors.TextPrimary) {
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .safeDrawingPadding()
+                        .imePadding()
+                        .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                if (onBack != null) {
+                    InteriorTextButton(
+                        text = stringResource(R.string.back),
+                        onClick = onBack,
+                        accent = ControlPcColors.DashboardBlue,
+                        compact = true,
+                    )
                 }
-            }
-            AppHeader()
-            PermissionNotices(
-                state = state,
-                cameraPermissionDenied = cameraPermissionDenied,
-                onRequestLocalNetwork = onRequestLocalNetwork,
-                onOpenSettings = onOpenSettings,
-            )
-            state.message?.let { message ->
-                NoticeCard(message = message, onDismiss = onDismissMessage)
-            }
-
-            if (!state.loaded) {
-                LoadingCard()
-            } else {
-                HomeCards(
+                AppHeader()
+                PermissionNotices(
                     state = state,
-                    onDeviceNameChange = onDeviceNameChange,
-                    onScanQr = onScanQr,
-                    onUnpairRequested = { showUnpairDialog = true },
+                    cameraPermissionDenied = cameraPermissionDenied,
+                    onRequestLocalNetwork = onRequestLocalNetwork,
+                    onOpenSettings = onOpenSettings,
                 )
+                state.message?.let { message ->
+                    NoticeCard(message = message, onDismiss = onDismissMessage)
+                }
+
+                if (!state.loaded) {
+                    LoadingCard()
+                } else {
+                    HomeCards(
+                        state = state,
+                        onDeviceNameChange = onDeviceNameChange,
+                        onScanQr = onScanQr,
+                        onUnpairRequested = { showUnpairDialog = true },
+                    )
+                }
             }
         }
     }
@@ -136,19 +144,26 @@ private fun UnpairDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
-    AlertDialog(
+    InteriorAlertDialog(
+        accent = ControlPcColors.Error,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.unpair_dialog_title)) },
         text = { Text(stringResource(R.string.unpair_dialog_text)) },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(stringResource(R.string.unpair_confirm))
-            }
+            InteriorTextButton(
+                text = stringResource(R.string.unpair_confirm),
+                onClick = onConfirm,
+                accent = ControlPcColors.Error,
+                compact = true,
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
-            }
+            InteriorTextButton(
+                text = stringResource(R.string.cancel),
+                onClick = onDismiss,
+                accent = ControlPcColors.TextSecondary,
+                compact = true,
+            )
         },
     )
 }
@@ -159,7 +174,17 @@ private fun UnpairedCard(
     onDeviceNameChange: (String) -> Unit,
     onScanQr: () -> Unit,
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .interiorGlassPanel(
+                    accent = ControlPcColors.DashboardBlue,
+                    cornerRadius = HOME_CARD_CORNER_RADIUS,
+                ),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = RoundedCornerShape(HOME_CARD_CORNER_RADIUS),
+    ) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -176,19 +201,24 @@ private fun UnpairedCard(
                 label = { Text(stringResource(R.string.device_name_label)) },
                 singleLine = true,
                 enabled = !state.pairingInProgress,
+                shape = RoundedCornerShape(14.dp),
+                colors = interiorTextFieldColors(ControlPcColors.DashboardBlue),
             )
 
             if (state.pairingInProgress) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                LinearProgressIndicator(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = ControlPcColors.DashboardBlue,
+                )
                 Text(text = stringResource(R.string.pairing_in_progress))
             } else {
-                Button(
+                InteriorPrimaryButton(
+                    text = stringResource(R.string.scan_qr_button),
                     onClick = onScanQr,
+                    accent = ControlPcColors.DashboardBlue,
                     modifier = Modifier.fillMaxWidth(),
                     enabled = state.localNetworkPermissionGranted,
-                ) {
-                    Text(stringResource(R.string.scan_qr_button))
-                }
+                )
             }
         }
     }
@@ -200,7 +230,17 @@ private fun PairedCard(
     pairing: PairingRecord,
     onUnpairRequested: () -> Unit,
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .interiorGlassPanel(
+                    accent = ControlPcColors.DashboardBlue,
+                    cornerRadius = HOME_CARD_CORNER_RADIUS,
+                ),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = RoundedCornerShape(HOME_CARD_CORNER_RADIUS),
+    ) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -230,16 +270,19 @@ private fun PairedCard(
             ConnectionSection(state)
             Spacer(modifier = Modifier.height(4.dp))
 
-            OutlinedButton(
+            InteriorTextButton(
+                text = stringResource(R.string.unpair_button),
                 onClick = onUnpairRequested,
+                accent = ControlPcColors.Error,
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !state.unpairInProgress,
-            ) {
-                Text(stringResource(R.string.unpair_button))
-            }
+            )
 
             if (state.unpairInProgress) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                LinearProgressIndicator(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = ControlPcColors.DashboardBlue,
+                )
             }
         }
     }
@@ -341,3 +384,5 @@ private fun permissionSummary(permissions: Set<String>): String {
             .sorted()
     return (known + extras).joinToString(", ")
 }
+
+private val HOME_CARD_CORNER_RADIUS = 22.dp

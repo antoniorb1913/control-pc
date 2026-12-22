@@ -1,4 +1,4 @@
-@file:Suppress("MagicNumber")
+@file:Suppress("LongMethod", "MagicNumber")
 
 package io.github.antoniorb1913.controlpc.ui
 
@@ -10,13 +10,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -55,17 +54,14 @@ internal fun TransfersDetailContent(
             is TransferDetail.Remote -> {
                 RemoteDetail(detail.transfer)
                 if (detail.transfer.status != FileTransferStatus.InProgress) {
-                    TextButton(
+                    InteriorTextButton(
+                        text = stringResource(R.string.transfers_delete_history_entry),
                         onClick = { callbacks.requestDeleteHistory(detail.transfer) },
+                        accent = ControlPcColors.Error,
+                        compact = true,
                         enabled = historyDeleteEnabled,
                         modifier = Modifier.testTag("transfers-detail-delete-history"),
-                        colors =
-                            ButtonDefaults.textButtonColors(
-                                contentColor = ControlPcColors.Error,
-                            ),
-                    ) {
-                        Text(stringResource(R.string.transfers_delete_history_entry))
-                    }
+                    )
                 }
             }
         }
@@ -78,8 +74,15 @@ private fun UploadDetail(
     callbacks: TransfersCallbacks,
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = ControlPcColors.Surface),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .interiorGlassPanel(
+                    accent = ControlPcColors.TransferAccent,
+                    cornerRadius = TRANSFER_DETAIL_CORNER_RADIUS,
+                ),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = RoundedCornerShape(TRANSFER_DETAIL_CORNER_RADIUS),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(18.dp),
@@ -148,8 +151,15 @@ private fun DownloadDetail(
     callbacks: TransfersCallbacks,
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = ControlPcColors.Surface),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .interiorGlassPanel(
+                    accent = ControlPcColors.TransferAccent,
+                    cornerRadius = TRANSFER_DETAIL_CORNER_RADIUS,
+                ),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = RoundedCornerShape(TRANSFER_DETAIL_CORNER_RADIUS),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(18.dp),
@@ -222,8 +232,15 @@ private fun DownloadDetailProgress(task: DownloadTask) {
 @Composable
 private fun RemoteDetail(transfer: RemoteFileTransfer) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = ControlPcColors.Surface),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .interiorGlassPanel(
+                    accent = ControlPcColors.TransferAccent,
+                    cornerRadius = TRANSFER_DETAIL_CORNER_RADIUS,
+                ),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = RoundedCornerShape(TRANSFER_DETAIL_CORNER_RADIUS),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(18.dp),
@@ -305,3 +322,5 @@ private fun DetailRow(
         )
     }
 }
+
+private val TRANSFER_DETAIL_CORNER_RADIUS = 22.dp

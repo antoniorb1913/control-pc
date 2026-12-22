@@ -2,8 +2,6 @@
 
 package io.github.antoniorb1913.controlpc.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,15 +10,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -41,7 +35,6 @@ internal fun MonitoringProfileChartRow(
     modifier: Modifier = Modifier,
 ) {
     val chartColor = Color(chart.colorArgb)
-    val shape = RoundedCornerShape(PROFILE_CHART_ROW_CORNER_RADIUS)
     val currentValue = reading.monitoringCurrentValue()
     val valueText = formatMonitoringValue(currentValue, sensor?.unit?.trim().orEmpty())
 
@@ -50,10 +43,11 @@ internal fun MonitoringProfileChartRow(
             modifier
                 .fillMaxWidth()
                 .testTag("monitoring-profile-chart-${chart.id}")
-                .clip(shape)
-                .background(Color.White.copy(alpha = PROFILE_CHART_ROW_BACKGROUND_ALPHA))
-                .border(1.dp, chartColor.copy(alpha = PROFILE_CHART_ROW_BORDER_ALPHA), shape)
-                .padding(
+                .interiorGlassPanel(
+                    accent = chartColor,
+                    cornerRadius = PROFILE_CHART_ROW_CORNER_RADIUS,
+                    elevated = false,
+                ).padding(
                     horizontal = PROFILE_CHART_ROW_HORIZONTAL_PADDING,
                     vertical = PROFILE_CHART_ROW_VERTICAL_PADDING,
                 ),
@@ -63,8 +57,10 @@ internal fun MonitoringProfileChartRow(
             modifier =
                 Modifier
                     .size(PROFILE_CHART_ROW_ACCENT_SIZE)
-                    .clip(CircleShape)
-                    .background(chartColor),
+                    .interiorGlassPill(
+                        accent = chartColor,
+                        emphasized = true,
+                    ),
         )
         Spacer(modifier = Modifier.width(PROFILE_CHART_ROW_ACCENT_GAP))
         ProfileChartRowInfo(chart = chart, sensor = sensor, modifier = Modifier.weight(1f))
@@ -75,15 +71,13 @@ internal fun MonitoringProfileChartRow(
             color = if (currentValue == null) ControlPcColors.TextSecondary else ControlPcColors.TextPrimary,
             maxLines = 1,
         )
-        TextButton(
+        InteriorTextButton(
+            text = stringResource(R.string.monitoring_chart_remove),
             onClick = onRemoveChart,
+            accent = ControlPcColors.Error,
+            compact = true,
             modifier = Modifier.testTag("monitoring-remove-chart-${chart.id}"),
-        ) {
-            Text(
-                text = stringResource(R.string.monitoring_chart_remove),
-                color = ControlPcColors.Error,
-            )
-        }
+        )
     }
 }
 
@@ -126,5 +120,3 @@ private val PROFILE_CHART_ROW_VERTICAL_PADDING = 10.dp
 private val PROFILE_CHART_ROW_ACCENT_SIZE = 10.dp
 private val PROFILE_CHART_ROW_ACCENT_GAP = 10.dp
 private val PROFILE_CHART_ROW_VALUE_GAP = 10.dp
-private const val PROFILE_CHART_ROW_BACKGROUND_ALPHA = 0.045f
-private const val PROFILE_CHART_ROW_BORDER_ALPHA = 0.4f

@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber")
+
 package io.github.antoniorb1913.controlpc.ui
 
 import androidx.compose.foundation.background
@@ -6,7 +8,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,16 +18,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -54,9 +57,11 @@ internal fun MonitoringChartSensorHeader(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(SENSOR_CARD_CORNER_RADIUS))
-                .background(ControlPcColors.SurfaceHigh)
-                .padding(SENSOR_CARD_PADDING),
+                .interiorGlassPanel(
+                    accent = ControlPcColors.MonitorAccent,
+                    cornerRadius = SENSOR_CARD_CORNER_RADIUS,
+                    elevated = false,
+                ).padding(SENSOR_CARD_PADDING),
         verticalArrangement = Arrangement.spacedBy(SENSOR_INFO_GAP),
     ) {
         Row(
@@ -71,13 +76,13 @@ internal fun MonitoringChartSensorHeader(
                 overflow = TextOverflow.Ellipsis,
             )
             if (onChangeSensor != null) {
-                TextButton(
+                InteriorTextButton(
+                    text = stringResource(R.string.monitoring_change_sensor),
                     onClick = onChangeSensor,
+                    accent = ControlPcColors.MonitorAccent,
+                    compact = true,
                     modifier = Modifier.testTag("monitoring-change-sensor"),
-                    contentPadding = PaddingValues(horizontal = SENSOR_ACTION_HORIZONTAL_PADDING, vertical = 0.dp),
-                ) {
-                    Text(stringResource(R.string.monitoring_change_sensor), maxLines = 1)
-                }
+                )
             }
         }
         Text(
@@ -105,6 +110,8 @@ internal fun MonitoringChartAppearanceSection(
             modifier = Modifier.fillMaxWidth().testTag("monitoring-chart-title"),
             label = { Text(stringResource(R.string.monitoring_chart_title)) },
             singleLine = true,
+            shape = RoundedCornerShape(14.dp),
+            colors = interiorTextFieldColors(ControlPcColors.MonitorAccent),
         )
         ChartTypeSelector(form = form)
     }
@@ -148,6 +155,13 @@ private fun ChartTypeSelector(form: MonitoringChartForm) {
                 onClick = { form.type = entry },
                 modifier = Modifier.testTag("monitoring-chart-type-${entry.name}"),
                 label = { Text(monitoringChartTypeLabel(entry)) },
+                colors =
+                    FilterChipDefaults.filterChipColors(
+                        containerColor = Color(0x330A1628),
+                        labelColor = ControlPcColors.TextSecondary,
+                        selectedContainerColor = ControlPcColors.MonitorAccent.copy(alpha = 0.2f),
+                        selectedLabelColor = ControlPcColors.MonitorAccent,
+                    ),
             )
         }
     }
@@ -173,9 +187,12 @@ internal fun ChartColorSelector(form: MonitoringChartForm) {
                     ),
         )
         Spacer(modifier = Modifier.width(SPACER_GAP))
-        TextButton(onClick = { form.showColorPicker = true }) {
-            Text(stringResource(R.string.monitoring_chart_choose_color))
-        }
+        InteriorTextButton(
+            text = stringResource(R.string.monitoring_chart_choose_color),
+            onClick = { form.showColorPicker = true },
+            accent = ControlPcColors.MonitorAccent,
+            compact = true,
+        )
     }
 }
 
@@ -192,6 +209,14 @@ private fun AutoRangeRow(form: MonitoringChartForm) {
         Switch(
             checked = form.useAutoRange,
             onCheckedChange = form::onAutoRangeChange,
+            colors =
+                SwitchDefaults.colors(
+                    checkedThumbColor = Color.White,
+                    checkedTrackColor = ControlPcColors.MonitorAccent.copy(alpha = 0.78f),
+                    uncheckedThumbColor = ControlPcColors.TextSecondary,
+                    uncheckedTrackColor = ControlPcColors.SurfaceHigh,
+                    uncheckedBorderColor = ControlPcColors.Border,
+                ),
         )
     }
 }
@@ -237,6 +262,8 @@ private fun RangeField(
         singleLine = true,
         enabled = enabled,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        shape = RoundedCornerShape(14.dp),
+        colors = interiorTextFieldColors(ControlPcColors.MonitorAccent),
     )
 }
 
@@ -253,7 +280,6 @@ private val SENSOR_INFO_GAP = 2.dp
 private val SENSOR_CARD_CORNER_RADIUS = 14.dp
 private val SENSOR_CARD_PADDING = 8.dp
 private val SENSOR_CARD_GAP = 8.dp
-private val SENSOR_ACTION_HORIZONTAL_PADDING = 6.dp
 private val CHIP_GAP = 8.dp
 private val FIELD_GAP = 8.dp
 private val SPACER_GAP = 8.dp

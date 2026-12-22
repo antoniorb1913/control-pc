@@ -20,7 +20,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -167,7 +166,10 @@ private fun MonitoringScreenScaffold(
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        DashboardBackdrop(Modifier.matchParentSize())
+        InteriorBackdrop(
+            accent = ControlPcColors.MonitorAccent,
+            modifier = Modifier.matchParentSize(),
+        )
         val compactTopBar = maxWidth < COMPACT_TOP_BAR_MAX_WIDTH
         Column(
             modifier =
@@ -442,19 +444,21 @@ private fun MonitoringProfileHeader(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        TextButton(
+        InteriorTextButton(
+            text = stringResource(R.string.monitoring_profile_rename),
             onClick = onRenameProfile,
+            accent = ControlPcColors.MonitorAccent,
+            compact = true,
             modifier = Modifier.testTag("monitoring-rename-profile"),
-        ) {
-            Text(stringResource(R.string.monitoring_profile_rename))
-        }
+        )
         if (canDeleteProfile) {
-            TextButton(
+            InteriorTextButton(
+                text = stringResource(R.string.monitoring_profile_delete),
                 onClick = onDeleteProfile,
+                accent = ControlPcColors.Error,
+                compact = true,
                 modifier = Modifier.testTag("monitoring-delete-profile"),
-            ) {
-                Text(stringResource(R.string.monitoring_profile_delete))
-            }
+            )
         }
     }
 }
@@ -530,12 +534,13 @@ private fun MonitoringEmptyProfile(
                 color = ControlPcColors.TextSecondary,
             )
             Spacer(modifier = Modifier.height(EMPTY_BUTTON_GAP))
-            TextButton(
+            InteriorTextButton(
+                text = stringResource(R.string.monitoring_add_chart),
                 onClick = onAddChart,
+                accent = ControlPcColors.MonitorAccent,
+                compact = true,
                 modifier = Modifier.testTag("monitoring-empty-add-chart"),
-            ) {
-                Text(stringResource(R.string.monitoring_add_chart))
-            }
+            )
         }
     }
 }

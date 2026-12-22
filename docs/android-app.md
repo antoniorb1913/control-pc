@@ -1,23 +1,27 @@
 # App Android
 
 Estado: base de T08 validada en un móvil real con Android 15 (API 35). El panel principal de T20 está
-implementado y validado manualmente en el móvil definitivo con Android 13 (API 33). La monitorización con
+implementado y validado manualmente en el móvil definitivo con Android 13 (API 33). La FASE 1 del rediseño visual
+del panel de T24 está implementada y validada manualmente el 22 de diciembre de 2026; sustituye la cabecera, el resumen y las
+tarjetas de T20 por la composición de referencia, con marca MonitorPro e iconos 3D. La monitorización con
 perfiles de T21 está implementada y confirmada manualmente en ese móvil. El historial de T11 quedó
 confirmado en ese móvil; desde T22 el botón `Historial` abre directamente el informe de historial,
 implementado y confirmado manualmente. Las alertas locales de T13 están implementadas y validadas
 manualmente en ese móvil. El explorador de archivos de T15 está implementado y validado manualmente en ese
-móvil; las mejoras de Transferencias de T23 están implementadas y validadas manualmente. La
-tarjeta del panel resume el estado de las transferencias y la pantalla muestra un pop-up centrado, con el
-fondo oscurecido y desenfocado, mientras hay actividad. La tarjeta y la pantalla de Limpieza de T17 están
-implementadas y validadas manualmente. Las 82 pruebas instrumentadas pasan en un móvil Android 13
-(API 33). La ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa
-versión.
+móvil; las mejoras de Transferencias de T23 están implementadas y validadas manualmente. La pantalla de
+Transferencia muestra un pop-up centrado, con el fondo oscurecido y desenfocado, mientras hay actividad. La
+pantalla de Limpieza de T17 está implementada y validada manualmente. Las 83 pruebas instrumentadas pasan en
+un móvil Android 13 (API 33). La ruta del permiso de red local de Android 17 queda pendiente de probar en un
+dispositivo con esa versión. La FASE 2 de T24, que adapta visualmente los menús y submenús interiores, está
+implementada y validada manualmente el 22 de diciembre de 2026; el dibujo de los gráficos no cambia y su
+edición permite arrastrarlos desde cualquier punto.
 
 La app Android es el cliente Kotlin/Compose que se empareja con el agente de escritorio y recibe su
 telemetría por WebSocket. Cuando hay un PC emparejado, el panel principal es la pantalla de inicio; el botón
 de Ajustes está en la esquina superior derecha y dentro se conserva la pantalla de conexión de T08. El panel
-está pensado para usarse principalmente en horizontal; en vertical las tarjetas se apilan y se puede
-desplazar la pantalla.
+vigente es el de T24 y muestra la marca MonitorPro en la cabecera. La app se instala y se muestra como
+**MonitorPro**; el agente de escritorio y el instalador conservan el nombre Control PC. El panel está pensado
+para usarse principalmente en horizontal; en vertical las tarjetas se apilan y se puede desplazar la pantalla.
 
 ## Qué incluye
 
@@ -39,10 +43,23 @@ desplazar la pantalla.
 - **Reconexión** con espera creciente de 1, 2, 4, 8, 16 y 30 segundos. El estado visible distingue
   `Conectando`, `Conectado`, `Reconectando`, no autorizado, sin permiso de monitorización, fallo de
   certificado y protocolo incompatible.
-- **Panel principal T20** con tres tarjetas: Monitorización, Transferencia de archivos y Limpieza.
-  Monitorización muestra las temperaturas de CPU y GPU; Transferencia muestra un resumen dinámico del
-  estado y abre el explorador de archivos de T15; Limpieza muestra el tamaño disponible o el estado de la
-  limpieza y abre su pantalla de T17.
+- **Panel principal T24** con cabecera de marca MonitorPro, indicador de conexión y botón de Ajustes, resumen
+  real de CPU, RAM y almacenamiento, y tres tarjetas con iconos 3D: Monitorización, Transferencia y Limpieza.
+  Las tarjetas son estáticas y abren las pantallas de T21, T15/T23 y T17. Los iconos son PNG propios con
+  fondo transparente; los originales de 1024 × 1024 están en [iconos/](iconos/README.md).
+- **Identidad del APK**: etiqueta visible **MonitorPro** e icono adaptativo generado a partir del
+  [logo del proyecto](iconos/logo-monitorpro-1254.png), con fondo azul oscuro. El identificador
+  `io.github.antoniorb1913.controlpc` se conserva para no perder actualizaciones ni emparejamientos.
+- **Interiores T24 (FASE 2)**: las pantallas de Monitorización, Transferencia, Limpieza, Ajustes, Conexión e
+  Informe, con sus menús y diálogos, comparten el lenguaje de cristal oscuro del panel. Se adaptan cabeceras,
+  paneles, tarjetas, botones, pestañas, campos y controles, manteniendo la estructura y la funcionalidad,
+  salvo la nueva distribución interior de Transferencia (siempre con las mismas acciones). El estado vacío de
+  Monitorización y la papelera de Limpieza usan nuevas ilustraciones 3D con
+  la misma perspectiva e iluminación que los iconos del panel. La distribución interior de Transferencia se
+  reorganizó a partir de la revisión de esta fase: cabecera con título fijo y un menú lateral de modos siempre
+  visible que cambia solo el contenido de la derecha. El navegador ya no muestra pestañas superiores. La
+  visualización de gráficos conserva exactamente su diseño, sus colores, escalas, ejes, leyendas, distribución
+  e interacción.
 - **Ajustes** en la esquina superior derecha, con acceso a `Conexión y emparejamiento`, `Alertas locales` y
   los ajustes de Android de la app.
 - **Alertas locales T13** con notificaciones de eventos `raised`/`cleared`, respeto de las horas de silencio
@@ -55,14 +72,14 @@ desplazar la pantalla.
 - **Historial T11/T22**: el botón `Historial` de Monitorización abre directamente el panel de informes de
   T22, con selección manual de sensores, presets de periodo o fechas personalizadas, resumen estadístico sin
   gráficos y PDF guardado en Descargas. La pantalla de gráficos de T11 ya no está accesible.
-- **Transferencias de archivos (T15 y T23)**: tarjeta del panel con resumen dinámico, pop-up de progreso
-  dentro de Transferencia, pestañas Inicio/Descargar/Subir, navegador compacto, Inicio en dos columnas,
-  cola de subidas persistente y reanudable, selección múltiple de archivos, descargas simultáneas con
-  `Range`, borrado del historial, conflictos y borrado a la papelera de Windows. El detalle está en
+- **Transferencias de archivos (T15 y T23)**: tarjeta estática en el panel, pop-up de progreso dentro de
+  Transferencia, cabecera con Volver y título, menú lateral de modos siempre visible, navegador compacto, cola de
+  subidas persistente y reanudable, selección múltiple de archivos, descargas simultáneas con `Range`,
+  borrado del historial, conflictos y borrado a la papelera de Windows. El detalle está en
   [archivos-android.md](archivos-android.md).
-- **Limpieza T17**: tarjeta del panel con el tamaño que se puede liberar, pantalla con vista previa por
-  categorías, selección, confirmación explícita, ejecución bloqueante, resultado y estados de carga, vacío,
-  error, permiso y red. Solo limpia el PC. El detalle está en [limpieza-android.md](limpieza-android.md).
+- **Limpieza T17**: tarjeta estática en el panel; su pantalla conserva la vista previa por categorías,
+  selección, confirmación explícita, ejecución bloqueante, resultado y estados de carga, vacío, error,
+  permiso y red. Solo limpia el PC. El detalle está en [limpieza-android.md](limpieza-android.md).
 - **Pantalla de conexión** en español, accesible desde `Ajustes` → `Conexión y emparejamiento`, con el
   permiso de red local, el permiso de cámara, el nombre del móvil, el QR, el PC vinculado, los permisos del
   PC, la conexión, el recuento de sensores, el descubrimiento y la desvinculación con confirmación.
@@ -72,73 +89,160 @@ mientras el usuario activa el `Modo vigilancia`. No hay push; la app consulta la
 alerta del PC. La app no se conecta a Internet: solo usa la dirección IPv4 privada del QR y mDNS. El tráfico
 en claro está desactivado.
 
-## Panel principal (T20)
+## Panel principal (T20 y T24)
 
-T20 sustituye el dashboard de tarjetas de grupo y disco de T09 y su pantalla `Personalizar` por una pantalla
-nueva, sin barra de pestañas. La navegación es jerárquica: panel principal → sección o Ajustes → vuelta atrás.
+T20 sustituyó el dashboard de tarjetas de grupo y disco de T09 y su pantalla `Personalizar` por una pantalla
+nueva, sin barra de pestañas. La navegación sigue siendo jerárquica: panel principal → sección o Ajustes →
+vuelta atrás. T24 renueva la composición visual del panel con la referencia elegida por el usuario: cabecera
+de marca, resumen superior real y tres tarjetas más altas con iconos 3D. No cambia la lógica de navegación ni
+las pantallas de destino.
 
 - La app usa modo inmersivo: las barras de estado y navegación están ocultas y se muestran temporalmente al
   deslizar desde el borde. La ventana ocupa toda la pantalla, incluido el área del recorte de cámara.
-- El fondo común es un degradado azul muy oscuro y uniforme, sin los antiguos brillos de fondo.
-- Las tarjetas usan degradados diagonales oscuros, con icono a la izquierda, título en mayúsculas y línea
-  separadora; toda la superficie de la tarjeta abre la sección. No llevan círculos grandes de fondo y las
-  ilustraciones conservan sus halos. En los anillos, la etiqueta es más grande y la unidad tiene el mismo
-  tamaño que el valor.
-- En horizontal, las tres tarjetas forman una fila centrada, usan todo el ancho disponible (la fila no
-  reserva el recorte lateral de la cámara) y tienen una proporción cercana a la cuadrada; en vertical se
-  apilan y la pantalla se puede desplazar. La cabecera sí respeta el recorte para no tapar los botones.
-- La cabecera muestra `Control PC`, un indicador de conexión abreviado (`En vivo`, `Conectando…`,
-  `Reconectando…`, `Sin datos` o `Sin conexión`) y el botón de Ajustes.
-- La tarjeta de **Monitorización** muestra dos indicadores circulares con la temperatura de la CPU y de la
-  GPU. Se alimentan de la telemetría en vivo; si los datos no están disponibles muestran el estado
-  correspondiente. Al pulsarla se abre la pantalla de Monitorización de T21.
-- La tarjeta de **Transferencia de archivos** muestra un resumen de una sola situación por prioridad (aviso,
-  transferencia activa, error o carga, última transferencia o estado vacío), con la cabecera limitada al
-  título. Toda la tarjeta abre el explorador de archivos de T15. La de **Limpieza** muestra el tamaño total
-  disponible o su estado (sin permiso, sin conexión, cargando, vacío o error) y abre la pantalla de T17.
+- El fondo del panel combina una base azul casi negra con una gran ola azul iluminada, cintas azul oscuro en
+  la zona superior y resplandores azul, violeta y verde. Las tarjetas usan fondos oscuros con brillos en las
+  esquinas, ondas de su color con transparencia moderada en la parte inferior, esquinas de 20 dp y un borde fino de cristal translúcido con reflejos
+  especulares blancos, tintes del color de cada tarjeta, una segunda línea de refracción y sombra ambiental
+  moderada, sin contornos de neón gruesos. El resto de pantallas conserva el fondo de T20 y sus
+  paletas propias; el panel usa un fondo específico de T24. Los centros y las zonas de texto de las tarjetas
+  son más oscuros y los brillos de color se concentran en las esquinas, para que títulos y subtítulos se lean
+  con claridad. Las flechas circulares son algo más grandes, llevan borde de cristal y están separadas del
+  borde de la tarjeta. Los iconos de Transferencia y Limpieza están desplazados ligeramente hacia la izquierda
+  para dejar más aire respecto a esas flechas. La tarjeta de resumen reutiliza el mismo borde de cristal con
+  reflejos azulados y turquesas, pero con una altura más contenida: el anillo de salud, los iconos y los textos
+  de las métricas se redujeron en proporción. Las tres tarjetas inferiores ganan la altura liberada y quedan
+  más altas, conservando su margen inferior.
+- La cabecera muestra la marca **MonitorPro** con su logotipo de la referencia en PNG transparente
+  (`dashboard_logo_monitorpro.png`), el subtítulo `Rendimiento en tus manos`, un
+  indicador de conexión abreviado (`En vivo`, `Conectando…`, `Reconectando…`, `Sin datos` o `Sin conexión`) y,
+  a la derecha, el botón de Ajustes. No muestra batería ni hora. La pastilla y el botón de Ajustes tienen
+  bordes redondeados y acabado de cristal; el botón de Ajustes usa un engranaje cian sobre el mismo cristal
+  líquido oscuro. La fila de la cabecera reserva el recorte horizontal de cámara para que ambos queden fuera
+  de él. La app se instala como **MonitorPro** y su icono usa el logo del proyecto.
+- Debajo hay una tarjeta de resumen con el estado de salud y tres métricas reales: CPU (métrica `Usage` del
+  grupo `cpu`), RAM (`Usage` del grupo `memory`) y almacenamiento (porcentaje usado del volumen `C:`; si no
+  existe, el volumen más lleno).
+- Los iconos de CPU, RAM y almacenamiento siguen la geometría de la referencia: chip con patillas y núcleo,
+  un módulo de memoria con dos ranuras, dos ventanas centrales y patillas, y tres discos verdes apilados, con los colores de acento
+  de cada métrica.
+- La salud del resumen tiene cuatro estados: `Healthy` (`Todo en perfecto estado`), `HighLoad`
+  (`Carga elevada`) si alguna de las tres métricas llega al 90 %, `Partial` (`Datos parciales`) si falta
+  alguna y `NoData` (`Sin datos en vivo`) sin conexión.
+- Las tarjetas de **Monitorización**, **Transferencia** y **Limpieza** son estáticas y más altas. Cada una
+  muestra un icono 3D, título, subtítulo y flecha, y toda su superficie abre la sección correspondiente. No
+  muestran temperaturas, estado de transferencias ni tamaño de limpieza en portada; esa información sigue en
+  las pantallas de T21, T15/T23 y T17.
+- Los iconos son PNG propios con fondo transparente. Los originales de 1024 × 1024 están en
+  [docs/iconos/](iconos/README.md) y la app usa versiones recortadas en
+  `src/android/app/src/main/res/drawable-nodpi/dashboard_icon_*.png`. No se añadieron dependencias de iconos
+  ni imágenes externas. Son renders 3D propios hechos con Three.js, no recortes de la captura de referencia:
+  las ilustraciones originales no estaban disponibles, así que se mantienen como recursos independientes
+  sustituibles. La versión actual mantiene una plataforma de cristal azul oscuro con reflejos cian en
+  Monitorización y una carpeta morada más ancha y cuadrada en Transferencia, con flechas blancas mayores, una
+  perspectiva algo más frontal y mayor sensación de profundidad. En Limpieza, la
+  brocha se rediseñó con tres grupos de cerdas anchas, mango grueso y una unión más natural, manteniendo los
+  tonos azul y cian. Las plataformas de Monitorización y Limpieza conservan su forma, tamaño y posición, y
+  tienen un acabado de cristal oscuro con reflejos cian y turquesa. Monitorización y Transferencia están
+  espejadas horizontalmente; Limpieza conserva la orientación de su referencia.
+- No hay barra inferior de `Última comprobación` ni botón `Actualizar`. T24 retiró también la precarga del
+  historial de transferencias y de la vista previa de limpieza desde el panel. La telemetría en vivo sigue
+  entrando por WebSocket.
+- En horizontal, las tres tarjetas forman una fila y ocupan todo el alto disponible sin desplazamiento; en
+  vertical se apilan y la pantalla se puede desplazar. La fila no reserva el recorte lateral de la cámara; la
+  cabecera sí lo respeta para no tapar los botones.
 - Si falta el permiso de red local, el panel muestra la tarjeta para concederlo o abrir los ajustes en lugar
-  de las tres tarjetas.
+  del resumen y las tres tarjetas.
 - Los errores de la app se muestran con un aviso temporal en la parte inferior.
-- Los fondos y las ilustraciones son degradados y dibujos vectoriales propios hechos con Compose; no se
-  añadieron dependencias de iconos ni imágenes externas.
-- En T09 la disposición se guardaba en `SharedPreferences` con preferencias `controlpc_dashboard`. T20 retira
+- En T09 la disposición se guardaba en `SharedPreferences` con preferencias `controlpc_dashboard`. T20 retiró
   ese editor y esa disposición; T21 usa un almacén de perfiles independiente. El almacén antiguo no se usa
   ni se migra.
 
+## FASE 2 de T24: identidad visual de los menús y submenús interiores
+
+La FASE 2 extiende la identidad del panel a todas las pantallas interiores sin convertirlas en copias del
+dashboard. Cada apartado conserva su estructura, su organización y sus funciones, con la reorganización
+interior de Transferencia solicitada durante la revisión, pero comparte el mismo lenguaje visual:
+
+- Fondo oscuro con degradado y halos de color propios de cada sección.
+- Cabeceras con botones de cristal; los botones pequeños usan un óvalo compacto ajustado al texto y quedan
+  separados de los títulos y demás textos.
+- Tarjetas, paneles, filas y diálogos con acabado de cristal oscuro, borde fino luminoso, reflejos y
+  profundidad.
+- Campos de texto, pestañas, selecciones, interruptores y casillas con tintes azul y cian en Monitorización,
+  Ajustes e Informe, violeta en Transferencia y verde en Limpieza. Los colores semánticos de error, aviso y
+  conexión se mantienen.
+- Todos los botones de acción, pequeños y grandes, usan el mismo cristal líquido oscuro con borde luminoso y
+  texto del color del acento. Los pequeños conservan el óvalo compacto; los grandes mantienen su tamaño. Los
+  botones de confirmación, reintento y permisos de los diálogos siguen el mismo estilo.
+- Diálogos de cristal para las confirmaciones y avisos, con las mismas acciones y etiquetas.
+
+La renovación es principalmente visual. No se han cambiado cálculos, peticiones, permisos ni el
+comportamiento de los controles. La reorganización de la distribución interior de Transferencia es la única
+excepción de organización, solicitada durante la revisión. La visualización de gráficos de Monitorización
+(barras, líneas, circulares, ejes, leyendas, colores de series, distribución y controles de interacción) se ha
+dejado intacta, tal como se pidió.
+
+### Ajustes de la FASE 2 tras la revisión
+
+- Se revisaron todos los botones de acción de la app Android. Se retiró el relleno sólido de los botones que
+  aún lo usaban y todos pasaron al mismo cristal líquido oscuro con borde luminoso y texto del color del
+  acento: cabeceras, navegador y filas de Transferencia, diálogos, confirmaciones, reintentos y permisos,
+  acciones grandes como **Escanear QR** o **Generar PDF** y el botón de Ajustes del panel. Los botones
+  pequeños conservan el óvalo compacto y los grandes mantienen su tamaño. El botón **Hecho** que aparece
+  dentro del editor de disposición de gráficos no se ha tocado, porque los archivos de visualización de
+  gráficos siguen protegidos por la excepción de la FASE 2. Los campos, casillas, interruptores, chips de
+  selección y selectores nativos de fecha y hora no se tratan como botones de acción.
+- El botón **Añadir gráfico** del estado vacío de Monitorización usa el mismo estilo compacto de cristal que
+  el resto de botones pequeños.
+- El estado **Sin gráficos** presenta una moneda 3D de cristal azul oscuro con arco de medición cian y turquesa
+  y latido blanco, en lugar del indicador plano anterior.
+- La papelera del resumen de Limpieza se sustituyó por una papelera 3D verde y turquesa, con tapa, asa,
+  ranuras, plataforma y destellos, coherente con los iconos del panel. El detalle del recurso está en
+  [iconos/README.md](iconos/README.md).
+- Transferencia cambió su distribución interior: la cabecera fija **Volver** y el título; Inicio muestra un
+  menú lateral con **Inicio**, **Descargar** y **Subir** y sus descripciones. El menú lateral permanece visible
+  en Inicio, en el navegador y en el detalle, y solo cambia el contenido de la derecha; la barra de pestañas
+  superior desaparece. En pantallas estrechas el mismo menú se estrecha y oculta las descripciones. Sin permiso
+  de archivos o de red local el menú queda deshabilitado. Los tags y el comportamiento de navegación de las
+  pruebas se mantienen.
+
 ## Transferencias de archivos (T15 y T23)
 
-La tarjeta **Transferencia** ya no muestra `Próximamente`: abre una pantalla con pestañas **Inicio**,
+La tarjeta **Transferencia** ya no muestra `Próximamente`: abre una pantalla con selector de modos **Inicio**,
 **Descargar** y **Subir**, además de detalle y navegador de carpetas del PC. Solo hay transferencias entre el
 móvil y el PC; no hay móvil a móvil.
 
-- **Inicio** reparte en dos columnas la actividad local (cola de subida y descargas del móvil) y **Recientes**
-  con hasta 50 transferencias del PC. Si no hay actividad local, Recientes ocupa todo el ancho. La lista se
-  refresca al entrar, al terminar una transferencia y con **Actualizar**.
-- El cuerpo de la tarjeta del panel no muestra enlaces ni listas: resume avisos, transferencia activa, error
-  o carga, última transferencia o estado vacío, en ese orden de prioridad, y solo muestra la transferencia
-  más reciente. El estado activo muestra los bytes transferidos del total y la última transferencia incluye su
-  tamaño. El historial se pide al mostrar el panel si aún no estaba cargado; no hay sondeo continuo.
+- **Inicio** usa una columna de contenido y un menú lateral con **Inicio**, **Descargar** y **Subir** y una
+  descripción de cada modo. El menú permanece visible al abrir el navegador o un detalle. La actividad local
+  (cola de subida y descargas del móvil) aparece
+  antes de **Recientes** cuando existe. Recientes muestra hasta 50 transferencias del PC y se refresca al
+  entrar, al terminar una transferencia y con **Actualizar**.
+- Desde T24 la tarjeta del panel es estática. El resumen dinámico de avisos, transferencia activa, última
+  transferencia y estados de la tarjeta se retiró del panel, junto con la precarga del historial al mostrarlo.
+  La cola, el estado, el detalle y el pop-up de progreso se mantienen en la pantalla de Transferencia.
 - Mientras hay una subida o una descarga activa, la pantalla de Transferencia muestra un pop-up modal centrado
   con el fondo oscurecido y desenfocado. Se cierra con **Ocultar** o con Atrás sin cancelar la transferencia,
-  bloquea la pantalla mientras está visible y desaparece cuando no hay tareas activas. El cuadro incluye el
-  tamaño transferido. Si coinciden subida y descarga, muestra la subida; si hay varias descargas, el inicio
-  muestra todas. El desenfoque se aplica desde Android 12; en versiones anteriores el fondo queda oscurecido.
-- La cabecera superior combina **Volver** con las pestañas **Inicio**, **Descargar** y **Subir**. **Descargar**
-  y **Subir** comparten un navegador de filas compactas: ruta, **Actualizar** y la acción del modo en una
-  sola fila; **Abrir** entra en una carpeta y **Borrar** pide confirmación antes de enviar a la papelera de
-  Windows. En modo descarga, **Seleccionar** permite marcar varios archivos y **Descargar N archivos** los
-  inicia a la vez. En modo subida, **Elegir archivos** adjunta la selección a la carpeta actual sin perder la
-  ruta y **Subir aquí** la encola.
+  pero junto a **Ocultar** ofrece **Cancelar** para cancelar la transferencia activa. Mientras está visible
+  bloquea la pantalla y desaparece cuando no hay tareas activas. El cuadro incluye el tamaño transferido. Si
+  coinciden subida y descarga, muestra la subida; si hay varias descargas, el inicio muestra todas. El
+  desenfoque se aplica desde Android 12; en versiones anteriores el fondo queda oscurecido.
+- La cabecera superior combina **Volver** y el título de la pantalla. El menú lateral de modos sigue visible a
+  la izquierda y solo cambia el contenido de la derecha. **Descargar** y **Subir** comparten un
+  navegador de filas compactas: ruta, **Actualizar** y la acción del modo en una sola fila; **Abrir** entra en
+  una carpeta y **Borrar** pide confirmación antes de enviar a la papelera de Windows. En modo descarga,
+  **Seleccionar** permite marcar varios archivos y **Descargar N archivos** los inicia a la vez. En modo
+  subida, **Elegir archivos** adjunta la selección a la carpeta actual sin perder la ruta y **Subir aquí** la
+  encola.
 - En Recientes, **Borrar historial** pide confirmación y elimina las transferencias terminadas de este móvil;
   en el detalle de una entrada terminada aparece **Borrar del historial**. No se borran archivos, no se tocan
   las transferencias en curso y no se afecta al historial del otro móvil.
 - La subida usa el selector múltiple de documentos, guarda el permiso de cada URI y mantiene una cola
   persistente por emparejamiento con estados `Queued`, `Hashing`, `Uploading`, `Conflict`, `Paused` y
   `Failed`. Calcula el SHA-256 en streaming, envía bloques con `Content-Range`, reanuda con la sesión del
-  PC y ofrece **Sobrescribir** y **Quitar** ante un conflicto. Al reiniciar la app se recuperan las tareas
+  PC y ofrece **Sobrescribir** y **Cancelar** ante un conflicto. Al reiniciar la app se recuperan las tareas
   pendientes.
 - Cada descarga escribe un temporal en la caché y usa `Range` si falla la red. Se pueden descargar varios
-  archivos a la vez; cada uno tiene su tarjeta y se puede reintentar o quitar por separado. Al terminar se
+  archivos a la vez; cada uno tiene su tarjeta y se puede reintentar o cancelar por separado. Al terminar se
   guarda en Descargas en Android 10 o superior (`MediaStore`) o en la carpeta privada de la app en versiones
   anteriores. Las tareas de descarga viven en memoria y no se conservan al cerrar la app.
 - La app muestra estados de carga, vacío, error y reintento, y explica si faltan el permiso `files` o el
@@ -146,9 +250,9 @@ móvil y el PC; no hay móvil a móvil.
 
 ## Limpieza (T17)
 
-Limpieza ya no es provisional. La tarjeta del panel muestra el tamaño total que se puede liberar en las
-categorías disponibles o el estado correspondiente: `Todo limpio`, `Sin permiso`, `Sin conexión`,
-`Calculando…` o `No se pudo consultar`. Al abrirla se pide una vista previa nueva al PC para obtener un token
+Limpieza ya no es provisional. Desde T24 la tarjeta del panel es estática y ya no muestra el tamaño que se
+puede liberar. La pantalla conserva los estados `Todo limpio`, `Sin permiso`, `Sin conexión`,
+`Calculando…` y `No se pudo consultar`. Al abrirla se pide una vista previa nueva al PC para obtener un token
 de confirmación fresco.
 
 - La pantalla muestra un resumen con bytes y archivos, y las cuatro categorías que devuelve el PC con su
@@ -246,9 +350,10 @@ degradado desde la base; así se leen como columnas y no como una fila de línea
 
 La primera vez que se abre un perfil, la app convierte su disposición inicial por rejilla en un lienzo libre
 que conserva la colocación actual de los gráficos. Desde ese momento cada gráfico tiene posición y tamaño
-propios e independientes del resto. Al arrastrar el asa inferior derecha, el tamaño cambia en directo mientras
-se mueve el dedo, y al soltar se guarda. El asa superior izquierda mueve el gráfico con el mismo
-comportamiento. Los demás gráficos no se reordenan ni cambian de tamaño. El tamaño mínimo es el necesario
+propios e independientes del resto. El gráfico se puede mover arrastrando desde cualquier punto de su
+superficie; el asa superior izquierda se conserva como indicador visual. Al arrastrar el asa inferior derecha,
+el tamaño cambia en directo mientras
+se mueve el dedo, y al soltar se guarda. Los demás gráficos no se reordenan ni cambian de tamaño. El tamaño mínimo es el necesario
 para que el título y el valor sigan siendo legibles; el máximo permite ocupar la pantalla. Los gráficos pueden
 superponerse y se colocan a mano. Un gráfico nuevo se coloca en un hueco libre con un tamaño inicial; si no hay
 hueco para ese tamaño, se añade encima para que se pueda mover.
@@ -385,19 +490,20 @@ selección de sensores, resolución automática y estados del controlador del in
 eventos de alerta, el cursor, la paginación, la política de notificaciones y el formato de números, y el
 explorador de archivos Android (API HTTP con `Range` y errores, cola persistente, reanudación, conflictos,
 descargas —incluida la descarga simultánea de varios archivos—, navegación, borrado, borrado del historial y
-rediseño de Transferencias), el resumen del panel y la limpieza Android (cliente HTTP, validación de
-respuestas, selección, ejecución y estados). En el PC de desarrollo pasan 198 pruebas en 40 suites.
+rediseño de Transferencias), el resumen real de CPU, RAM y almacenamiento y la salud del panel de T24, y la
+limpieza Android (cliente HTTP, validación de respuestas, selección, ejecución y estados). En el PC de
+desarrollo pasan 196 pruebas en 40 suites.
 
-En el repositorio hay 82 pruebas instrumentadas (14 suites):
+En el repositorio hay 83 pruebas instrumentadas (14 suites):
 
 - `AndroidPairingStoreTest` (4 pruebas): guardado, lectura, cifrado en reposo, borrado y detección de
   corrupción con Android Keystore. Usan preferencias y una clave de prueba propias, no tocan el emparejamiento
   real.
 - `ControlPcHomeTest` (2): tarjeta de emparejamiento y tarjeta de conexión con recuento de sensores.
-- `MainActivityTest` (1): arranque de la actividad y nombre de la app.
-- `DashboardScreenTest` (9): tres secciones, apertura de Ajustes, temperaturas en vivo, estado de
-  reconexión, resumen vacío, progreso y cola, aviso antes que actividad, última transferencia, apertura de
-  la tarjeta de transferencias, tamaño en la tarjeta de limpieza y estado sin permiso de limpieza.
+- `MainActivityTest` (1): arranque de la actividad y nombre visible de la app, aceptando la marca MonitorPro
+  de la cabecera o el nombre MonitorPro de la pantalla de emparejamiento.
+- `DashboardScreenTest` (7): cabecera y secciones, resumen real, apertura de Ajustes y de las tres tarjetas,
+  estado de carga alta, datos parciales, reconexión y ausencia de la barra `Actualizar`.
 - `CleanupScreenTest` (10): resumen y categorías, selección, confirmación, estados de carga, vacío, permiso,
   red y error, ejecución bloqueante, resultado y confirmación caducada.
 - `SettingsScreenTest` (5): PC vinculado, apertura de conexión, ajustes de Android, vuelta atrás y la
@@ -406,7 +512,7 @@ En el repositorio hay 82 pruebas instrumentadas (14 suites):
 - `AndroidAlertWatchStoreTest` (1): persistencia del estado de vigilancia, el cursor y el error.
 - `AlertNotificationsTest` (2): creación de los canales de alerta y vigilancia, y título y texto de las
   notificaciones para umbrales `Above` y `Below`.
-- `MonitoringScreenTest` (21): estado vacío con el botón inferior de añadir, sin botón superior de añadir
+- `MonitoringScreenTest` (22): estado vacío con el botón inferior de añadir, sin botón superior de añadir
   gráfico y con Historial visible, apertura del
   historial desde la barra superior, fila de
   perfil con título, tipo, sensor y valor, mínimo y máximo compactos de un circular, alta de perfil, renombrado
@@ -416,7 +522,8 @@ En el repositorio hay 82 pruebas instrumentadas (14 suites):
   gráfico desde el menú de pulsación larga, etiquetas de rango de capacidad con el mínimo en MB, etiquetas
   0–100 °C en un circular, campos de rango automático desactivados, primera pulsación que selecciona un
   perfil y muestra su lista y segunda que abre el visor, edición de disposición desde el menú de pulsación
-  larga, redimensionado libre de un gráfico sin tocar al otro, apertura de la vista de solo gráficos y vuelta
+  larga, redimensionado libre de un gráfico sin tocar al otro, movimiento libre desde cualquier punto del
+  gráfico, apertura de la vista de solo gráficos y vuelta
   atrás, salida del modo edición con Atrás y confirmación de borrado de perfil.
 - `HistoryReportScreenTest` (3): estado inicial y validación, selección de sensores con búsqueda, cambio de
   periodo y generación de la petición, y estados de guardado, generando, sin datos y error.
@@ -424,15 +531,19 @@ En el repositorio hay 82 pruebas instrumentadas (14 suites):
   `PdfRenderer` que se abre y tiene al menos una página.
 - `RoomHistoryCacheTest` (2): guardado, reemplazo y borrado de series, y separación por rango con limpieza
   total.
-- `TransfersScreenTest` (19): inicio con pestañas, carga, estado vacío, permisos, cola, conflicto, detalle,
-  navegador, descarga, borrado y errores, el pop-up de progreso con opción de ocultarlo, varias descargas
-  locales, la selección múltiple de archivos, el cambio de pestañas, la confirmación para borrar el historial
+- `TransfersScreenTest` (21): inicio con el menú lateral de modos, carga, estado vacío, permisos, cola, conflicto,
+  detalle, navegador, descarga, borrado y errores, el pop-up de progreso con opción de ocultarlo o cancelar una
+  subida o descarga activa, la etiqueta **Cancelar** en las tarjetas locales, varias
+  descargas locales, la selección múltiple de archivos, el cambio de modos y el menú visible en navegador y
+  detalle, la confirmación para borrar el historial
   y el borrado de una entrada desde el detalle.
 - `AndroidTransferQueueStoreTest` (2): persistencia real de la cola, filtrado por dispositivo y cola
   corrupta.
 
-Las 82 pruebas instrumentadas pasaron en un móvil Android 13 (API 33) por ADB inalámbrico. Para conservar
-los datos del emparejamiento, se instala con `install -r` y se lanza la instrumentación directamente:
+Las 83 pruebas instrumentadas pasaron en un móvil Android 13 (API 33) por ADB inalámbrico. Para conservar
+los datos del emparejamiento, se instala con `install -r` y se lanza la instrumentación directamente. No se
+usa `connectedDebugAndroidTest` de Gradle si hay datos que conservar: al terminar desinstala la app y borra
+sus preferencias locales, incluido el emparejamiento.
 
 ```powershell
 . .\scripts\use-toolchain.ps1
