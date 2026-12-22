@@ -32,6 +32,7 @@ Listado ordenado de tareas del MVP. El flujo y los estados están definidos en `
 | T26 | Transferencias en segundo plano | Mantener vivo el proceso con un servicio en primer plano mientras hay una transferencia activa, con notificación de progreso y cancelación, reutilizando la cola persistente actual. | `✅ confirmada` | `feat/T26-transferencias-segundo-plano` |
 | T27 | Resumen de salud y frescura | Mostrar en el panel la edad de la última lectura y marcar la telemetría como atrasada cuando dejan de llegar muestras, manteniendo coherente el indicador de conexión. | `✅ confirmada` | `feat/T27-salud-frescura` |
 | T28 | Tuerca de Ajustes | Cambiar la tuerca del botón de Ajustes del panel por un icono blanco con menos dientes, sin cambiar el tamaño ni el resto de la interfaz. | `✅ confirmada` | `feat/T28-tuerca-ajustes` |
+| T29 | Accesibilidad y modo inmersivo | Mantener el modo inmersivo por defecto, permitir mostrar siempre las barras del sistema desde Ajustes, respetar TalkBack y la exploración táctil, ampliar el área táctil de los botones de solo icono y completar descripciones de accesibilidad. | `✅ confirmada` | `feat/T29-accesibilidad-inmersiva` |
 
 El rediseño de Android se ejecutó antes de retomar T10: primero T20 y después T21. Las tareas T14–T17 ya incorporan el nuevo diseño. T23 se añadió después de T22 y se implementó antes de retomar T16. El resto de la tabla conserva su orden.
 

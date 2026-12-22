@@ -200,7 +200,7 @@ PC que la cancele. La cancelación remota es de mejor esfuerzo: un fallo de red 
 
 T15 añadió 27 pruebas JVM y 22 instrumentadas. T23 añadió 3 JVM y 3 instrumentadas. T17 añade 11 JVM y
 12 instrumentadas. T24 retiró pruebas del resumen dinámico del panel. T26 añadió 7 JVM y 4 instrumentadas.
-En total pasan 213 pruebas JVM (43 suites) y 90 pruebas instrumentadas (15 suites). Las pruebas propias de
+En total pasan 217 pruebas JVM (44 suites) y 93 pruebas instrumentadas (16 suites). Las pruebas propias de
 T17 están en
 [limpieza-android.md](limpieza-android.md).
 
@@ -231,8 +231,9 @@ Pruebas instrumentadas:
   cola corrupta.
 - `TransferNotificationsTest` (4): canal de transferencias, notificación de subida con progreso y cola,
   descarga con progreso indeterminado y estado de cancelación.
-- `DashboardScreenTest` (8 en total): las pruebas de la tarjeta dinámica de T15 se retiraron en T24; las 8
-  actuales cubren el panel de T24 y la frescura de T27, y se detallan en [android-app.md](android-app.md).
+- `DashboardScreenTest` (9 en total): las pruebas de la tarjeta dinámica de T15 se retiraron en T24; las 9
+  actuales cubren el panel de T24, la frescura de T27 y el área táctil de Ajustes de T29, y se detallan en
+  [android-app.md](android-app.md).
 
 La validación manual de T15 se completó el 21 de diciembre de 2026 en el móvil Android 13 (API 33): el
 usuario comprobó el explorador, las transferencias, la selección y descarga simultánea de varios archivos, la

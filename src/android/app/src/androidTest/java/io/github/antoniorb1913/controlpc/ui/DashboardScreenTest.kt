@@ -1,12 +1,15 @@
 package io.github.antoniorb1913.controlpc.ui
 
 import android.os.SystemClock
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.antoniorb1913.controlpc.dashboard.DashboardGroup
 import io.github.antoniorb1913.controlpc.dashboard.DashboardMetric
@@ -77,6 +80,16 @@ class DashboardScreenTest {
             assertTrue(transfersOpened)
             assertTrue(cleanupOpened)
         }
+    }
+
+    @Test
+    fun settingsButtonHasAccessibleTouchTarget() {
+        setDashboardContent(state = connectedState())
+
+        composeTestRule
+            .onNodeWithContentDescription("Ajustes")
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
     }
 
     @Test

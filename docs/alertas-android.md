@@ -118,11 +118,11 @@ Push-Location .\src\android
 Pop-Location
 ```
 
-En el PC de desarrollo pasan 213 pruebas JVM en 43 suites. Las pruebas de esta tarea cubren el cliente HTTP y
+En el PC de desarrollo pasan 217 pruebas JVM en 44 suites. Las pruebas de esta tarea cubren el cliente HTTP y
 su validación, el cursor, la inicialización, la paginación, la política de notificaciones y, desde T25, la
-política de reinicio tras `BOOT_COMPLETED` o `MY_PACKAGE_REPLACED`. Las 90 pruebas instrumentadas en 15
+política de reinicio tras `BOOT_COMPLETED` o `MY_PACKAGE_REPLACED`. Las 93 pruebas instrumentadas en 16
 suites pasaron en el móvil de pruebas con Android 13 (API 33), incluidas las de canales y contenido de
-notificaciones, el almacén de vigilancia y los siete casos de Ajustes.
+notificaciones, el almacén de vigilancia y los ocho casos actuales de Ajustes.
 
 En T25 se añadieron dos pruebas de UI en `SettingsScreenTest` para la guía de batería. La validación manual
 del reinicio se hizo en Android 13 (API 33): tras reiniciar el móvil y desbloquearlo, sin abrir MonitorPro, el

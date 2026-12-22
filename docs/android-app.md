@@ -11,10 +11,11 @@ manualmente en ese móvil. La recuperación de la vigilancia tras reinicio y la 
 implementadas y validadas manualmente el 22 de diciembre de 2026. Las transferencias en segundo plano de
 T26 están implementadas y validadas manualmente el 22 de diciembre de 2026. El resumen de salud y frescura
 de T27 está implementado y validado manualmente el 22 de diciembre de 2026. La tuerca de Ajustes de T28 está
-implementada y validada manualmente el 22 de diciembre de 2026. El explorador de archivos de T15 está implementado y validado manualmente en ese
+implementada y validada manualmente el 22 de diciembre de 2026. La accesibilidad y el modo inmersivo de T29
+están implementados y validados manualmente el 22 de diciembre de 2026. El explorador de archivos de T15 está implementado y validado manualmente en ese
 móvil; las mejoras de Transferencias de T23 están implementadas y validadas manualmente. La pantalla de
 Transferencia muestra un pop-up centrado, con el fondo oscurecido y desenfocado, mientras hay actividad. La
-pantalla de Limpieza de T17 está implementada y validada manualmente. Las 90 pruebas instrumentadas pasan en
+pantalla de Limpieza de T17 está implementada y validada manualmente. Las 93 pruebas instrumentadas pasan en
 un móvil Android 13 (API 33). La ruta del permiso de red local de Android 17 queda pendiente de probar en un
 dispositivo con esa versión. La FASE 2 de T24, que adapta visualmente los menús y submenús interiores, está
 implementada y validada manualmente el 22 de diciembre de 2026; el dibujo de los gráficos no cambia y su
@@ -64,8 +65,13 @@ para usarse principalmente en horizontal; en vertical las tarjetas se apilan y s
   visible que cambia solo el contenido de la derecha. El navegador ya no muestra pestañas superiores. La
   visualización de gráficos conserva exactamente su diseño, sus colores, escalas, ejes, leyendas, distribución
   e interacción.
-- **Ajustes** en la esquina superior derecha, con acceso a `Conexión y emparejamiento`, `Alertas locales` y
-  los ajustes de Android de la app.
+- **Ajustes** en la esquina superior derecha, con acceso a `Conexión y emparejamiento`, `Alertas locales`,
+  `Barras del sistema` y los ajustes de Android de la app.
+- **Barras del sistema y accesibilidad (T29)**: el modo inmersivo sigue activo por defecto y desde
+  `Ajustes` → `Barras del sistema` se puede activar `Mostrar siempre las barras`. Con TalkBack o exploración
+  táctil activos, las barras se muestran aunque la opción esté desactivada. El botón de Ajustes amplía su
+  área táctil a 48 dp sin cambiar el engranaje visible de 30 dp; los interruptores llevan descripción de
+  accesibilidad.
 - **Alertas locales T13** con notificaciones de eventos `raised`/`cleared`, respeto de las horas de silencio
   del PC y un `Modo vigilancia` con servicio en primer plano. El detalle está en
   [alertas-android.md](alertas-android.md).
@@ -101,8 +107,10 @@ vuelta atrás. T24 renueva la composición visual del panel con la referencia el
 de marca, resumen superior real y tres tarjetas más altas con iconos 3D. No cambia la lógica de navegación ni
 las pantallas de destino.
 
-- La app usa modo inmersivo: las barras de estado y navegación están ocultas y se muestran temporalmente al
-  deslizar desde el borde. La ventana ocupa toda la pantalla, incluido el área del recorte de cámara.
+- Por defecto la app usa modo inmersivo: las barras de estado y navegación están ocultas y se muestran
+  temporalmente al deslizar desde el borde. `Ajustes` → `Barras del sistema` permite mostrarlas siempre, y con
+  TalkBack o exploración táctil activos se muestran aunque la opción esté desactivada. La ventana ocupa toda la
+  pantalla, incluido el área del recorte de cámara.
 - El fondo del panel combina una base azul casi negra con una gran ola azul iluminada, cintas azul oscuro en
   la zona superior y resplandores azul, violeta y verde. Las tarjetas usan fondos oscuros con brillos en las
   esquinas, ondas de su color con transparencia moderada en la parte inferior, esquinas de 20 dp y un borde fino de cristal translúcido con reflejos
@@ -121,7 +129,8 @@ las pantallas de destino.
   indicador de conexión abreviado (`En vivo`, `Conectando…`, `Reconectando…`, `Sin datos` o `Sin conexión`) y,
   a la derecha, el botón de Ajustes. No muestra batería ni hora. La pastilla y el botón de Ajustes tienen
   bordes redondeados y acabado de cristal; el botón de Ajustes usa un engranaje blanco de seis dientes (T28) sobre
-  el mismo cristal líquido oscuro. La fila de la cabecera reserva el recorte horizontal de cámara para que ambos queden fuera
+  el mismo cristal líquido oscuro. Desde T29 su área táctil mide 48 dp, aunque el botón visible sigue midiendo
+  30 dp. La fila de la cabecera reserva el recorte horizontal de cámara para que ambos queden fuera
   de él. La app se instala como **MonitorPro** y su icono usa el logo del proyecto.
 - Debajo hay una tarjeta de resumen con el estado de salud y tres métricas reales: CPU (métrica `Usage` del
   grupo `cpu`), RAM (`Usage` del grupo `memory`) y almacenamiento (porcentaje usado del volumen `C:`; si no
@@ -514,11 +523,12 @@ notificador de transferencias en segundo plano y la
 política de reinicio de la vigilancia tras arranque o actualización, y el
 explorador de archivos Android (API HTTP con `Range` y errores, cola persistente, reanudación, conflictos,
 descargas —incluida la descarga simultánea de varios archivos—, navegación, borrado, borrado del historial y
-rediseño de Transferencias), el resumen real de CPU, RAM y almacenamiento, la salud del panel de T24 y la
-frescura de T27, y la limpieza Android (cliente HTTP, validación de respuestas, selección, ejecución y
-estados). En el PC de desarrollo pasan 213 pruebas en 43 suites.
+  rediseño de Transferencias), el resumen real de CPU, RAM y almacenamiento, la salud del panel de T24 y la
+  frescura de T27, la limpieza Android (cliente HTTP, validación de respuestas, selección, ejecución y
+  estados) y la política de visibilidad de las barras del sistema. En el PC de desarrollo pasan 217 pruebas en
+  44 suites.
 
-En el repositorio hay 90 pruebas instrumentadas (15 suites):
+En el repositorio hay 93 pruebas instrumentadas (16 suites):
 
 - `AndroidPairingStoreTest` (4 pruebas): guardado, lectura, cifrado en reposo, borrado y detección de
   corrupción con Android Keystore. Usan preferencias y una clave de prueba propias, no tocan el emparejamiento
@@ -526,14 +536,15 @@ En el repositorio hay 90 pruebas instrumentadas (15 suites):
 - `ControlPcHomeTest` (2): tarjeta de emparejamiento y tarjeta de conexión con recuento de sensores.
 - `MainActivityTest` (1): arranque de la actividad y nombre visible de la app, aceptando la marca MonitorPro
   de la cabecera o el nombre MonitorPro de la pantalla de emparejamiento.
-- `DashboardScreenTest` (8): cabecera y secciones, resumen real, apertura de Ajustes y de las tres tarjetas,
+- `DashboardScreenTest` (9): cabecera y secciones, resumen real, apertura de Ajustes y de las tres tarjetas,
   estado de carga alta, datos parciales, datos atrasados con su línea de frescura, reconexión y ausencia de
-  la barra `Actualizar`.
+  la barra `Actualizar`, y área táctil de 48 dp del botón de Ajustes.
 - `CleanupScreenTest` (10): resumen y categorías, selección, confirmación, estados de carga, vacío, permiso,
   red y error, ejecución bloqueante, resultado y confirmación caducada.
-- `SettingsScreenTest` (7): PC vinculado, apertura de conexión, ajustes de Android, vuelta atrás y la
+- `SettingsScreenTest` (8): PC vinculado, apertura de conexión, ajustes de Android, vuelta atrás, la
   tarjeta de alertas con el interruptor de vigilancia, el permiso de notificaciones, la falta de permiso de
-  monitorización y la guía de batería con y sin exención concedida.
+  monitorización, la guía de batería con y sin exención concedida y el interruptor de barras del sistema.
+- `DisplaySettingsStoreTest` (1): persistencia de la preferencia de mostrar siempre las barras.
 - `AndroidAlertWatchStoreTest` (1): persistencia del estado de vigilancia, el cursor y el error.
 - `AlertNotificationsTest` (2): creación de los canales de alerta y vigilancia, y título y texto de las
   notificaciones para umbrales `Above` y `Below`.
@@ -567,7 +578,7 @@ En el repositorio hay 90 pruebas instrumentadas (15 suites):
 - `TransferNotificationsTest` (4): canal de transferencias, notificación de subida con progreso y cola,
   descarga con progreso indeterminado y estado de cancelación.
 
-Las 90 pruebas instrumentadas pasaron en un móvil Android 13 (API 33) por ADB inalámbrico. Para conservar
+Las 93 pruebas instrumentadas pasaron en un móvil Android 13 (API 33) por ADB inalámbrico. Para conservar
 los datos del emparejamiento, se instala con `install -r` y se lanza la instrumentación directamente. No se
 usa `connectedDebugAndroidTest` de Gradle si hay datos que conservar: al terminar desinstala la app y borra
 sus preferencias locales, incluido el emparejamiento.
@@ -579,6 +590,13 @@ desde la notificación se comprobaron a mano en el móvil el 22 de diciembre de 
 T27 cubre con pruebas JVM el cálculo del umbral de frescura y el estado `Stale`, y con `DashboardScreenTest`
 la línea de frescura y el paso a datos atrasados. La validación manual en el móvil se completó el 22 de
 diciembre de 2026: se comprobó que el panel muestra `Datos de hace 1 s` con telemetría en vivo.
+
+T29 cubre con pruebas JVM la visibilidad de las barras del sistema; `DisplaySettingsStoreTest` comprueba la
+persistencia de la preferencia, y `DashboardScreenTest` y `SettingsScreenTest` el área táctil del botón de
+Ajustes y el interruptor de barras. La validación manual en el móvil se completó el 22 de diciembre de 2026: el
+usuario confirmó que el interruptor activa y desactiva las barras del sistema. TalkBack y la exploración táctil
+no se activaron en el móvil; esa condición se cubre con `SystemBarsPolicyTest` y los listeners de
+`AccessibilityManager`.
 
 ```powershell
 . .\scripts\use-toolchain.ps1

@@ -67,6 +67,7 @@ internal class MainViewModel(
     private val appContext: Application = application
     private val store = AndroidPairingStore(application)
     private val alertWatchStore = AndroidAlertWatchStore(application)
+    private val displaySettingsStore = DisplaySettingsStore(application)
     private var alertWatchObserver: AutoCloseable? = null
     private val defaultDeviceName =
         DeviceNameValidator.normalize(Build.MODEL)
@@ -80,6 +81,7 @@ internal class MainViewModel(
                 alertWatchEnabled = alertWatchStore.isEnabled(),
                 alertWatchError = alertWatchStore.readError(),
                 batteryOptimizationIgnored = BatteryOptimizationAccess.isIgnoring(application),
+                showSystemBars = displaySettingsStore.showSystemBars(),
             ),
         )
     private val discoveryController =
@@ -235,6 +237,11 @@ internal class MainViewModel(
                 batteryOptimizationIgnored = BatteryOptimizationAccess.isIgnoring(appContext),
             )
         }
+    }
+
+    fun setShowSystemBars(show: Boolean) {
+        displaySettingsStore.setShowSystemBars(show)
+        _uiState.update { it.copy(showSystemBars = show) }
     }
 
     fun ensureAlertWatchRunning() {

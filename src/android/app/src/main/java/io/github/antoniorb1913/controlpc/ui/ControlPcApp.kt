@@ -183,6 +183,7 @@ private fun PairedNavigation(
                 onOpenBatterySettings = { openBatteryOptimizationSettings(context) },
                 onAlertWatchToggle = viewModel::setAlertWatchEnabled,
                 onRequestNotifications = requestNotifications,
+                onShowSystemBarsToggle = viewModel::setShowSystemBars,
             )
         }
 
