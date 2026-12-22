@@ -9,6 +9,7 @@ import io.github.antoniorb1913.controlpc.R
 import io.github.antoniorb1913.controlpc.alerts.AlertWatchController
 import io.github.antoniorb1913.controlpc.alerts.AlertWatchError
 import io.github.antoniorb1913.controlpc.alerts.AndroidAlertWatchStore
+import io.github.antoniorb1913.controlpc.alerts.BatteryOptimizationAccess
 import io.github.antoniorb1913.controlpc.cleanup.CleanupAction
 import io.github.antoniorb1913.controlpc.cleanup.CleanupController
 import io.github.antoniorb1913.controlpc.cleanup.CleanupUiState
@@ -75,6 +76,7 @@ internal class MainViewModel(
                 notificationsEnabled = NotificationAccess.canNotify(application),
                 alertWatchEnabled = alertWatchStore.isEnabled(),
                 alertWatchError = alertWatchStore.readError(),
+                batteryOptimizationIgnored = BatteryOptimizationAccess.isIgnoring(application),
             ),
         )
     private val discoveryController =
@@ -219,6 +221,7 @@ internal class MainViewModel(
                 notificationsEnabled = NotificationAccess.canNotify(appContext),
                 alertWatchEnabled = alertWatchStore.isEnabled(),
                 alertWatchError = alertWatchStore.readError(),
+                batteryOptimizationIgnored = BatteryOptimizationAccess.isIgnoring(appContext),
             )
         }
     }

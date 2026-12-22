@@ -7,10 +7,11 @@ tarjetas de T20 por la composición de referencia, con marca MonitorPro e iconos
 perfiles de T21 está implementada y confirmada manualmente en ese móvil. El historial de T11 quedó
 confirmado en ese móvil; desde T22 el botón `Historial` abre directamente el informe de historial,
 implementado y confirmado manualmente. Las alertas locales de T13 están implementadas y validadas
-manualmente en ese móvil. El explorador de archivos de T15 está implementado y validado manualmente en ese
+manualmente en ese móvil. La recuperación de la vigilancia tras reinicio y la guía de batería de T25 están
+implementadas y validadas manualmente el 22 de diciembre de 2026. El explorador de archivos de T15 está implementado y validado manualmente en ese
 móvil; las mejoras de Transferencias de T23 están implementadas y validadas manualmente. La pantalla de
 Transferencia muestra un pop-up centrado, con el fondo oscurecido y desenfocado, mientras hay actividad. La
-pantalla de Limpieza de T17 está implementada y validada manualmente. Las 83 pruebas instrumentadas pasan en
+pantalla de Limpieza de T17 está implementada y validada manualmente. Las 85 pruebas instrumentadas pasan en
 un móvil Android 13 (API 33). La ruta del permiso de red local de Android 17 queda pendiente de probar en un
 dispositivo con esa versión. La FASE 2 de T24, que adapta visualmente los menús y submenús interiores, está
 implementada y validada manualmente el 22 de diciembre de 2026; el dibujo de los gráficos no cambia y su
@@ -411,6 +412,11 @@ emparejamiento, validación o guardado se muestran en español y no borran la se
   o superior. El modo vigilancia no se activa sin notificaciones.
 - `FOREGROUND_SERVICE` y `FOREGROUND_SERVICE_SPECIAL_USE`: habilitan el servicio en primer plano del modo
   vigilancia, declarado como `specialUse` y siempre iniciado desde la interfaz visible.
+- `RECEIVE_BOOT_COMPLETED`: permite relanzar el Modo vigilancia tras reiniciar el móvil o actualizar la app
+  si el usuario lo había activado. El receptor está exportado para recibir broadcasts del sistema; solo actúa
+  si la vigilancia estaba activada.
+- `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`: muestra el diálogo de exención de batería solo cuando el usuario
+  pulsa `Permitir en segundo plano`; no se pide al instalar ni al activar el modo.
 - `ACCESS_LOCAL_NETWORK`: permiso en tiempo de ejecución en Android 17 (API 37). Si falta, la app muestra
   una tarjeta para concederlo o abrir los ajustes y mantiene deshabilitado el escaneo. La app no lo pide en
   versiones anteriores.
@@ -445,11 +451,14 @@ El `Hello` debe declarar protocolo `1` y API `v1`; si no, la conexión se detien
 muestra como credencial no reconocida (el dispositivo pudo revocarse), un 403 como falta del permiso monitor y
 un fallo de huella como certificado cambiado. La rotación del certificado exige volver a emparejar.
 
-## Alertas locales (T13)
+## Alertas locales (T13 y T25)
 
 - `Ajustes` muestra una tarjeta `Alertas locales`, independiente de `Conexión y emparejamiento`.
 - El modo se activa con el interruptor `Modo vigilancia`. Antes hay que permitir las notificaciones; con el
   permiso concedido, el interruptor inicia el servicio en primer plano.
+- En T25, si el usuario dejó la vigilancia activada, un receptor de arranque la relanza tras reiniciar el
+  móvil o actualizar la app. La tarjeta muestra una guía de ejecución en segundo plano y un botón para pedir
+  la exención de batería al sistema; también recuerda activar el autoarranque del fabricante.
 - El servicio sondea `GET /api/v1/alerts/events` cada 15 segundos y reintenta cada 30 si falla la red. La
   consulta usa el token y el certificado fijado del emparejamiento.
 - En la primera activación se guarda el `latestEventId` como punto de partida sin notificar eventos
@@ -487,14 +496,15 @@ los rangos de capacidad de `Unidades`—, disposición, límites de tamaño, tí
 de la rejilla a lienzo libre y posiciones de la vista a pantalla completa, y el historial del PC (API HTTP,
 ventana alineada, lotes de 16, caché Room, cierre del cliente fuera del hilo principal, modelos, resumen,
 selección de sensores, resolución automática y estados del controlador del informe), además de la API de
-eventos de alerta, el cursor, la paginación, la política de notificaciones y el formato de números, y el
+eventos de alerta, el cursor, la paginación, la política de notificaciones, el formato de números y la
+política de reinicio de la vigilancia tras arranque o actualización, y el
 explorador de archivos Android (API HTTP con `Range` y errores, cola persistente, reanudación, conflictos,
 descargas —incluida la descarga simultánea de varios archivos—, navegación, borrado, borrado del historial y
 rediseño de Transferencias), el resumen real de CPU, RAM y almacenamiento y la salud del panel de T24, y la
 limpieza Android (cliente HTTP, validación de respuestas, selección, ejecución y estados). En el PC de
-desarrollo pasan 196 pruebas en 40 suites.
+desarrollo pasan 200 pruebas en 41 suites.
 
-En el repositorio hay 83 pruebas instrumentadas (14 suites):
+En el repositorio hay 85 pruebas instrumentadas (14 suites):
 
 - `AndroidPairingStoreTest` (4 pruebas): guardado, lectura, cifrado en reposo, borrado y detección de
   corrupción con Android Keystore. Usan preferencias y una clave de prueba propias, no tocan el emparejamiento
@@ -506,9 +516,9 @@ En el repositorio hay 83 pruebas instrumentadas (14 suites):
   estado de carga alta, datos parciales, reconexión y ausencia de la barra `Actualizar`.
 - `CleanupScreenTest` (10): resumen y categorías, selección, confirmación, estados de carga, vacío, permiso,
   red y error, ejecución bloqueante, resultado y confirmación caducada.
-- `SettingsScreenTest` (5): PC vinculado, apertura de conexión, ajustes de Android, vuelta atrás y la
-  tarjeta de alertas con el interruptor de vigilancia, el permiso de notificaciones y la falta de permiso de
-  monitorización.
+- `SettingsScreenTest` (7): PC vinculado, apertura de conexión, ajustes de Android, vuelta atrás y la
+  tarjeta de alertas con el interruptor de vigilancia, el permiso de notificaciones, la falta de permiso de
+  monitorización y la guía de batería con y sin exención concedida.
 - `AndroidAlertWatchStoreTest` (1): persistencia del estado de vigilancia, el cursor y el error.
 - `AlertNotificationsTest` (2): creación de los canales de alerta y vigilancia, y título y texto de las
   notificaciones para umbrales `Above` y `Below`.
@@ -540,7 +550,7 @@ En el repositorio hay 83 pruebas instrumentadas (14 suites):
 - `AndroidTransferQueueStoreTest` (2): persistencia real de la cola, filtrado por dispositivo y cola
   corrupta.
 
-Las 83 pruebas instrumentadas pasaron en un móvil Android 13 (API 33) por ADB inalámbrico. Para conservar
+Las 85 pruebas instrumentadas pasaron en un móvil Android 13 (API 33) por ADB inalámbrico. Para conservar
 los datos del emparejamiento, se instala con `install -r` y se lanza la instrumentación directamente. No se
 usa `connectedDebugAndroidTest` de Gradle si hay datos que conservar: al terminar desinstala la app y borra
 sus preferencias locales, incluido el emparejamiento.
@@ -563,6 +573,9 @@ con Android 13: se abrió la app en horizontal, se comprobaron las tres tarjetas
 GPU, el botón de Ajustes, `Conexión y emparejamiento`, la vuelta atrás y los estados provisionales de
 Transferencia y Limpieza. La transferencia se sustituyó en T15, que el usuario validó manualmente el 21 de
 diciembre de 2026. La limpieza de T17 se validó manualmente en ese móvil el 21 de diciembre de 2026.
+La recuperación de la vigilancia tras reinicio y la guía de batería de T25 se validaron manualmente el 22 de
+diciembre de 2026: tras reiniciar y desbloquear el móvil, sin abrir MonitorPro, volvieron el servicio y la
+notificación de vigilancia; la exención de batería ya estaba concedida.
 
 Los móviles usados hasta ahora tienen Android 15 (API 35) y Android 13 (API 33), así que la tarjeta
 `Permiso de red local` de Android 17 no se ha podido probar; esa parte queda pendiente en un dispositivo

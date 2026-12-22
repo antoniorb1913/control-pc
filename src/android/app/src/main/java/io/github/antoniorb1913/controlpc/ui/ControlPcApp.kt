@@ -3,6 +3,7 @@
 package io.github.antoniorb1913.controlpc.ui
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
@@ -24,6 +25,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.antoniorb1913.controlpc.alerts.BatteryOptimizationAccess
 import io.github.antoniorb1913.controlpc.cleanup.CleanupAction
 import io.github.antoniorb1913.controlpc.cleanup.CleanupUiState
 import io.github.antoniorb1913.controlpc.files.FilesUiState
@@ -178,6 +180,7 @@ private fun PairedNavigation(
                 onBack = { destinationName = PairedDestination.Dashboard.name },
                 onOpenConnection = { destinationName = PairedDestination.Connection.name },
                 onOpenAndroidSettings = { openAppSettings(context) },
+                onOpenBatterySettings = { openBatteryOptimizationSettings(context) },
                 onAlertWatchToggle = viewModel::setAlertWatchEnabled,
                 onRequestNotifications = requestNotifications,
             )
@@ -476,4 +479,12 @@ private fun openNotificationSettings(context: Context) {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
     context.startActivity(intent)
+}
+
+private fun openBatteryOptimizationSettings(context: Context) {
+    try {
+        context.startActivity(BatteryOptimizationAccess.requestIntent(context))
+    } catch (_: ActivityNotFoundException) {
+        openAppSettings(context)
+    }
 }

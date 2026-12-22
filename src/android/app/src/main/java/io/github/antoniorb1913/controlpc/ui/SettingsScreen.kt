@@ -37,6 +37,7 @@ internal fun SettingsScreen(
     onBack: () -> Unit,
     onOpenConnection: () -> Unit,
     onOpenAndroidSettings: () -> Unit,
+    onOpenBatterySettings: () -> Unit,
     onAlertWatchToggle: (Boolean) -> Unit,
     onRequestNotifications: () -> Unit,
     modifier: Modifier = Modifier,
@@ -79,6 +80,7 @@ internal fun SettingsScreen(
                     state = state,
                     onAlertWatchToggle = onAlertWatchToggle,
                     onRequestNotifications = onRequestNotifications,
+                    onOpenBatterySettings = onOpenBatterySettings,
                     modifier = Modifier.fillMaxWidth().widthIn(max = 680.dp),
                 )
                 SettingsEntry(
@@ -105,6 +107,7 @@ private fun SettingsAlertsEntry(
     state: ControlPcUiState,
     onAlertWatchToggle: (Boolean) -> Unit,
     onRequestNotifications: () -> Unit,
+    onOpenBatterySettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val switchLabel = stringResource(R.string.settings_alerts_watch_title)
@@ -202,6 +205,33 @@ private fun SettingsAlertsEntry(
                     text = alertWatchErrorText(error),
                     style = MaterialTheme.typography.bodySmall,
                     color = ControlPcColors.Error,
+                )
+            }
+
+            if (state.alertWatchEnabled) {
+                Text(
+                    text = stringResource(R.string.settings_alerts_background_guidance),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ControlPcColors.TextSecondary,
+                )
+                if (state.batteryOptimizationIgnored) {
+                    Text(
+                        text = stringResource(R.string.settings_alerts_background_allowed),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ControlPcColors.Teal,
+                    )
+                } else {
+                    InteriorTextButton(
+                        text = stringResource(R.string.settings_alerts_allow_background),
+                        onClick = onOpenBatterySettings,
+                        accent = ControlPcColors.Warning,
+                        compact = true,
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.settings_alerts_background_manufacturer_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ControlPcColors.TextSecondary,
                 )
             }
         }

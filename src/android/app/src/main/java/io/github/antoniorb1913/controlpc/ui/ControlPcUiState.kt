@@ -39,6 +39,7 @@ internal data class ControlPcUiState(
     val notificationsEnabled: Boolean = false,
     val alertWatchEnabled: Boolean = false,
     val alertWatchError: AlertWatchError? = null,
+    val batteryOptimizationIgnored: Boolean = false,
     val discoveredPcs: List<DiscoveredPc> = emptyList(),
     val discoveryFailed: Boolean = false,
     val connection: TelemetryConnectionState = TelemetryConnectionState.Stopped,

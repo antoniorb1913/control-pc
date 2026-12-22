@@ -1,6 +1,6 @@
 # Alertas locales en Android (T13)
 
-Estado: implementado y validado manualmente en Android 13 (API 33).
+Estado: T13 y T25 implementados y validados manualmente en Android 13 (API 33).
 
 La app consulta los eventos de alerta del PC, muestra notificaciones locales y puede permanecer vigilando
 mediante un servicio en primer plano. No hay push, cuentas ni conexiones a Internet: el sondeo usa el mismo
@@ -15,6 +15,11 @@ El modo vigilancia se activa en `Ajustes` → `Alertas locales`:
    superior se solicita el permiso de notificaciones; si el permiso ya existe pero las notificaciones están
    bloqueadas en los ajustes del sistema, el botón abre los ajustes de notificaciones de la app.
 3. Una vez permitidas las notificaciones, el interruptor `Modo vigilancia` inicia el servicio.
+4. Con el modo activado, la tarjeta muestra una guía de ejecución en segundo plano. Si Android está
+   optimizando la batería de la app, el botón `Permitir en segundo plano` abre el diálogo del sistema para
+   eximirla. Algunos fabricantes añaden su propio control de autoarranque; el texto lo recuerda y
+   `Ajustes de Android` abre la ficha de la app. La exención no es obligatoria para activar el modo, pero
+   reduce el riesgo de que el sistema lo detenga.
 
 El interruptor permanece desactivado si falta el permiso de monitorización, el permiso de notificaciones o,
 en Android 17, el permiso de red local. Al desvincular el móvil se detiene la vigilancia y se borran su
@@ -63,10 +68,20 @@ El servicio:
   notificaciones, el permiso de red local, o si el PC responde `401`, `403` o presenta un certificado
   distinto;
 - mantiene el modo activo ante errores de red temporales y lo indica en su notificación;
-- no se inicia automáticamente tras reiniciar el móvil: hay que volver a abrir la app.
+- recibe `BOOT_COMPLETED` y `MY_PACKAGE_REPLACED` mediante `AlertWatchBootReceiver`; si la preferencia
+  `enabled` sigue activa, llama a `ensureRunning` y relanza el servicio. Nunca activa la vigilancia si el
+  usuario la había desactivado.
 
 El estado y el error se guardan en las preferencias privadas `controlpc_alert_watch`. La UI los observa y
-muestra mensajes en español. La app no obtiene un permiso de batería especial ni un wake lock.
+muestra mensajes en español. La app no usa wake lock. Declara `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` para
+abrir, solo cuando el usuario pulsa el botón, el diálogo del sistema que exime la app de la optimización de
+batería; no lo pide al instalar ni al activar el modo. El receptor de arranque necesita
+`RECEIVE_BOOT_COMPLETED` y está exportado para recibir los broadcasts del sistema; solo actúa si la
+vigilancia estaba activada.
+
+El arranque tras reinicio está sujeto a las restricciones de Android y a la política de autoarranque del
+fabricante. La app guía para la exención de batería y recuerda el autoarranque, pero no puede concederlo por
+sí sola.
 
 ## Seguridad
 
@@ -85,6 +100,10 @@ muestra mensajes en español. La app no obtiene un permiso de batería especial 
 - `alerts/AlertNotifications.kt`: canales, notificaciones, acción `Detener` e intents.
 - `alerts/AlertWatchService.kt` y `AlertWatchController.kt`: servicio en primer plano y arranque/parada.
 - `alerts/AlertWatchStore.kt`: preferencias de estado, cursor y error.
+- `alerts/AlertWatchBootReceiver.kt` y `alerts/AlertWatchRestartPolicy.kt`: reactivación tras reiniciar el
+  móvil o actualizar la app.
+- `alerts/BatteryOptimizationAccess.kt`: consulta del estado de optimización de batería e intent para pedir
+  la exención.
 - `network/NotificationAccess.kt`: permiso de notificaciones en Android 13 y posteriores.
 - `ui/SettingsScreen.kt`, `ui/MainViewModel.kt`, `ui/ControlPcApp.kt`: tarjeta de Ajustes, estado y permisos.
 
@@ -99,10 +118,15 @@ Push-Location .\src\android
 Pop-Location
 ```
 
-En el PC de desarrollo pasan 196 pruebas JVM en 40 suites. Las pruebas de esta tarea cubren el cliente HTTP y
-su validación, el cursor, la inicialización, la paginación y la política de notificaciones. Las 83 pruebas
-instrumentadas en 14 suites pasaron en el móvil de pruebas con Android 13 (API 33), incluidas las de canales
-y contenido de notificaciones, el almacén de vigilancia y los cinco casos de Ajustes.
+En el PC de desarrollo pasan 200 pruebas JVM en 41 suites. Las pruebas de esta tarea cubren el cliente HTTP y
+su validación, el cursor, la inicialización, la paginación, la política de notificaciones y, desde T25, la
+política de reinicio tras `BOOT_COMPLETED` o `MY_PACKAGE_REPLACED`. Las 85 pruebas instrumentadas en 14
+suites pasaron en el móvil de pruebas con Android 13 (API 33), incluidas las de canales y contenido de
+notificaciones, el almacén de vigilancia y los siete casos de Ajustes.
+
+En T25 se añadieron dos pruebas de UI en `SettingsScreenTest` para la guía de batería. La validación manual
+del reinicio se hizo en Android 13 (API 33): tras reiniciar el móvil y desbloquearlo, sin abrir MonitorPro, el
+servicio y la notificación `Vigilando alertas del PC.` volvieron solos.
 
 En la comprobación real se emparejó temporalmente el móvil, se activó el modo vigilancia desde Ajustes y se
 verificó que el servicio aparecía en primer plano con su notificación. Después:
@@ -120,10 +144,9 @@ después.
 ## Límites conocidos
 
 - Las reglas se siguen configurando en el PC; T13 no añade editor de reglas en Android.
-- Sin modo vigilancia activado no hay notificaciones. El modo no sobrevive a un reinicio del móvil hasta que
-  se vuelve a abrir la app.
-- El modo vigilancia depende de la política de batería del fabricante; el móvil puede interrumpirlo aunque
-  el servicio sea en primer plano.
+- Sin modo vigilancia activado no hay notificaciones.
+- El modo vigilancia depende de la política de batería y del autoarranque del fabricante; el móvil puede
+  interrumpirlo aunque el servicio sea en primer plano.
 - El intervalo de 15 segundos y el reintento de 30 son fijos.
 - No hay una pantalla de historial de alertas; la notificación abierta lleva al panel principal.
 - El permiso de red local de Android 17 sigue pendiente de probar en un dispositivo con esa versión.

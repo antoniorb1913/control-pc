@@ -36,6 +36,7 @@ class SettingsScreenTest {
                     onBack = {},
                     onOpenConnection = { connectionOpened = true },
                     onOpenAndroidSettings = {},
+                    onOpenBatterySettings = {},
                     onAlertWatchToggle = {},
                     onRequestNotifications = {},
                 )
@@ -61,6 +62,7 @@ class SettingsScreenTest {
                     onBack = { backPressed = true },
                     onOpenConnection = {},
                     onOpenAndroidSettings = { androidSettingsOpened = true },
+                    onOpenBatterySettings = {},
                     onAlertWatchToggle = {},
                     onRequestNotifications = {},
                 )
@@ -93,6 +95,7 @@ class SettingsScreenTest {
                     onBack = {},
                     onOpenConnection = {},
                     onOpenAndroidSettings = {},
+                    onOpenBatterySettings = {},
                     onAlertWatchToggle = { toggled = it },
                     onRequestNotifications = {},
                 )
@@ -122,6 +125,7 @@ class SettingsScreenTest {
                     onBack = {},
                     onOpenConnection = {},
                     onOpenAndroidSettings = {},
+                    onOpenBatterySettings = {},
                     onAlertWatchToggle = {},
                     onRequestNotifications = { requested = true },
                 )
@@ -150,6 +154,7 @@ class SettingsScreenTest {
                     onBack = {},
                     onOpenConnection = {},
                     onOpenAndroidSettings = {},
+                    onOpenBatterySettings = {},
                     onAlertWatchToggle = {},
                     onRequestNotifications = {},
                 )
@@ -161,6 +166,70 @@ class SettingsScreenTest {
             .performScrollTo()
             .assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Modo vigilancia").performScrollTo().assertIsNotEnabled()
+    }
+
+    @Test
+    fun offersBatteryGuidanceWhenWatchIsEnabled() {
+        var batterySettingsOpened = false
+        val state =
+            ControlPcUiState(
+                loaded = true,
+                pairing = pairingRecord(),
+                notificationsEnabled = true,
+                alertWatchEnabled = true,
+            )
+
+        composeTestRule.setContent {
+            ControlPcTheme {
+                SettingsScreen(
+                    state = state,
+                    onBack = {},
+                    onOpenConnection = {},
+                    onOpenAndroidSettings = {},
+                    onOpenBatterySettings = { batterySettingsOpened = true },
+                    onAlertWatchToggle = {},
+                    onRequestNotifications = {},
+                )
+            }
+        }
+
+        composeTestRule
+            .onNodeWithText(
+                "Para que la vigilancia siga activa después de reiniciar, permite que MonitorPro funcione en segundo plano.",
+            ).performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText("Permitir en segundo plano").performScrollTo().performClick()
+
+        composeTestRule.runOnIdle { assertTrue(batterySettingsOpened) }
+    }
+
+    @Test
+    fun hidesBatteryButtonWhenBackgroundIsAlreadyAllowed() {
+        val state =
+            ControlPcUiState(
+                loaded = true,
+                pairing = pairingRecord(),
+                notificationsEnabled = true,
+                alertWatchEnabled = true,
+                batteryOptimizationIgnored = true,
+            )
+
+        composeTestRule.setContent {
+            ControlPcTheme {
+                SettingsScreen(
+                    state = state,
+                    onBack = {},
+                    onOpenConnection = {},
+                    onOpenAndroidSettings = {},
+                    onOpenBatterySettings = {},
+                    onAlertWatchToggle = {},
+                    onRequestNotifications = {},
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Ejecución en segundo plano permitida.").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Permitir en segundo plano").assertDoesNotExist()
     }
 
     private fun pairingRecord(): PairingRecord =
