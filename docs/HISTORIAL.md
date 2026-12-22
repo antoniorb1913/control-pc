@@ -573,7 +573,7 @@
    2026-12-22.
 5. **Fecha de creación:** 2026-12-22
 
-## T29 — Accesibilidad y modo inmersivo · PR pendiente
+## T29 — Accesibilidad y modo inmersivo · PR #29
 
 1. **Nombre:** Accesibilidad y modo inmersivo
 2. **¿Qué hace y por qué?:** Mantiene el modo inmersivo por defecto y añade en `Ajustes` → `Barras del sistema`
