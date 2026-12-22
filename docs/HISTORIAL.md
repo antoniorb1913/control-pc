@@ -692,3 +692,29 @@
    `ktlintCheck`, `detekt`, `lintDebug`, `testDebugUnitTest` (233 pruebas JVM en 47 suites), `assembleDebug` y
    `assembleDebugAndroidTest`; pasan 95 pruebas instrumentadas en 16 suites.
 5. **Fecha de creación:** 2026-12-22
+
+## T32 — Release firmada con minify · PR pendiente
+
+1. **Nombre:** Release firmada con minify
+2. **¿Qué hace y por qué?:** Activa R8 y la reducción de recursos en la build de release y firma el APK con un
+   keystore local fuera del repositorio, referenciado desde un `keystore.properties` ignorado por Git. La CI no
+   tiene la clave y no firma releases. Conserva en `proguard-rules.pro` los campos oneof de `protobuf-javalite`,
+   que R8 eliminaría por reflexión. Sin esta preparación no se puede distribuir una release minificada con la
+   clave definitiva.
+3. **Dónde verlo (archivo y líneas):**
+   - Firma y build de release:
+     `src/android/app/build.gradle.kts` (líneas 18–27 y 54–91).
+   - Regla de R8 para Protobuf:
+     `src/android/app/proguard-rules.pro` (líneas 1–7).
+   - Firma, APK y migración documentados:
+     `docs/android-app.md` (líneas 536–568).
+4. **Cómo comprobar que funciona:** Desde `src/android`, con la toolchain cargada:
+   1. Ejecuta `.\gradlew.bat :app:ktlintCheck :app:detekt :app:lintDebug :app:lintRelease :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease`.
+   2. Comprueba que existe `app/build/outputs/apk/release/app-release.apk` y que `apksigner verify --verbose --print-certs` lo da por válido con APK Signature Scheme v2 y RSA 4096.
+   3. La release minificada se probó en un móvil Android 13 (API 33) con una copia firmada temporalmente con la clave de depuración para conservar el emparejamiento: arrancó, conectó con el PC, cargó el perfil y su gráfico, exportó e importó perfiles y cargó las raíces de Transferencia y la vista previa de Limpieza.
+   4. El APK final firmado con la clave de release no se instaló en el móvil; para instalarlo hay que exportar los perfiles (T31), desinstalar, reemplazar, reemparejar por QR e importar.
+
+   El usuario confirmó la tarea el 2026-12-22. Pasan `ktlintCheck`, `detekt`, `lintDebug`, `lintRelease`,
+   `testDebugUnitTest` (233 pruebas JVM en 47 suites), `assembleDebug`, `assembleDebugAndroidTest` y
+   `assembleRelease`.
+5. **Fecha de creación:** 2026-12-22

@@ -105,6 +105,7 @@ T24 está implementado y validado manualmente; T25, T26, T27 y T28 están implem
 T29 está implementada y validada manualmente.
 T30 está implementado y validado manualmente.
 T31 está implementado y validado manualmente.
+T32 está implementado y validado manualmente.
 La CI ejecuta las comprobaciones automáticas en cada push a `main` y en cada PR y compila el APK de pruebas.
 
 Para consultar el inventario real de sensores con la sonda de diagnóstico, abre una terminal de PowerShell como administrador (cobertura completa), carga la toolchain y ejecuta:
@@ -133,7 +134,9 @@ limpieza, el arranque del agente con la sesión y las reglas de firewall. El det
 [docs/instalador.md](docs/instalador.md).
 
 La app Android está en `src/android`. Se construye con `.\gradlew.bat :app:assembleDebug` y el APK
-queda en `src\android\app\build\outputs\apk\debug\app-debug.apk`. En Android 17 hay que conceder el permiso
+queda en `src\android\app\build\outputs\apk\debug\app-debug.apk`. El APK de release, con R8 y firma local,
+se genera con `.\gradlew.bat :app:assembleRelease`; requiere un `keystore.properties` ignorado por Git y un
+keystore fuera del repositorio. En Android 17 hay que conceder el permiso
 de red local; la cámara se pide al escanear el QR. El detalle de la pantalla, permisos, seguridad, límites
 y pruebas está en [docs/android-app.md](docs/android-app.md).
 

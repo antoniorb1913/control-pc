@@ -1,4 +1,5 @@
 import com.google.protobuf.gradle.proto
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -13,6 +14,17 @@ plugins {
 dependencyLocking {
     lockAllConfigurations()
 }
+
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties =
+    Properties().apply {
+        if (keystorePropertiesFile.exists()) {
+            keystorePropertiesFile.inputStream().use { input ->
+                load(input)
+            }
+        }
+    }
+val releaseSigningConfigured = keystorePropertiesFile.exists()
 
 detekt {
     buildUponDefaultConfig = true
@@ -39,9 +51,38 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (releaseSigningConfigured) {
+            create("release") {
+                storeFile =
+                    rootProject.file(
+                        requireNotNull(keystoreProperties.getProperty("storeFile")) {
+                            "Falta storeFile en keystore.properties."
+                        },
+                    )
+                storePassword =
+                    requireNotNull(keystoreProperties.getProperty("storePassword")) {
+                        "Falta storePassword en keystore.properties."
+                    }
+                keyAlias =
+                    requireNotNull(keystoreProperties.getProperty("keyAlias")) {
+                        "Falta keyAlias en keystore.properties."
+                    }
+                keyPassword =
+                    requireNotNull(keystoreProperties.getProperty("keyPassword")) {
+                        "Falta keyPassword en keystore.properties."
+                    }
+            }
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            if (releaseSigningConfigured) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",

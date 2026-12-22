@@ -152,6 +152,9 @@ No se recopilan datos de uso, analítica ni telemetría hacia Internet. No hay n
   copias de seguridad y la transferencia de datos de la app están excluidas
   (`allowBackup="false"` y reglas de extracción). La app no declara almacenamiento externo para sus bases ni
   usa tráfico en claro.
+- **Firma de Android:** el keystore de release se guarda fuera del repositorio y se referencia desde un
+  `keystore.properties` local ignorado por Git. Las contraseñas no se escriben en el repositorio ni en logs.
+  El keystore y sus credenciales deben conservarse en una copia segura; la CI no los recibe.
 - **Repositorio:** `.gitignore` excluye certificados, claves, `.env`, bases de datos, logs, APK/AAB y
   configuración local. Los repositorios son públicos; no se incluyen secretos, rutas personales, IP privadas
   ni capturas con datos reales.
@@ -180,8 +183,9 @@ No se recopilan datos de uso, analítica ni telemetría hacia Internet. No hay n
 - La CI de GitHub Actions usa `permissions: contents: read`, no utiliza secretos propios para compilar y
   ejecuta formato, compilación y pruebas de PC y Android. Las pruebas de hardware y del instalador son
   manuales.
-- El APK de desarrollo se instala con `adb`; la firma de distribución del APK y del instalador queda fuera
-  de esta revisión interna y debe resolverse antes de publicar binarios.
+- El APK de desarrollo se instala con `adb`. El APK de release se firma en local con la clave descrita en
+  [android-app.md](android-app.md); la CI no tiene la clave ni firma releases. El instalador de Windows sigue sin
+  firma de código y debe resolverse antes de distribuir binarios.
 
 ## 6. Límites y valores comprobados
 
@@ -238,8 +242,8 @@ Estado de la revisión final:
   (DPAPI y Keystore).
 - El instalador de Windows no está firmado; SmartScreen puede mostrar un aviso al ejecutarlo. La firma de
   código queda fuera de esta revisión interna.
-- El APK de desarrollo no está firmado para distribución pública. La firma de publicación queda fuera de
-  esta revisión interna.
+- El APK de release se firma con una clave local; si se pierde esa clave o sus credenciales, hay que
+  desinstalar antes de instalar una build con otra firma. El instalador de Windows sigue sin firma de código.
 - La licencia del proyecto es privada; los avisos de las dependencias de terceros deben conservarse y
   publicarse con los binarios que las incluyan.
 

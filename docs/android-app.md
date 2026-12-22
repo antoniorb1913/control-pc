@@ -14,7 +14,8 @@ de T27 está implementado y validado manualmente el 22 de diciembre de 2026. La 
 implementada y validada manualmente el 22 de diciembre de 2026. La accesibilidad y el modo inmersivo de T29
 están implementados y validados manualmente el 22 de diciembre de 2026. El redescubrimiento del PC por mDNS de
 T30 está implementado y validado manualmente el 22 de diciembre de 2026. La transferencia de perfiles de
-monitorización de T31 está implementada y validada manualmente el 22 de diciembre de 2026. El explorador de archivos de T15 está implementado y validado manualmente en ese
+monitorización de T31 está implementada y validada manualmente el 22 de diciembre de 2026. La release firmada
+con R8 de T32 está implementada y validada manualmente el 22 de diciembre de 2026. El explorador de archivos de T15 está implementado y validado manualmente en ese
 móvil; las mejoras de Transferencias de T23 están implementadas y validadas manualmente. La pantalla de
 Transferencia muestra un pop-up centrado, con el fondo oscurecido y desenfocado, mientras hay actividad. La
 pantalla de Limpieza de T17 está implementada y validada manualmente. Las 95 pruebas instrumentadas pasan en
@@ -87,6 +88,9 @@ para usarse principalmente en horizontal; en vertical las tarjetas se apilan y s
   perfiles a un JSON versionado o importarlos desde el selector de archivos de Android. La importación valida
   formato, versión y límites, y añade perfiles con identificadores nuevos y nombres únicos sin borrar los
   locales; no incluye credenciales ni datos del PC y no añade permisos.
+- **Release firmada (T32)**: build de release con R8, reducción de recursos y firma mediante un keystore local
+  fuera del repositorio, referenciado por un `keystore.properties` ignorado por Git. La release no se instala
+  encima de la build de depuración porque usa otra firma.
 - **Historial T11/T22**: el botón `Historial` de Monitorización abre directamente el panel de informes de
   T22, con selección manual de sensores, presets de periodo o fechas personalizadas, resumen estadístico sin
   gráficos y PDF guardado en Descargas. La pantalla de gráficos de T11 ya no está accesible.
@@ -529,6 +533,40 @@ un fallo de huella como certificado cambiado. La rotación del certificado exige
 - El contrato completo, los canales, el servicio y los límites están en
   [alertas-android.md](alertas-android.md).
 
+## Release firmada (T32)
+
+El build de release activa R8 (`isMinifyEnabled = true`) y la reducción de recursos
+(`isShrinkResources = true`). La firma se configura con un archivo `keystore.properties` local en
+`src/android`, ignorado por Git; el keystore se guarda fuera del repositorio. El archivo debe definir:
+
+```properties
+storeFile=/ruta/fuera/del/repositorio/monitorpro-release.jks
+storePassword=...
+keyAlias=monitorpro-release
+keyPassword=...
+```
+
+Si el archivo no existe, `assembleRelease` genera un APK sin firmar; la CI no tiene la clave y no firma
+releases. El keystore y las contraseñas no se versionan y deben guardarse en una copia segura: sin ellos no se
+puede actualizar una instalación con esa firma sin desinstalarla.
+
+El APK se genera con:
+
+```powershell
+Push-Location .\src\android
+.\gradlew.bat --no-daemon :app:assembleRelease
+Pop-Location
+```
+
+Queda en `src/android/app/build/outputs/apk/release/app-release.apk` y se firma con APK Signature Scheme v2
+(RSA 4096), compatible con `minSdk` 26. R8 necesita la regla de `proguard-rules.pro` que conserva los campos de
+los mensajes `protobuf-javalite`: la librería localiza por reflexión los campos oneof como `payload_`. Las
+reglas de Kotlin Serialization, Room, CameraX y el resto de dependencias las aportan sus propios artefactos.
+
+La release usa una firma distinta de la build de depuración, así que Android no permite instalarla encima de
+la app de desarrollo. Para pasar a la release hay que exportar antes los perfiles con T31, desinstalar la app,
+instalar el APK de release, volver a emparejar por QR e importar los perfiles.
+
 ## Pruebas
 
 Con la toolchain cargada:
@@ -539,6 +577,9 @@ Push-Location .\src\android
     :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
 Pop-Location
 ```
+
+La release se comprueba además con `:app:lintRelease` y `:app:assembleRelease`; estos comandos requieren el
+keystore local descrito arriba.
 
 Las pruebas JVM cubren el parseo del QR, nombres de dispositivo, validación de red, huella SHA-256, TLS
 fijado, API de emparejamiento, registro y rotación del QR, reconexión del WebSocket, cabecera
@@ -644,6 +685,15 @@ y el límite de 16 (`MonitoringProfileTransferTest`), además del guardado a tra
 comprobación manual en Android 13 (API 33) se hizo con el selector del sistema: se exportó el perfil local a
 Descargas, se importó el mismo archivo y la app mostró `General (2)` y `Perfiles importados: 1.`. Después se
 restauraron los perfiles originales del móvil. El usuario confirmó la tarea el 2026-12-22.
+
+T32 no añade pruebas unitarias porque no cambia el código de la app. Se ejecutaron `:app:ktlintCheck`,
+`:app:detekt`, `:app:lintDebug`, `:app:lintRelease`, `:app:testDebugUnitTest`, `:app:assembleDebug`,
+`:app:assembleDebugAndroidTest` y `:app:assembleRelease`; pasan las 233 pruebas JVM en 47 suites. La release
+minificada se probó en Android 13 (API 33) con una copia temporal firmada con la clave de depuración para no
+perder el emparejamiento: arrancó, conectó con el PC, cargó el perfil y su gráfico, exportó e importó perfiles y
+cargó las raíces de Transferencia y la vista previa de Limpieza. El APK final firmado con la clave de release se
+verificó con `apksigner` (esquema v2, RSA 4096); instalarlo en el móvil requiere la migración descrita arriba.
+El usuario confirmó la tarea el 2026-12-22.
 
 ```powershell
 . .\scripts\use-toolchain.ps1
