@@ -189,19 +189,11 @@ private fun MonitoringScreenScaffold(
             MonitoringTopBar(
                 compact = compactTopBar,
                 showHistory = monitoringState.loaded && selectedProfile != null,
-                showAddChart =
-                    monitoringState.loaded &&
-                        selectedProfile != null &&
-                        selectedProfile.charts.isNotEmpty(),
-                canAddChart =
-                    monitoringState.loaded &&
-                        selectedProfile != null &&
-                        selectedProfile.charts.size < MONITORING_MAX_CHARTS_PER_PROFILE,
                 onBack = onBack,
-                onAddChart = { ui.showSensorPicker = true },
                 onOpenHistory = onOpenHistory,
             )
-            Spacer(modifier = Modifier.height(TOP_BAR_GAP))
+            Spacer(modifier = Modifier.height(if (compactTopBar) COMPACT_TOP_BAR_GAP else TOP_BAR_GAP))
+            PortraitHeaderSpacing()
             MonitoringBody(
                 monitoringState = monitoringState,
                 selectedProfile = selectedProfile,
@@ -209,6 +201,7 @@ private fun MonitoringScreenScaffold(
                 readings = readings,
                 ui = ui,
                 onAction = onAction,
+                onOpenHistory = onOpenHistory,
                 modifier = Modifier.fillMaxWidth().weight(1f),
             )
         }
@@ -232,6 +225,7 @@ private fun MonitoringBody(
     readings: Map<String, SensorReading>,
     ui: MonitoringScreenUiState,
     onAction: (MonitoringAction) -> Unit,
+    onOpenHistory: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (!monitoringState.loaded || selectedProfile == null) {
@@ -258,6 +252,7 @@ private fun MonitoringBody(
                 sensorsById = sensorsById,
                 readings = readings,
                 ui = ui,
+                compact = !wideLayout,
                 onRemoveChart = { chartId -> onAction(MonitoringAction.RemoveChart(chartId)) },
                 modifier = contentModifier,
             )
@@ -281,15 +276,19 @@ private fun MonitoringBody(
         } else {
             Column(
                 modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(BODY_GAP),
+                verticalArrangement = Arrangement.spacedBy(COMPACT_BODY_GAP),
             ) {
                 MonitoringProfileStrip(
                     profiles = monitoringState.profiles,
                     selectedProfileId = monitoringState.selectedProfileId,
                     canAddProfile = canAddProfile,
+                    canDeleteProfile = monitoringState.profiles.size > 1,
                     onSelectProfile = onSelectProfile,
                     onAddProfile = { ui.showAddProfile = true },
                     onTransferProfiles = { ui.showTransferProfiles = true },
+                    onRenameProfile = { ui.showRenameProfile = true },
+                    onDeleteProfile = { ui.showDeleteProfile = true },
+                    onOpenHistory = onOpenHistory,
                 )
                 profileContent(Modifier.weight(1f).fillMaxHeight())
             }
@@ -304,6 +303,7 @@ private fun MonitoringProfilePanel(
     sensorsById: Map<String, SensorDescriptor>,
     readings: Map<String, SensorReading>,
     ui: MonitoringScreenUiState,
+    compact: Boolean,
     onRemoveChart: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -312,6 +312,7 @@ private fun MonitoringProfilePanel(
         sensors = sensorsById,
         readings = readings,
         canDeleteProfile = monitoringState.profiles.size > 1,
+        compact = compact,
         onRenameProfile = { ui.showRenameProfile = true },
         onDeleteProfile = { ui.showDeleteProfile = true },
         onRemoveChart = onRemoveChart,
@@ -496,6 +497,7 @@ private fun MonitoringProfileContent(
     sensors: Map<String, SensorDescriptor>,
     readings: Map<String, SensorReading>,
     canDeleteProfile: Boolean,
+    compact: Boolean,
     onRenameProfile: () -> Unit,
     onDeleteProfile: () -> Unit,
     onRemoveChart: (String) -> Unit,
@@ -503,12 +505,14 @@ private fun MonitoringProfileContent(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
-        MonitoringProfileHeader(
-            profileName = profile.name,
-            canDeleteProfile = canDeleteProfile,
-            onRenameProfile = onRenameProfile,
-            onDeleteProfile = onDeleteProfile,
-        )
+        if (!compact) {
+            MonitoringProfileHeader(
+                profileName = profile.name,
+                canDeleteProfile = canDeleteProfile,
+                onRenameProfile = onRenameProfile,
+                onDeleteProfile = onDeleteProfile,
+            )
+        }
         if (profile.charts.isEmpty()) {
             MonitoringEmptyProfile(
                 onAddChart = onAddChart,
@@ -522,7 +526,14 @@ private fun MonitoringProfileContent(
                         .weight(1f)
                         .verticalScroll(rememberScrollState())
                         .padding(bottom = BOARD_BOTTOM_PADDING),
-                verticalArrangement = Arrangement.spacedBy(CHART_LIST_GAP),
+                verticalArrangement =
+                    Arrangement.spacedBy(
+                        if (compact) {
+                            COMPACT_CHART_LIST_GAP
+                        } else {
+                            CHART_LIST_GAP
+                        },
+                    ),
             ) {
                 profile.charts.forEach { chart ->
                     MonitoringProfileChartRow(
@@ -532,6 +543,11 @@ private fun MonitoringProfileContent(
                         onRemoveChart = { onRemoveChart(chart.id) },
                     )
                 }
+                MonitoringAddChartButton(
+                    enabled = profile.charts.size < MONITORING_MAX_CHARTS_PER_PROFILE,
+                    onClick = onAddChart,
+                    modifier = Modifier.padding(top = PROFILE_CHART_ADD_TOP_GAP),
+                )
             }
         }
     }
@@ -586,7 +602,11 @@ private fun MonitoringLoading(modifier: Modifier = Modifier) {
 private val SCREEN_HORIZONTAL_PADDING = 14.dp
 private val SCREEN_VERTICAL_PADDING = 10.dp
 private val TOP_BAR_GAP = 6.dp
+private val COMPACT_TOP_BAR_GAP = 18.dp
 private val BODY_GAP = 10.dp
+private val COMPACT_BODY_GAP = 20.dp
+private val COMPACT_CHART_LIST_GAP = 12.dp
+private val PROFILE_CHART_ADD_TOP_GAP = 4.dp
 private val SIDEBAR_WIDTH = 150.dp
 private val BOARD_BOTTOM_PADDING = 10.dp
 private val CHART_LIST_GAP = 8.dp

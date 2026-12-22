@@ -385,6 +385,7 @@ internal fun RecentTransferRow(
     transfer: RemoteFileTransfer,
     callbacks: TransfersCallbacks,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     Card(
         onClick = { callbacks.openDetail(TransferDetailTarget.Remote(transfer.id)) },
@@ -403,22 +404,7 @@ internal fun RecentTransferRow(
             modifier = Modifier.fillMaxWidth().padding(TRANSFER_CARD_PADDING),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TransferMetaLine(
-                    directionText = transferDirectionText(transfer.direction),
-                    statusText = remoteTransferStatusText(transfer.status),
-                    statusColor = remoteTransferStatusColor(transfer.status),
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = formatTransferDate(transfer.updatedAtUtcMillis),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = ControlPcColors.TextSecondary,
-                )
-            }
+            RecentTransferSummary(transfer = transfer, compact = compact)
             Text(
                 text = transfer.name,
                 style = MaterialTheme.typography.titleMedium,
@@ -430,11 +416,48 @@ internal fun RecentTransferRow(
                 text = remotePathText(transfer.path),
                 style = MaterialTheme.typography.bodySmall,
                 color = ControlPcColors.TextSecondary,
-                maxLines = 2,
+                maxLines = if (compact) 1 else 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
     }
+}
+
+@Composable
+private fun RecentTransferSummary(
+    transfer: RemoteFileTransfer,
+    compact: Boolean,
+) {
+    if (compact) {
+        TransferMetaLine(
+            directionText = transferDirectionText(transfer.direction),
+            statusText = remoteTransferStatusText(transfer.status),
+            statusColor = remoteTransferStatusColor(transfer.status),
+        )
+        TransferDate(updatedAtUtcMillis = transfer.updatedAtUtcMillis)
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TransferMetaLine(
+                directionText = transferDirectionText(transfer.direction),
+                statusText = remoteTransferStatusText(transfer.status),
+                statusColor = remoteTransferStatusColor(transfer.status),
+                modifier = Modifier.weight(1f),
+            )
+            TransferDate(updatedAtUtcMillis = transfer.updatedAtUtcMillis)
+        }
+    }
+}
+
+@Composable
+private fun TransferDate(updatedAtUtcMillis: Long) {
+    Text(
+        text = formatTransferDate(updatedAtUtcMillis),
+        style = MaterialTheme.typography.labelSmall,
+        color = ControlPcColors.TextSecondary,
+    )
 }
 
 @Composable

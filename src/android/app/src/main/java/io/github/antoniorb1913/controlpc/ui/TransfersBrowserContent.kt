@@ -54,6 +54,7 @@ internal fun TransfersBrowserContent(
     browser: FileBrowserState,
     callbacks: TransfersCallbacks,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     val root = browser.currentRoot
     val actionsEnabled =
@@ -101,6 +102,7 @@ internal fun TransfersBrowserContent(
             actionsEnabled = actionsEnabled,
             selectionMode = selectionMode,
             canSelectFiles = canSelectFiles,
+            compact = compact,
             onStartSelection = { selectionMode = true },
             onCancelSelection = {
                 selectionMode = false
@@ -230,6 +232,7 @@ private fun BrowserHeader(
     actionsEnabled: Boolean,
     selectionMode: Boolean,
     canSelectFiles: Boolean,
+    compact: Boolean,
     onStartSelection: () -> Unit,
     onCancelSelection: () -> Unit,
 ) {
@@ -241,19 +244,7 @@ private fun BrowserHeader(
         } else {
             stringResource(R.string.transfers_browser_path_nested, root.name, browser.path)
         }
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = leftText,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.titleMedium,
-            color = ControlPcColors.TextPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+    val actions: @Composable () -> Unit = {
         if (selectionMode) {
             CompactTextAction(
                 text = stringResource(R.string.cancel),
@@ -288,6 +279,44 @@ private fun BrowserHeader(
                     )
                 }
             }
+        }
+    }
+
+    if (compact) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = leftText,
+                modifier = Modifier.fillMaxWidth(),
+                style = MaterialTheme.typography.titleMedium,
+                color = ControlPcColors.TextPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                actions()
+            }
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = leftText,
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleMedium,
+                color = ControlPcColors.TextPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            actions()
         }
     }
 }

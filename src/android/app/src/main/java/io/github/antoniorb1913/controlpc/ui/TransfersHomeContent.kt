@@ -1,6 +1,7 @@
 package io.github.antoniorb1913.controlpc.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -32,6 +33,7 @@ internal fun TransfersHomeContent(
     state: FilesUiState,
     callbacks: TransfersCallbacks,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     val hasLocalTransfers = state.uploads.isNotEmpty() || state.downloads.isNotEmpty()
 
@@ -46,7 +48,7 @@ internal fun TransfersHomeContent(
                 Spacer(Modifier.height(4.dp))
             }
         }
-        recentTransferItems(state, callbacks)
+        recentTransferItems(state, callbacks, compact)
     }
 }
 
@@ -71,10 +73,11 @@ private fun LazyListScope.localTransferItems(
 private fun LazyListScope.recentTransferItems(
     state: FilesUiState,
     callbacks: TransfersCallbacks,
+    compact: Boolean,
 ) {
     val recent = state.recent
     item(key = "recent-header") {
-        RecentTransferHeader(recent = recent, callbacks = callbacks)
+        RecentTransferHeader(recent = recent, callbacks = callbacks, compact = compact)
     }
     if (recent.loading || recent.mutating) {
         item(key = "recent-progress") {
@@ -115,7 +118,7 @@ private fun LazyListScope.recentTransferItems(
         }
     }
     items(recent.transfers, key = { transfer -> "recent-${transfer.id}" }) { transfer ->
-        RecentTransferRow(transfer = transfer, callbacks = callbacks)
+        RecentTransferRow(transfer = transfer, callbacks = callbacks, compact = compact)
     }
 }
 
@@ -132,18 +135,11 @@ private fun RecentTransfersState.showsEmptyState(): Boolean =
 private fun RecentTransferHeader(
     recent: RecentTransfersState,
     callbacks: TransfersCallbacks,
+    compact: Boolean = false,
 ) {
     val busy = recent.loading || recent.mutating
     val hasFinishedTransfers = recent.transfers.any { transfer -> transfer.status != FileTransferStatus.InProgress }
-
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        TransfersSectionTitle(
-            title = stringResource(R.string.transfers_section_recent),
-            modifier = Modifier.weight(1f),
-        )
+    val actions: @Composable () -> Unit = {
         InteriorTextButton(
             text = stringResource(R.string.transfers_refresh),
             onClick = { callbacks.dispatch(TransfersAction.RefreshRecent) },
@@ -161,6 +157,33 @@ private fun RecentTransferHeader(
                 compact = true,
                 modifier = Modifier.testTag("transfers-clear-recent"),
             )
+        }
+    }
+
+    if (compact) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            TransfersSectionTitle(title = stringResource(R.string.transfers_section_recent))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                actions()
+            }
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TransfersSectionTitle(
+                title = stringResource(R.string.transfers_section_recent),
+                modifier = Modifier.weight(1f),
+            )
+            actions()
         }
     }
 }

@@ -206,6 +206,7 @@ La accesibilidad y el modo inmersivo de T29 están implementados y validados man
 El redescubrimiento del PC por mDNS de T30 está implementado y validado manualmente el 22 de diciembre de 2026.
 La transferencia de perfiles de monitorización de T31 está implementada y validada manualmente el 22 de diciembre de 2026.
 La configuración de release firmada con R8 de T32 está implementada y validada manualmente el 22 de diciembre de 2026.
+La disposición vertical de T33 está implementada y validada manualmente el 23 de diciembre de 2026.
 
 ## Notas
 

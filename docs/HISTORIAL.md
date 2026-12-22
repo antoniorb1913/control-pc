@@ -718,3 +718,57 @@
    `testDebugUnitTest` (233 pruebas JVM en 47 suites), `assembleDebug`, `assembleDebugAndroidTest` y
    `assembleRelease`.
 5. **Fecha de creación:** 2026-12-22
+
+## T33 — Disposición vertical de interiores y panel · PR pendiente
+
+1. **Nombre:** Disposición vertical de interiores y panel
+2. **¿Qué hace y por qué?:** Mejora el uso de la app en vertical sin cambiar el modo horizontal. Transferencia
+   cambia el menú lateral por una barra segmentada, el contenido ocupa todo el ancho y las cabeceras apilan
+   ruta o título y acciones. Monitorización deja la cabecera solo con `Volver` y el título; agrupa los perfiles
+   en una tira con el botón **+** y el menú `Opciones` (`Historial` y `Transferir`), con `Renombrar` y
+   `Eliminar perfil` debajo; `Añadir gráfico` pasa al final de la lista. Se añade aire bajo la cabecera de las
+   pantallas interiores en vertical y se reducen las tarjetas del panel principal en vertical para aprovechar
+   mejor el ancho y evitar que los elementos queden apelotonados o desproporcionados.
+3. **Dónde verlo (archivo y líneas):**
+   - Transferencia:
+     `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/TransfersScreen.kt`
+     (líneas 215–340 y 485–570),
+     `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/TransfersHomeContent.kt`
+     (líneas 135–189),
+     `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/TransfersComponents.kt`
+     (líneas 384–463) y
+     `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/TransfersBrowserContent.kt`
+     (líneas 228–324).
+   - Monitorización:
+     `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/MonitoringTopBar.kt`
+     (líneas 20–60), `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/MonitoringScreen.kt`
+     (líneas 189–196, 300–365 y 495–560),
+     `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/MonitoringProfileSelector.kt`
+     (líneas 101–323) y
+     `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/MonitoringAddChartButton.kt`
+     (líneas 1–61).
+   - Espaciado y panel:
+     `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/PortraitHeaderSpacing.kt`
+     (líneas 1–18), `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/CleanupScreen.kt`
+     (línea 100), `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/SettingsScreen.kt`
+     (línea 63), `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/HistoryReportSections.kt`
+     (línea 81) y `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/DashboardCards.kt`
+     (líneas 81–100 y 775–777).
+   - Pruebas:
+     `src/android/app/src/androidTest/java/io/github/antoniorb1913/controlpc/ui/MonitoringScreenTest.kt`
+     (líneas 123–134, 587–601 y 698–706).
+4. **Cómo comprobar que funciona:** En Android 13 (API 33):
+   1. En vertical, abre el panel principal: las tres tarjetas de apartados deben verse más bajas.
+   2. Abre Monitorización: la cabecera muestra solo `Volver` y `Monitorización`; la fila `Perfiles` lleva
+      `Opciones` y el botón **+**; `Renombrar` (y `Eliminar perfil` si hay más de un perfil) queda debajo;
+      `Añadir gráfico` está al final y `Opciones` contiene solo `Historial` y `Transferir`.
+   3. Abre Transferencia: barra segmentada `Inicio` / `Descargar` / `Subir` a lo ancho y contenido sin barra
+      lateral.
+   4. Comprueba que Monitorización, Transferencia, Limpieza, Ajustes e Informe tienen más espacio entre la fila
+      `Volver` + título y el contenido.
+   5. Gira el móvil a horizontal: se mantiene la barra lateral y el diseño anterior.
+
+   El usuario confirmó la tarea el 2026-12-23. Pasan 95 pruebas instrumentadas (45 de Monitorización y
+   Transferencia también en horizontal), 233 pruebas JVM en 47 suites, `ktlintCheck`, `detekt`, `lintDebug`,
+   `lintRelease`, `assembleDebug`, `assembleDebugAndroidTest` y `assembleRelease`.
+5. **Fecha de creación:** 2026-12-23

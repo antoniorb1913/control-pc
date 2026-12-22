@@ -36,6 +36,7 @@ Listado ordenado de tareas del MVP. El flujo y los estados están definidos en `
 | T30 | Redescubrimiento del PC por mDNS | Si el PC cambia de IP o vuelve a aparecer, localizarlo por mDNS y actualizar host y puerto del emparejamiento tras verificar el certificado fijado y el token, sin volver a escanear el QR. | `✅ confirmada` | `feat/T30-redescubrimiento-mdns` |
 | T31 | Exportar e importar perfiles de monitorización | Exportar todos los perfiles a un JSON versionado e importarlos mediante el selector de archivos de Android, validando formato, versión y límites. La importación añade perfiles con identificadores nuevos y nombres únicos sin borrar los locales. | `✅ confirmada` | `feat/T31-exportar-importar-perfiles` |
 | T32 | Release firmada con minify | Configurar la firma de release con un keystore local fuera del repositorio, activar R8 y la reducción de recursos y generar un APK de release firmado y verificado en el móvil. | `✅ confirmada` | `chore/T32-release-firmada-minify` |
+| T33 | Disposición vertical de interiores y panel | Mejorar la disposición vertical de Transferencia, Monitorización y el panel principal: barra de modos compacta, acciones de perfil y menú Opciones, Añadir gráfico al final de la lista, más espacio bajo las cabeceras interiores y tarjetas del panel más bajas. Conservar la disposición horizontal actual. | `✅ confirmada` | `feat/T33-disposicion-vertical` |
 
 El rediseño de Android se ejecutó antes de retomar T10: primero T20 y después T21. Las tareas T14–T17 ya incorporan el nuevo diseño. T23 se añadió después de T22 y se implementó antes de retomar T16. El resto de la tabla conserva su orden.
 
@@ -46,7 +47,8 @@ Estas ideas no forman parte del MVP y no tienen tarea asignada. Si el usuario de
 - Cliente iOS.
 - Widgets de Android.
 - Modo tablero con pantalla siempre encendida.
-- Revisión de la disposición vertical de las pantallas interiores (el panel principal se considera correcto); se hará cuando terminen las tareas aprobadas.
+- Subida de varios archivos a la vez desde el móvil.
+- Arranque manual de la app de escritorio: no iniciar con Windows por defecto, permitir activar o desactivar el inicio automático desde la app y dejar la ventana principal en primer plano al abrir el ejecutable.
 - Limpieza programada.
 - Varios PC.
 - Búsqueda y miniaturas en el explorador de archivos.
