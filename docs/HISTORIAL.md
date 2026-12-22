@@ -481,3 +481,38 @@
    `testDebugUnitTest` (200 pruebas JVM en 41 suites), `assembleDebug` y `assembleDebugAndroidTest`; pasan 85
    pruebas instrumentadas en 14 suites en Android 13 (API 33). El usuario confirmó la tarea el 2026-12-22.
 5. **Fecha de creación:** 2026-12-22
+
+## T26 — Transferencias en segundo plano · PR pendiente
+
+1. **Nombre:** Transferencias en segundo plano
+2. **¿Qué hace y por qué?:** Mantiene el proceso vivo en primer plano mientras hay una subida o una descarga
+   activa mediante `TransferForegroundService` de tipo `dataSync`, sin cambiar el motor ni la cola de
+   `FilesController`. Publica una notificación de baja importancia con título, archivo, porcentaje y cola, y
+   una acción Cancelar que usa las mismas acciones que el pop-up para la transferencia activa. La limpieza de
+   notificaciones de alertas y vigilancia se limita a sus dos canales para no retirar la notificación de una
+   transferencia en curso. Si la app se cierra por completo, las descargas activas se pierden y las subidas
+   pendientes quedan en la cola; Android 15 limita los servicios `dataSync` a seis horas en 24 horas.
+3. **Dónde verlo (archivo y líneas):**
+   - Servicio y sesión: `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/files/TransferForegroundService.kt`
+     (líneas 22–180), `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/files/TransferBackgroundSession.kt`
+     (líneas 1–24) y `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/files/TransferForegroundContent.kt`
+     (líneas 1–9).
+   - Notificación: `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/files/TransferNotifications.kt`
+     (líneas 13–141), `src/android/app/src/main/res/values/strings_t26.xml` (líneas 1–8) y
+     `src/android/app/src/main/res/drawable/ic_transfer_notification.xml` (líneas 1–10).
+   - Integración: `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/TransferForegroundNotifier.kt`
+     (líneas 6–40), `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/ActiveTransfer.kt`
+     (líneas 59–72), `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/MainViewModel.kt`
+     (líneas 129–133, 180, 388–411 y 424),
+     `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/alerts/AlertNotifications.kt`
+     (líneas 145–155) y `src/android/app/src/main/AndroidManifest.xml` (líneas 9 y 43–46).
+   - Pruebas: `src/android/app/src/test/java/io/github/antoniorb1913/controlpc/ui/TransferForegroundNotifierTest.kt`
+     (líneas 1–214), `src/android/app/src/androidTest/java/io/github/antoniorb1913/controlpc/files/TransferNotificationsTest.kt`
+     (líneas 1–108) y `src/android/app/src/test/java/io/github/antoniorb1913/controlpc/alerts/AlertNotificationPolicyTest.kt`
+     (líneas 44–50).
+4. **Cómo comprobar que funciona:** En Android 13 (API 33), con una transferencia activa se pulsó Inicio: la
+   notificación permaneció y la transferencia siguió. La acción Cancelar de la notificación detuvo la
+   transferencia. Pasan `ktlintCheck`, `detekt`, `lintDebug`, `testDebugUnitTest` (208 pruebas JVM en 42
+   suites), `assembleDebug` y `assembleDebugAndroidTest`; pasan 89 pruebas instrumentadas en 15 suites. El
+   usuario confirmó la tarea el 2026-12-22.
+5. **Fecha de creación:** 2026-12-22

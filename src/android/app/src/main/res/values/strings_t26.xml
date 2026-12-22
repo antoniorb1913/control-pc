@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfers_foreground_channel_name">Transferencias de archivos</string>
+    <string name="transfers_foreground_channel_description">Progreso de las transferencias de archivos entre el móvil y el PC.</string>
+    <string name="transfers_foreground_title_upload">Subiendo archivos</string>
+    <string name="transfers_foreground_title_download">Descargando archivos</string>
+    <string name="transfers_foreground_canceling">Cancelando transferencia…</string>
+</resources>

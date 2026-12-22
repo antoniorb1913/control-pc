@@ -143,8 +143,16 @@ internal object AlertNotifications {
     }
 
     fun cancelAll(context: Context) {
-        NotificationManagerCompat.from(context).cancelAll()
+        val manager = context.getSystemService(NotificationManager::class.java)
+        val notifications = NotificationManagerCompat.from(context)
+        manager.activeNotifications.forEach { active ->
+            if (shouldCancel(active.notification.channelId)) {
+                notifications.cancel(active.tag, active.id)
+            }
+        }
     }
+
+    fun shouldCancel(channelId: String?): Boolean = channelId == ALERT_CHANNEL_ID || channelId == WATCH_CHANNEL_ID
 
     private fun openAppPendingIntent(context: Context): PendingIntent {
         val intent =

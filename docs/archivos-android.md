@@ -1,6 +1,7 @@
-# Archivos en Android (T15 y T23)
+# Archivos en Android (T15, T23 y T26)
 
 Estado: T15 y T23 implementados y validados manualmente en el móvil definitivo el 21 de diciembre de 2026.
+T26 está implementado y validado manualmente el 22 de diciembre de 2026.
 
 La app consume la API de archivos de T14 con el permiso `files`. Las transferencias son siempre entre el
 móvil y el PC: no hay nube, ni móvil a móvil. El contrato del PC está en
@@ -48,6 +49,30 @@ pide su historial al entrar.
 - La ventana pertenece a la pantalla de Transferencia: no es una ventana del sistema, no se muestra fuera de
   la app y no requiere permiso de superposición.
 
+## Segundo plano (T26)
+
+- Mientras hay una subida en `Hashing` o `Uploading` o una descarga en `Starting` o `Downloading`,
+  `TransferForegroundService` se inicia en primer plano con tipo `dataSync`. Mantiene vivo el proceso cuando la
+  actividad pasa a segundo plano o se apaga la pantalla; el motor de archivos y la cola siguen en
+  `FilesController`.
+- La notificación del canal `controlpc_transfers` tiene importancia baja, no suena y usa visibilidad privada.
+  Muestra `Subiendo archivos` o `Descargando archivos`, el nombre, el porcentaje cuando se conoce y las
+  subidas en cola. Se actualiza como máximo cada 500 ms. Al pulsarla se abre MonitorPro.
+- La acción **Cancelar** de la notificación cancela la transferencia activa principal con las mismas acciones
+  que el pop-up. Si queda otra transferencia activa, la notificación sigue con ella; cuando no queda ninguna,
+  el servicio se detiene y la notificación desaparece. Si se cancela una subida de una cola, la siguiente
+  puede empezar sola y la notificación vuelve a mostrar su progreso.
+- La limpieza de notificaciones de alertas y vigilancia cancela solo los canales de alertas y vigilancia;
+  activar o detener el Modo vigilancia no retira la notificación de una transferencia en curso.
+- Si Android bloquea las notificaciones de la app, la transferencia puede continuar, pero no se verá la
+  notificación de progreso ni se podrá cancelar desde ella. En Android 14 o superior el servicio necesita el
+  permiso normal `FOREGROUND_SERVICE_DATA_SYNC`.
+- Límites: si la app se cierra por completo desde Recientes, se fuerza su detención o Android mata el proceso,
+  las descargas activas se pierden y las subidas pendientes quedan en la cola para retomarse al abrirla. En
+  Android 15, un servicio `dataSync` tiene un límite de seis horas en 24 horas; superado ese tiempo, el
+  sistema puede detenerlo. Si Android impide iniciar el servicio desde segundo plano, la transferencia sigue
+  mientras el proceso permanezca vivo, pero sin protección de primer plano.
+
 ## Permisos y estados
 
 - El permiso `files` se comprueba al llegar al emparejamiento. Si falta, la pantalla lo explica y pide volver
@@ -56,7 +81,8 @@ pide su historial al entrar.
   transferencias, la pantalla muestra el aviso y el botón para concederlo.
 - No se añaden permisos de almacenamiento. El selector de archivos usa el sistema de documentos y las
   descargas usan `MediaStore` en Android 10 o superior. En Android 8 y 9 se guardan en la carpeta externa
-  privada de la app.
+  privada de la app. T26 añade el permiso normal `FOREGROUND_SERVICE_DATA_SYNC` para el servicio en primer
+  plano de las transferencias.
 - Los errores de red se muestran en el móvil y no borran la cola. Al desvincular el móvil se cancela el
   trabajo, se borra la cola guardada y se limpian los temporales de descarga.
 
@@ -173,8 +199,9 @@ PC que la cancele. La cancelación remota es de mejor esfuerzo: un fallo de red 
 ## Pruebas
 
 T15 añadió 27 pruebas JVM y 22 instrumentadas. T23 añadió 3 JVM y 3 instrumentadas. T17 añade 11 JVM y
-12 instrumentadas. T24 retiró pruebas del resumen dinámico del panel. En total pasan 200 pruebas JVM (41
-suites) y 85 pruebas instrumentadas (14 suites). Las pruebas propias de T17 están en
+12 instrumentadas. T24 retiró pruebas del resumen dinámico del panel. T26 añadió 7 JVM y 4 instrumentadas.
+En total pasan 208 pruebas JVM (42 suites) y 89 pruebas instrumentadas (15 suites). Las pruebas propias de
+T17 están en
 [limpieza-android.md](limpieza-android.md).
 
 Pruebas JVM:
@@ -190,6 +217,8 @@ Pruebas JVM:
 - `TransferQueueCodecTest` (3): ida y vuelta de la cola, validación y nombres libres de descarga.
 - `TransfersSummaryTest` (2): selección de la transferencia activa con prioridad de subida, progreso y
   descarga cuando no hay subida, y contador de subidas en cola.
+- `TransferForegroundNotifierTest` (7): contenido de la notificación de la transferencia activa, prioridad
+  de subida, cola, arranque único, parada y reintento.
 
 Pruebas instrumentadas:
 
@@ -200,6 +229,8 @@ Pruebas instrumentadas:
   historial y el borrado de una entrada desde el detalle.
 - `AndroidTransferQueueStoreTest` (2): persistencia real en `SharedPreferences`, filtrado por dispositivo y
   cola corrupta.
+- `TransferNotificationsTest` (4): canal de transferencias, notificación de subida con progreso y cola,
+  descarga con progreso indeterminado y estado de cancelación.
 - `DashboardScreenTest` (7 en total): las pruebas de la tarjeta dinámica de T15 se retiraron en T24; las 7
   actuales cubren el panel de T24 y se detallan en [android-app.md](android-app.md).
 
@@ -207,3 +238,7 @@ La validación manual de T15 se completó el 21 de diciembre de 2026 en el móvi
 usuario comprobó el explorador, las transferencias, la selección y descarga simultánea de varios archivos, la
 tarjeta del panel y el pop-up, y confirmó que funcionaba correctamente. T23 está implementado y validado
 manualmente. T24 retiró de la tarjeta el resumen dinámico que se validó en T15.
+
+T26 se validó manualmente el 22 de diciembre de 2026 en el móvil Android 13: con una transferencia activa se
+pulsó Inicio, la notificación siguió visible y la transferencia no se detuvo; la acción Cancelar de la
+notificación detuvo la transferencia.

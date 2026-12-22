@@ -161,11 +161,12 @@ No se recopilan datos de uso, analítica ni telemetría hacia Internet. No hay n
 - Los logs no deben incluir tokens, contraseñas, contenido de archivos ni secretos. No hay telemetría,
   analítica ni servicios de terceros; los datos no salen de la red local.
 - La app Android pide solo los permisos que usa: `INTERNET`, `CAMERA` (solo para el QR, opcional),
-  `ACCESS_LOCAL_NETWORK` en Android 17, `POST_NOTIFICATIONS`, servicio en primer plano para el modo
-  vigilancia, `RECEIVE_BOOT_COMPLETED` para relanzarlo tras un reinicio si estaba activado y
-  `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` solo para mostrar el diálogo de exención cuando el usuario lo pide.
-  El receptor de arranque está exportado porque el broadcast lo envía el sistema y solo actúa con la
-  vigilancia previamente activada; el servicio de vigilancia no está exportado.
+  `ACCESS_LOCAL_NETWORK` en Android 17, `POST_NOTIFICATIONS`, los servicios en primer plano para el modo
+  vigilancia (`specialUse`) y las transferencias activas (`dataSync`), `RECEIVE_BOOT_COMPLETED` para relanzar
+  la vigilancia tras un reinicio si estaba activada y `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` solo para mostrar
+  el diálogo de exención cuando el usuario lo pide. El receptor de arranque está exportado porque el broadcast
+  lo envía el sistema y solo actúa con la vigilancia previamente activada; ninguno de los dos servicios está
+  exportado.
 
 ### 5.9. Cadena de suministro y CI
 
@@ -213,7 +214,7 @@ Estado de la revisión final:
 - Los avisos de terceros están en [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 - El instalador de T18 se validó manualmente en el PC real y se fusionó en `main` (PR #23). Los checks
   finales del 2026-12-22 se repitieron sobre el estado fusionado: formato, compilación sin avisos y 264
-pruebas .NET; `ktlint`, `detekt`, `lintDebug`, 200 pruebas JVM y generación de los APK de Android.
+pruebas .NET; `ktlint`, `detekt`, `lintDebug`, 208 pruebas JVM y generación de los APK de Android.
 - No se identificaron vulnerabilidades críticas ni altas en la revisión estática y de controles. No es una
   auditoría de seguridad externa.
 
