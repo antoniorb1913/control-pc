@@ -719,7 +719,7 @@
    `assembleRelease`.
 5. **Fecha de creación:** 2026-12-22
 
-## T33 — Disposición vertical de interiores y panel · PR pendiente
+## T33 — Disposición vertical de interiores y panel · PR #33
 
 1. **Nombre:** Disposición vertical de interiores y panel
 2. **¿Qué hace y por qué?:** Mejora el uso de la app en vertical sin cambiar el modo horizontal. Transferencia
