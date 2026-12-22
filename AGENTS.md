@@ -103,6 +103,7 @@ Agente de escritorio (WPF + Kestrel, usuario normal)
 control-pc/
 ├── AGENTS.md
 ├── README.md
+├── THIRD_PARTY_NOTICES.md        # avisos y licencias de terceros (T19)
 ├── global.json
 ├── Directory.Build.props
 ├── Directory.Packages.props
@@ -116,7 +117,7 @@ control-pc/
 │   ├── app-escritorio.md
 │   ├── android-app.md
 │   ├── iconos/                  # PNG 3D de las tarjetas, interiores y logo de la app (T24)
-│   ├── architecture.md          # se completa en T19
+│   ├── architecture.md          # arquitectura general (T19)
 │   ├── protocol.md              # contrato de telemetría (T07)
 │   ├── historial-pc.md          # contrato de historial y API (T10)
 │   ├── alertas-pc.md            # contrato de alertas en el PC (T12)
@@ -126,7 +127,7 @@ control-pc/
 │   ├── limpieza-pc.md           # limpieza del PC y ayudante de Windows Temp (T16)
 │   ├── limpieza-android.md      # tarjeta y pantalla de limpieza en Android (T17)
 │   ├── instalador.md            # instalador de Windows, servicios y firewall (T18)
-│   ├── security.md              # se completa en T19
+│   ├── security.md              # modelo de amenazas y controles (T19)
 │   └── adr/
 ├── protocol/
 │   └── controlpc/v1/
