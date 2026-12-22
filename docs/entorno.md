@@ -14,7 +14,7 @@ Estado del PC actualizado tras implementar T18 y T24 el **21 de diciembre de 202
 | Android SDK | Command-line tools 24.0; platform-tools 37.0.3; plataforma Android 37.2; build-tools 36.0.0 | `%LOCALAPPDATA%\Android\Sdk`; licencias aceptadas; `ANDROID_HOME` y `ANDROID_SDK_ROOT` definidos |
 | Android Studio | No instalado | Opcional: el proyecto se compila con Gradle desde PowerShell |
 | Gradle | 9.9.4 mediante wrapper | Distribución verificada con SHA-256 en `gradle-wrapper.properties` |
-| Móviles Android de pruebas | Android 15 (API 35) y Android 13 (API 33) | Pruebas instrumentadas y validación manual de T08 y T09 en Android 15; 90 pruebas instrumentadas y validación manual de T20, T21, T11, T22, T13, T15, T23, T17, T24, T25, T26, T27 y T28 en Android 13 por ADB inalámbrico; queda la prueba del permiso de Android 17 |
+| Móviles Android de pruebas | Android 15 (API 35) y Android 13 (API 33) | Pruebas instrumentadas y validación manual de T08 y T09 en Android 15; 93 pruebas instrumentadas y validación manual de T20, T21, T11, T22, T13, T15, T23, T17, T24, T25, T26, T27, T28 y T29 en Android 13 por ADB inalámbrico; queda la prueba del permiso de Android 17 |
 | PawnIO | 2.2.0.0, en ejecución | Ya instalado por Remote System Monitor Server; LHM 0.9.6 lo usa para sensores de bajo nivel |
 | Inno Setup | 6.7.3 | Instalado en `%LOCALAPPDATA%\Programs\Inno Setup 6` para construir el instalador; decisión en ADR-0003 |
 
@@ -86,14 +86,15 @@ Push-Location .\src\android
 Pop-Location
 ```
 
-En el PC de desarrollo pasan 264 pruebas .NET y 213 pruebas JVM de Android. Las 90 pruebas instrumentadas
+En el PC de desarrollo pasan 264 pruebas .NET y 217 pruebas JVM de Android. Las 93 pruebas instrumentadas
 actuales pasaron en un móvil Android 13 (API 33) por ADB inalámbrico; el panel de T20 y la monitorización de
 T21, el historial de T11, el informe de T22, las alertas locales de T13 y T15 se validaron manualmente en ese
 móvil. T23 está implementado y validado manualmente. T16 está implementado y validado manualmente. T17 está
 implementada y validada manualmente. T18 está implementado y validado manualmente el 22 de diciembre de 2026.
 T24 está implementado y validado manualmente el 22 de diciembre de 2026. T25 está implementada y validada
 manualmente el 22 de diciembre de 2026: tras reiniciar el móvil y desbloquearlo, sin abrir MonitorPro,
-volvieron el servicio y la notificación de vigilancia. La CI ejecuta comprobaciones
+volvieron el servicio y la notificación de vigilancia. T29 está implementada y validada manualmente el
+22 de diciembre de 2026. La CI ejecuta comprobaciones
 equivalentes en Windows y Ubuntu
 y compila el APK de pruebas.
 
@@ -175,7 +176,7 @@ Pop-Location
 
 El archivo queda en `src/android/app/build/outputs/apk/debug/app-debug.apk`. La dirección y el puerto del PC
 se guardan del QR; la app no los sustituye automáticamente con mDNS si cambia la IP. La validación manual de
-T08 y T09 se completó en un móvil real (Android 15); las 90 pruebas instrumentadas pasaron en Android 13, el
+T08 y T09 se completó en un móvil real (Android 15); las 93 pruebas instrumentadas pasaron en Android 13, el
 panel de T20 y la monitorización de T21, y el historial de T11 se validaron manualmente en ese móvil; el
 informe de T22 y las alertas locales de T13 también se validaron manualmente en ese móvil; T15 y T23 están
 implementados y validados manualmente. El motor de limpieza del PC (T16) está implementado y validado
@@ -186,6 +187,7 @@ manualmente el 22 de diciembre de 2026. La recuperación de la vigilancia de T25
 segundo plano de T26 se validaron manualmente el 22 de diciembre de 2026.
 El resumen de salud y frescura de T27 está implementado y validado manualmente el 22 de diciembre de 2026.
 La tuerca de Ajustes de T28 se validó manualmente el 22 de diciembre de 2026.
+La accesibilidad y el modo inmersivo de T29 están implementados y validados manualmente el 22 de diciembre de 2026.
 
 ## Notas
 

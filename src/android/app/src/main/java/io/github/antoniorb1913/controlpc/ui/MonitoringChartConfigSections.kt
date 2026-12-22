@@ -32,6 +32,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -198,12 +200,13 @@ internal fun ChartColorSelector(form: MonitoringChartForm) {
 
 @Composable
 private fun AutoRangeRow(form: MonitoringChartForm) {
+    val autoRangeLabel = stringResource(R.string.monitoring_chart_auto_range)
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = stringResource(R.string.monitoring_chart_auto_range),
+            text = autoRangeLabel,
             modifier = Modifier.weight(1f),
         )
         Switch(
@@ -217,6 +220,10 @@ private fun AutoRangeRow(form: MonitoringChartForm) {
                     uncheckedTrackColor = ControlPcColors.SurfaceHigh,
                     uncheckedBorderColor = ControlPcColors.Border,
                 ),
+            modifier =
+                Modifier.semantics {
+                    contentDescription = autoRangeLabel
+                },
         )
     }
 }

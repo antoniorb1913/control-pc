@@ -216,8 +216,7 @@ private fun DashboardSettingsButton(onClick: () -> Unit) {
     Box(
         modifier =
             Modifier
-                .size(30.dp)
-                .interiorGlassPill(accent = ControlPcColors.DashboardBlue)
+                .size(SETTINGS_TOUCH_TARGET)
                 .clickable(
                     onClickLabel = description,
                     role = Role.Button,
@@ -225,10 +224,18 @@ private fun DashboardSettingsButton(onClick: () -> Unit) {
                 ).semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        SettingsGlyph(
-            modifier = Modifier.size(17.dp),
-            color = Color.White,
-        )
+        Box(
+            modifier =
+                Modifier
+                    .size(SETTINGS_VISUAL_SIZE)
+                    .interiorGlassPill(accent = ControlPcColors.DashboardBlue),
+            contentAlignment = Alignment.Center,
+        ) {
+            SettingsGlyph(
+                modifier = Modifier.size(17.dp),
+                color = Color.White,
+            )
+        }
     }
 }
 
@@ -293,3 +300,5 @@ internal data class DashboardConnectionChip(
 private val HEADER_WIDE_MIN_WIDTH = 600.dp
 private val HEADER_LEFT_INSET = 19.dp
 private val STATUS_PILL_CORNER = 50.dp
+private val SETTINGS_TOUCH_TARGET = 48.dp
+private val SETTINGS_VISUAL_SIZE = 30.dp

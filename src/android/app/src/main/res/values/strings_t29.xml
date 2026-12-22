@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_display_title">Barras del sistema</string>
+    <string name="settings_display_subtitle">Muestra siempre las barras de estado y navegación. Con TalkBack o exploración táctil activos se muestran aunque esta opción esté desactivada.</string>
+    <string name="settings_display_show_system_bars">Mostrar siempre las barras</string>
+</resources>

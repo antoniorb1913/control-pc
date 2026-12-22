@@ -40,6 +40,7 @@ internal fun SettingsScreen(
     onOpenBatterySettings: () -> Unit,
     onAlertWatchToggle: (Boolean) -> Unit,
     onRequestNotifications: () -> Unit,
+    onShowSystemBarsToggle: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
@@ -83,12 +84,76 @@ internal fun SettingsScreen(
                     onOpenBatterySettings = onOpenBatterySettings,
                     modifier = Modifier.fillMaxWidth().widthIn(max = 680.dp),
                 )
+                SettingsDisplayEntry(
+                    showSystemBars = state.showSystemBars,
+                    onShowSystemBarsToggle = onShowSystemBarsToggle,
+                    modifier = Modifier.fillMaxWidth().widthIn(max = 680.dp),
+                )
                 SettingsEntry(
                     title = stringResource(R.string.settings_android_title),
                     subtitle = stringResource(R.string.settings_android_subtitle),
                     accent = ControlPcColors.Cyan,
                     onClick = onOpenAndroidSettings,
                     modifier = Modifier.fillMaxWidth().widthIn(max = 680.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsDisplayEntry(
+    showSystemBars: Boolean,
+    onShowSystemBarsToggle: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val switchLabel = stringResource(R.string.settings_display_show_system_bars)
+
+    Box(
+        modifier =
+            modifier
+                .interiorGlassPanel(
+                    accent = ControlPcColors.Cyan,
+                    cornerRadius = SETTINGS_ITEM_RADIUS,
+                ).padding(SETTINGS_ITEM_PADDING),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                text = stringResource(R.string.settings_display_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = ControlPcColors.TextPrimary,
+            )
+            Text(
+                text = stringResource(R.string.settings_display_subtitle),
+                style = MaterialTheme.typography.bodySmall,
+                color = ControlPcColors.TextSecondary,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = switchLabel,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = ControlPcColors.TextPrimary,
+                    modifier = Modifier.weight(1f),
+                )
+                Switch(
+                    checked = showSystemBars,
+                    onCheckedChange = onShowSystemBarsToggle,
+                    colors =
+                        SwitchDefaults.colors(
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = ControlPcColors.Cyan.copy(alpha = 0.78f),
+                            uncheckedThumbColor = ControlPcColors.TextSecondary,
+                            uncheckedTrackColor = ControlPcColors.SurfaceHigh,
+                            uncheckedBorderColor = ControlPcColors.Border,
+                        ),
+                    modifier =
+                        Modifier.semantics {
+                            contentDescription = switchLabel
+                        },
                 )
             }
         }

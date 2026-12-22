@@ -553,7 +553,7 @@
    el 2026-12-22.
 5. **Fecha de creación:** 2026-12-22
 
-## T28 — Tuerca de Ajustes · PR pendiente
+## T28 — Tuerca de Ajustes · PR #28
 
 1. **Nombre:** Tuerca de Ajustes
 2. **¿Qué hace y por qué?:** Sustituye la tuerca azul de ocho dientes del botón de Ajustes del panel por una
@@ -570,5 +570,44 @@
    tuerca del botón de Ajustes es blanca y de seis dientes, y el botón sigue abriendo Ajustes. Pasan
    `ktlintCheck`, `detekt`, `lintDebug`, `testDebugUnitTest` (213 pruebas JVM en 43 suites), `assembleDebug` y
    `assembleDebugAndroidTest`; pasan 90 pruebas instrumentadas en 15 suites. El usuario confirmó la tarea el
+   2026-12-22.
+5. **Fecha de creación:** 2026-12-22
+
+## T29 — Accesibilidad y modo inmersivo · PR pendiente
+
+1. **Nombre:** Accesibilidad y modo inmersivo
+2. **¿Qué hace y por qué?:** Mantiene el modo inmersivo por defecto y añade en `Ajustes` → `Barras del sistema`
+   el interruptor `Mostrar siempre las barras`, persistido en `SharedPreferences`. Con TalkBack, exploración
+   táctil o cualquier servicio de accesibilidad activo, la actividad muestra las barras aunque el interruptor
+   esté apagado. Amplía a 48 dp el área táctil del botón de Ajustes sin cambiar su engranaje visible de 30 dp y
+   añade descripción de accesibilidad a los interruptores de barras y de rango automático. No aborda la revisión
+   pendiente de la disposición vertical ni añade permisos.
+3. **Dónde verlo (archivo y líneas):**
+   - Política y persistencia: `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/DisplaySettingsStore.kt`
+     (líneas 1–32), `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/SystemBarsPolicy.kt`
+     (líneas 1–7) y
+     `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/MainActivity.kt` (líneas 18–110).
+   - Interfaz y estado: `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/SettingsScreen.kt`
+     (línea 43 y líneas 87–96, 105–161),
+     `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/ControlPcUiState.kt` (línea 44),
+     `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/MainViewModel.kt` (líneas 70, 84 y
+     242–244), `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/ControlPcApp.kt` (línea 186),
+     `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/DashboardHeader.kt` (líneas 213–240 y
+     303–304), `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/MonitoringChartConfigSections.kt`
+     (líneas 202–227) y `src/android/app/src/main/res/values/strings_t29.xml` (líneas 1–6).
+   - Pruebas: `src/android/app/src/test/java/io/github/antoniorb1913/controlpc/ui/SystemBarsPolicyTest.kt`
+     (líneas 1–51),
+     `src/android/app/src/androidTest/java/io/github/antoniorb1913/controlpc/ui/DisplaySettingsStoreTest.kt`
+     (líneas 1–43),
+     `src/android/app/src/androidTest/java/io/github/antoniorb1913/controlpc/ui/DashboardScreenTest.kt`
+     (líneas 85–93) y
+     `src/android/app/src/androidTest/java/io/github/antoniorb1913/controlpc/ui/SettingsScreenTest.kt`
+     (líneas 242–269).
+4. **Cómo comprobar que funciona:** En Android 13 (API 33), con el APK final, se activó y desactivó
+   `Mostrar siempre las barras` desde Ajustes: al activarlo aparecieron las barras de estado y navegación y al
+   desactivarlo volvió el modo inmersivo. TalkBack y la exploración táctil no se activaron manualmente en el
+   móvil; esa condición se cubre con pruebas automáticas y los listeners de `AccessibilityManager`. Pasan
+   `ktlintCheck`, `detekt`, `lintDebug`, `testDebugUnitTest` (217 pruebas JVM en 44 suites), `assembleDebug` y
+   `assembleDebugAndroidTest`; pasan 93 pruebas instrumentadas en 16 suites. El usuario confirmó la tarea el
    2026-12-22.
 5. **Fecha de creación:** 2026-12-22

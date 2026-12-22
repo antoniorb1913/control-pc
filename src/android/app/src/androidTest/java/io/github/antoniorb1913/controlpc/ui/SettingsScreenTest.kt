@@ -39,6 +39,7 @@ class SettingsScreenTest {
                     onOpenBatterySettings = {},
                     onAlertWatchToggle = {},
                     onRequestNotifications = {},
+                    onShowSystemBarsToggle = {},
                 )
             }
         }
@@ -65,6 +66,7 @@ class SettingsScreenTest {
                     onOpenBatterySettings = {},
                     onAlertWatchToggle = {},
                     onRequestNotifications = {},
+                    onShowSystemBarsToggle = {},
                 )
             }
         }
@@ -98,6 +100,7 @@ class SettingsScreenTest {
                     onOpenBatterySettings = {},
                     onAlertWatchToggle = { toggled = it },
                     onRequestNotifications = {},
+                    onShowSystemBarsToggle = {},
                 )
             }
         }
@@ -128,6 +131,7 @@ class SettingsScreenTest {
                     onOpenBatterySettings = {},
                     onAlertWatchToggle = {},
                     onRequestNotifications = { requested = true },
+                    onShowSystemBarsToggle = {},
                 )
             }
         }
@@ -157,6 +161,7 @@ class SettingsScreenTest {
                     onOpenBatterySettings = {},
                     onAlertWatchToggle = {},
                     onRequestNotifications = {},
+                    onShowSystemBarsToggle = {},
                 )
             }
         }
@@ -189,6 +194,7 @@ class SettingsScreenTest {
                     onOpenBatterySettings = { batterySettingsOpened = true },
                     onAlertWatchToggle = {},
                     onRequestNotifications = {},
+                    onShowSystemBarsToggle = {},
                 )
             }
         }
@@ -224,12 +230,42 @@ class SettingsScreenTest {
                     onOpenBatterySettings = {},
                     onAlertWatchToggle = {},
                     onRequestNotifications = {},
+                    onShowSystemBarsToggle = {},
                 )
             }
         }
 
         composeTestRule.onNodeWithText("Ejecución en segundo plano permitida.").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("Permitir en segundo plano").assertDoesNotExist()
+    }
+
+    @Test
+    fun togglesAlwaysShowSystemBars() {
+        var toggled: Boolean? = null
+        val state = ControlPcUiState(loaded = true, pairing = pairingRecord())
+
+        composeTestRule.setContent {
+            ControlPcTheme {
+                SettingsScreen(
+                    state = state,
+                    onBack = {},
+                    onOpenConnection = {},
+                    onOpenAndroidSettings = {},
+                    onOpenBatterySettings = {},
+                    onAlertWatchToggle = {},
+                    onRequestNotifications = {},
+                    onShowSystemBarsToggle = { toggled = it },
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Barras del sistema").performScrollTo().assertIsDisplayed()
+        composeTestRule
+            .onNodeWithContentDescription("Mostrar siempre las barras")
+            .performScrollTo()
+            .performClick()
+
+        composeTestRule.runOnIdle { assertTrue(toggled == true) }
     }
 
     private fun pairingRecord(): PairingRecord =
