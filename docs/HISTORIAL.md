@@ -517,7 +517,7 @@
    usuario confirmó la tarea el 2026-12-22.
 5. **Fecha de creación:** 2026-12-22
 
-## T27 — Resumen de salud y frescura · PR pendiente
+## T27 — Resumen de salud y frescura · PR #27
 
 1. **Nombre:** Resumen de salud y frescura
 2. **¿Qué hace y por qué?:** Registra la hora local de recepción de la última instantánea o delta de
