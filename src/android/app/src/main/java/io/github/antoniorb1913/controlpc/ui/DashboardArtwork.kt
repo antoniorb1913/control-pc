@@ -246,4 +246,4 @@ internal fun SettingsGlyph(
     }
 }
 
-private const val GEAR_TEETH = 8
+private const val GEAR_TEETH = 6

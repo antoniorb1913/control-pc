@@ -31,7 +31,7 @@ Listado ordenado de tareas del MVP. El flujo y los estados están definidos en `
 | T25 | Vigilancia tras reinicio y batería | Hacer que el Modo vigilancia se reactive tras reiniciar el móvil y guiar al usuario para permitir la ejecución en segundo plano, sin cambiar el resto de alertas. | `✅ confirmada` | `feat/T25-vigilancia-reinicio` |
 | T26 | Transferencias en segundo plano | Mantener vivo el proceso con un servicio en primer plano mientras hay una transferencia activa, con notificación de progreso y cancelación, reutilizando la cola persistente actual. | `✅ confirmada` | `feat/T26-transferencias-segundo-plano` |
 | T27 | Resumen de salud y frescura | Mostrar en el panel la edad de la última lectura y marcar la telemetría como atrasada cuando dejan de llegar muestras, manteniendo coherente el indicador de conexión. | `✅ confirmada` | `feat/T27-salud-frescura` |
-| T28 | Tuerca de Ajustes | Cambiar la tuerca del botón de Ajustes del panel por un icono blanco con menos dientes, sin cambiar el tamaño ni el resto de la interfaz. | `pendiente` | `feat/T28-tuerca-ajustes` |
+| T28 | Tuerca de Ajustes | Cambiar la tuerca del botón de Ajustes del panel por un icono blanco con menos dientes, sin cambiar el tamaño ni el resto de la interfaz. | `✅ confirmada` | `feat/T28-tuerca-ajustes` |
 
 El rediseño de Android se ejecutó antes de retomar T10: primero T20 y después T21. Las tareas T14–T17 ya incorporan el nuevo diseño. T23 se añadió después de T22 y se implementó antes de retomar T16. El resto de la tabla conserva su orden.
 

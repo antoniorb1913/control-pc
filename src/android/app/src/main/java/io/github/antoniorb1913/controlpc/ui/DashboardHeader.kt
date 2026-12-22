@@ -227,7 +227,7 @@ private fun DashboardSettingsButton(onClick: () -> Unit) {
     ) {
         SettingsGlyph(
             modifier = Modifier.size(17.dp),
-            color = ControlPcColors.DashboardBlue,
+            color = Color.White,
         )
     }
 }
