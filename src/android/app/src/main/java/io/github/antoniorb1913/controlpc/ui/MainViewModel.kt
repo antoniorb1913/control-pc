@@ -15,6 +15,8 @@ import io.github.antoniorb1913.controlpc.cleanup.CleanupController
 import io.github.antoniorb1913.controlpc.cleanup.CleanupUiState
 import io.github.antoniorb1913.controlpc.cleanup.HttpCleanupApi
 import io.github.antoniorb1913.controlpc.dashboard.DashboardMapper
+import io.github.antoniorb1913.controlpc.discovery.DiscoveredPc
+import io.github.antoniorb1913.controlpc.discovery.PairingRediscovery
 import io.github.antoniorb1913.controlpc.files.AndroidTransferFileStore
 import io.github.antoniorb1913.controlpc.files.AndroidTransferQueueStore
 import io.github.antoniorb1913.controlpc.files.FilesController
@@ -41,6 +43,7 @@ import io.github.antoniorb1913.controlpc.network.LocalNetworkPermission
 import io.github.antoniorb1913.controlpc.network.NotificationAccess
 import io.github.antoniorb1913.controlpc.pairing.AndroidPairingStore
 import io.github.antoniorb1913.controlpc.pairing.DeviceNameValidator
+import io.github.antoniorb1913.controlpc.pairing.HttpPairingEndpointVerifier
 import io.github.antoniorb1913.controlpc.pairing.PairingApi
 import io.github.antoniorb1913.controlpc.pairing.PairingException
 import io.github.antoniorb1913.controlpc.pairing.PairingQr
@@ -48,6 +51,7 @@ import io.github.antoniorb1913.controlpc.pairing.PairingQrError
 import io.github.antoniorb1913.controlpc.pairing.PairingQrParser
 import io.github.antoniorb1913.controlpc.pairing.PairingQrResult
 import io.github.antoniorb1913.controlpc.pairing.PairingRecord
+import io.github.antoniorb1913.controlpc.telemetry.TelemetryConnectionState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -57,6 +61,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
@@ -66,6 +72,7 @@ internal class MainViewModel(
 ) : AndroidViewModel(application) {
     private val appContext: Application = application
     private val store = AndroidPairingStore(application)
+    private val pairingStoreMutex = Mutex()
     private val alertWatchStore = AndroidAlertWatchStore(application)
     private val displaySettingsStore = DisplaySettingsStore(application)
     private var alertWatchObserver: AutoCloseable? = null
@@ -84,9 +91,16 @@ internal class MainViewModel(
                 showSystemBars = displaySettingsStore.showSystemBars(),
             ),
         )
+    private val pairingRediscovery =
+        PairingRediscovery(
+            scope = viewModelScope,
+            verifier = HttpPairingEndpointVerifier(),
+            onVerified = ::adoptRediscoveredEndpoint,
+        )
     private val discoveryController =
         DiscoveryController(appContext) { services, failed ->
             _uiState.update { it.copy(discoveredPcs = services, discoveryFailed = failed) }
+            pairingRediscovery.onDiscovered(_uiState.value.pairing, services)
         }
     private val monitoringController =
         MonitoringController(
@@ -162,6 +176,12 @@ internal class MainViewModel(
                         lastTelemetryReceivedAtElapsedMillis = snapshot.lastTelemetryReceivedAtElapsedMillis,
                     )
                 }
+                if (
+                    snapshot.connection is TelemetryConnectionState.Reconnecting &&
+                    snapshot.connection.attempt == 1
+                ) {
+                    discoveryController.refresh()
+                }
             },
             onSample = { data ->
                 monitoringController.recordSample(data.withMonitoringVolumeSensors(), SystemClock.elapsedRealtime())
@@ -219,9 +239,14 @@ internal class MainViewModel(
         cleanupController.setNetworkAvailable(granted)
 
         if (granted) {
-            discoveryController.start()
+            if (_uiState.value.pairing != null) {
+                discoveryController.refresh()
+            } else {
+                discoveryController.start()
+            }
             _uiState.value.pairing?.let(telemetryController::start)
         } else {
+            pairingRediscovery.cancel()
             discoveryController.stop()
             telemetryController.stop(clearConnectionState = true)
             monitoringController.clearHistory()
@@ -327,8 +352,9 @@ internal class MainViewModel(
         unpairJob =
             viewModelScope.launch {
                 try {
+                    pairingRediscovery.cancel()
                     AlertWatchController.stop(appContext)
-                    withContext(Dispatchers.IO) { store.clear() }
+                    pairingStoreMutex.withLock { store.clear() }
                     filesController.setPairing(null)
                     cleanupController.setPairing(null)
                     historyReportController.reset()
@@ -431,6 +457,7 @@ internal class MainViewModel(
         alertWatchObserver = null
         transferForegroundNotifier.stop()
         telemetryController.stop(clearConnectionState = false)
+        pairingRediscovery.cancel()
         discoveryController.stop()
     }
 
@@ -442,7 +469,7 @@ internal class MainViewModel(
             val record = createPairingRecord(qr, deviceName)
 
             try {
-                withContext(Dispatchers.IO) { store.save(record) }
+                pairingStoreMutex.withLock { store.save(record) }
             } catch (_: IOException) {
                 _uiState.update {
                     it.copy(
@@ -464,6 +491,7 @@ internal class MainViewModel(
             cleanupController.setPairing(record)
 
             if (_uiState.value.localNetworkPermissionGranted) {
+                pairingRediscovery.onDiscovered(record, _uiState.value.discoveredPcs)
                 monitoringController.clearHistory()
                 telemetryController.start(record)
             }
@@ -517,6 +545,38 @@ internal class MainViewModel(
             permissions = credentials.permissions,
         )
     }
+
+    private suspend fun adoptRediscoveredEndpoint(
+        pairing: PairingRecord,
+        candidate: DiscoveredPc,
+    ): Boolean =
+        pairingStoreMutex.withLock {
+            val state = _uiState.value
+            val canAdopt =
+                state.pairing == pairing &&
+                    state.localNetworkPermissionGranted &&
+                    !state.pairingInProgress &&
+                    !state.unpairInProgress
+
+            if (!canAdopt) {
+                return@withLock false
+            }
+
+            val updated = pairing.copy(host = candidate.host, port = candidate.port)
+
+            try {
+                store.save(updated)
+            } catch (_: IOException) {
+                showMessage(appContext.uiText(R.string.pairing_endpoint_save_error))
+                return@withLock false
+            }
+
+            _uiState.update { it.copy(pairing = updated) }
+            filesController.setPairing(updated)
+            cleanupController.setPairing(updated)
+            telemetryController.start(updated)
+            true
+        }
 
     private fun showMessage(message: String) {
         _uiState.update { it.copy(message = message) }

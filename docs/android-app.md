@@ -12,7 +12,8 @@ implementadas y validadas manualmente el 22 de diciembre de 2026. Las transferen
 T26 están implementadas y validadas manualmente el 22 de diciembre de 2026. El resumen de salud y frescura
 de T27 está implementado y validado manualmente el 22 de diciembre de 2026. La tuerca de Ajustes de T28 está
 implementada y validada manualmente el 22 de diciembre de 2026. La accesibilidad y el modo inmersivo de T29
-están implementados y validados manualmente el 22 de diciembre de 2026. El explorador de archivos de T15 está implementado y validado manualmente en ese
+están implementados y validados manualmente el 22 de diciembre de 2026. El redescubrimiento del PC por mDNS de
+T30 está implementado y validado manualmente el 22 de diciembre de 2026. El explorador de archivos de T15 está implementado y validado manualmente en ese
 móvil; las mejoras de Transferencias de T23 están implementadas y validadas manualmente. La pantalla de
 Transferencia muestra un pop-up centrado, con el fondo oscurecido y desenfocado, mientras hay actividad. La
 pantalla de Limpieza de T17 está implementada y validada manualmente. Las 93 pruebas instrumentadas pasan en
@@ -33,7 +34,9 @@ para usarse principalmente en horizontal; en vertical las tarjetas se apilan y s
 - **Proyecto Android** con `minSdk` 26 (Android 8.0), `targetSdk` 37 y Kotlin/Compose.
 - **Descubrimiento mDNS** del servicio `_controlpc._tcp`, con el TXT `v=1` y `api=v1` y la dirección IPv4
   privada del PC. La lista se actualiza al desaparecer el servicio y marca `Tu PC` cuando el prefijo del
-  certificado coincide con el emparejamiento guardado.
+  certificado coincide con el emparejamiento guardado. También se usa para actualizar la dirección del
+  emparejamiento cuando el PC cambia de IP o vuelve a aparecer, solo después de verificar la huella fijada y el
+  token (T30).
 - **Escáner QR** con CameraX y ZXing. La cámara solo se abre al pedir el escaneo y se libera al cerrar o
   cancelar. No usa Google Play Services.
 - **Emparejamiento** contra `POST /api/v1/pairing/complete` con el cuerpo JSON `pairingId`, `pairingCode` y
@@ -465,9 +468,12 @@ están redactados.
 
 ## Conexión y reconexión
 
-La dirección y el puerto guardados son los del QR. La reconexión usa esa misma dirección; mDNS es informativo
-y no sustituye la identidad del certificado. Si cambia la IP del PC, hay que generar y escanear un QR nuevo
-en T08. Tampoco se ofrece de momento entrada manual de host y puerto.
+La dirección y el puerto guardados son los del QR. Desde T30, si el PC cambia de IP o vuelve a aparecer, la app
+lo localiza por mDNS y actualiza la dirección guardada solo si la conexión TLS con la huella fijada llega a
+`GET /api/v1/me` y el PC acepta el token. El descubrimiento se refresca al volver a primer plano y cuando la
+telemetría encadena su primer reintento de reconexión. mDNS no sustituye la identidad del certificado. Si el
+certificado o el token no son válidos, la dirección no se modifica. Tampoco se ofrece entrada manual de host y
+puerto.
 
 El `Hello` debe declarar protocolo `1` y API `v1`; si no, la conexión se detiene como incompatible. Un 401 se
 muestra como credencial no reconocida (el dispositivo pudo revocarse), un 403 como falta del permiso monitor y
@@ -483,6 +489,9 @@ un fallo de huella como certificado cambiado. La rotación del certificado exige
   la exención de batería al sistema; también recuerda activar el autoarranque del fabricante.
 - El servicio sondea `GET /api/v1/alerts/events` cada 15 segundos y reintenta cada 30 si falla la red. La
   consulta usa el token y el certificado fijado del emparejamiento.
+- El servicio carga la dirección del emparejamiento al iniciar su bucle y no hace su propio descubrimiento
+  mDNS. Si T30 actualiza la dirección mientras la app está en ejecución, el servicio que ya estuviera corriendo
+  no la recarga: hay que reiniciar la vigilancia para que use la nueva dirección.
 - En la primera activación se guarda el `latestEventId` como punto de partida sin notificar eventos
   anteriores. Después, cada evento `raised` fuera de horas de silencio crea o actualiza la notificación de
   su regla; cada `cleared` la cancela. Los `raised` en silencio no notifican y los `cleared` en silencio
@@ -525,8 +534,9 @@ explorador de archivos Android (API HTTP con `Range` y errores, cola persistente
 descargas —incluida la descarga simultánea de varios archivos—, navegación, borrado, borrado del historial y
   rediseño de Transferencias), el resumen real de CPU, RAM y almacenamiento, la salud del panel de T24 y la
   frescura de T27, la limpieza Android (cliente HTTP, validación de respuestas, selección, ejecución y
-  estados) y la política de visibilidad de las barras del sistema. En el PC de desarrollo pasan 217 pruebas en
-  44 suites.
+  estados), la política de visibilidad de las barras del sistema, la selección de candidatos de
+  redescubrimiento mDNS y la verificación de la dirección candidata. En el PC de desarrollo pasan 224 pruebas en
+  46 suites.
 
 En el repositorio hay 93 pruebas instrumentadas (16 suites):
 
@@ -597,6 +607,12 @@ Ajustes y el interruptor de barras. La validación manual en el móvil se comple
 usuario confirmó que el interruptor activa y desactiva las barras del sistema. TalkBack y la exploración táctil
 no se activaron en el móvil; esa condición se cubre con `SystemBarsPolicyTest` y los listeners de
 `AccessibilityManager`.
+
+T30 cubre con pruebas JVM la selección de candidatos de redescubrimiento (`PairingRediscoveryTest`) y la
+verificación de un endpoint candidato con el certificado fijado y el token (`HttpPairingEndpointVerifierTest`).
+La comprobación manual se hizo en Android 13 (API 33) con el APK final: se guardó temporalmente una IP
+incorrecta en el emparejamiento y la app recuperó la real por mDNS, verificó el certificado y el token y volvió a
+`En vivo` sin pedir QR. El usuario confirmó la tarea el 2026-12-22.
 
 ```powershell
 . .\scripts\use-toolchain.ps1

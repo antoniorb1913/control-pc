@@ -611,3 +611,33 @@
    `assembleDebugAndroidTest`; pasan 93 pruebas instrumentadas en 16 suites. El usuario confirmó la tarea el
    2026-12-22.
 5. **Fecha de creación:** 2026-12-22
+
+## T30 — Redescubrimiento del PC por mDNS · PR pendiente
+
+1. **Nombre:** Redescubrimiento del PC por mDNS
+2. **¿Qué hace y por qué?:** Cuando el PC cambia de IP o vuelve a aparecer, la app refresca el descubrimiento
+   mDNS y comprueba los servicios cuyo prefijo coincide con el certificado fijado. Antes de sustituir host y
+   puerto exige que la conexión TLS use la huella fijada y que `GET /api/v1/me` acepte el token del
+   emparejamiento; si falla, no cambia la dirección. Al adoptar un candidato persiste el emparejamiento,
+   actualiza los controladores de archivos y limpieza y reinicia la telemetría. El servicio de vigilancia de
+   alertas no ejecuta descubrimiento mDNS propio y debe reiniciarse para adoptar una dirección ya actualizada.
+   No añade permisos ni cambia la identidad.
+3. **Dónde verlo (archivo y líneas):**
+   - Candidatos y verificación:
+     `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/discovery/PairingRediscovery.kt`
+     (líneas 1–57), `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/pairing/PairingEndpointVerifier.kt`
+     (líneas 1–62) y `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/AppContract.kt`
+     (línea 9).
+   - Integración: `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/DiscoveryController.kt`
+     (líneas 33–36) y `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/MainViewModel.kt`
+     (líneas 75, 94–104, 179–184, 235–254 y 549–579).
+   - Pruebas: `src/android/app/src/test/java/io/github/antoniorb1913/controlpc/discovery/PairingRediscoveryTest.kt`
+     (líneas 1–125) y `src/android/app/src/test/java/io/github/antoniorb1913/controlpc/pairing/HttpPairingEndpointVerifierTest.kt`
+     (líneas 1–100).
+4. **Cómo comprobar que funciona:** En Android 13 (API 33), con el APK final, se guardó temporalmente una IP
+   incorrecta en el emparejamiento y se reinició la app: el descubrimiento mDNS encontró el PC real, la app
+   verificó el certificado y el token, actualizó host y puerto y volvió a `En vivo` sin pedir QR. Después se
+   restauró la copia original. El usuario confirmó la tarea el 2026-12-22. Pasan `ktlintCheck`, `detekt`,
+   `lintDebug`, `testDebugUnitTest` (224 pruebas JVM en 46 suites), `assembleDebug` y
+   `assembleDebugAndroidTest`; pasan 93 pruebas instrumentadas en 16 suites.
+5. **Fecha de creación:** 2026-12-22

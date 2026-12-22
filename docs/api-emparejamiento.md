@@ -247,6 +247,8 @@ Las sesiones de emparejamiento no se guardan en SQLite porque no deben sobrevivi
 - Dirección: la IPv4 de la interfaz privada seleccionada.
 - La publicación se filtra a esa interfaz y solo existe mientras la API está iniciada.
 - El descubrimiento no autentica al PC; la identidad se verifica con la huella del certificado del QR.
+- El cliente Android puede usar el anuncio para redescubrir un PC ya emparejado cuando cambia su dirección;
+  solo sustituye host y puerto después de verificar la huella fijada y el token contra `GET /api/v1/me`.
 
 El nombre de host no usa el nombre del equipo ni datos personales. El identificador visible deriva del certificado y no es un secreto. El agente de escritorio no consume su propio anuncio; el cliente Android es el primero que lo hace. mDNS no autentica al PC.
 

@@ -30,6 +30,11 @@ internal class DiscoveryController(
         newDiscovery.start()
     }
 
+    fun refresh() {
+        stop()
+        start()
+    }
+
     fun stop() {
         val current = discovery
         discovery = null

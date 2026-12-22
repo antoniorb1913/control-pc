@@ -6,6 +6,7 @@ object AppContract {
     const val QR_VERSION = "1"
     const val MDNS_SERVICE_TYPE = "_controlpc._tcp"
     const val PAIRING_COMPLETE_PATH = "/api/v1/pairing/complete"
+    const val ME_PATH = "/api/v1/me"
     const val TELEMETRY_PATH = "/api/v1/telemetry"
     const val HISTORY_PATH = "/api/v1/history"
     const val ALERT_EVENTS_PATH = "/api/v1/alerts/events"
