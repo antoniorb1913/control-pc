@@ -34,6 +34,7 @@ Listado ordenado de tareas del MVP. El flujo y los estados están definidos en `
 | T28 | Tuerca de Ajustes | Cambiar la tuerca del botón de Ajustes del panel por un icono blanco con menos dientes, sin cambiar el tamaño ni el resto de la interfaz. | `✅ confirmada` | `feat/T28-tuerca-ajustes` |
 | T29 | Accesibilidad y modo inmersivo | Mantener el modo inmersivo por defecto, permitir mostrar siempre las barras del sistema desde Ajustes, respetar TalkBack y la exploración táctil, ampliar el área táctil de los botones de solo icono y completar descripciones de accesibilidad. | `✅ confirmada` | `feat/T29-accesibilidad-inmersiva` |
 | T30 | Redescubrimiento del PC por mDNS | Si el PC cambia de IP o vuelve a aparecer, localizarlo por mDNS y actualizar host y puerto del emparejamiento tras verificar el certificado fijado y el token, sin volver a escanear el QR. | `✅ confirmada` | `feat/T30-redescubrimiento-mdns` |
+| T31 | Exportar e importar perfiles de monitorización | Exportar todos los perfiles a un JSON versionado e importarlos mediante el selector de archivos de Android, validando formato, versión y límites. La importación añade perfiles con identificadores nuevos y nombres únicos sin borrar los locales. | `✅ confirmada` | `feat/T31-exportar-importar-perfiles` |
 
 El rediseño de Android se ejecutó antes de retomar T10: primero T20 y después T21. Las tareas T14–T17 ya incorporan el nuevo diseño. T23 se añadió después de T22 y se implementó antes de retomar T16. El resto de la tabla conserva su orden.
 

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="monitoring_transfer_profiles">Transferir</string>
+    <string name="monitoring_transfer_title">Transferir perfiles</string>
+    <string name="monitoring_transfer_text">Exporta todos los perfiles a un archivo o importa perfiles de otro móvil. Los perfiles importados se añaden a los actuales sin borrar los locales.</string>
+    <string name="monitoring_export_profiles">Exportar perfiles</string>
+    <string name="monitoring_import_profiles">Importar perfiles</string>
+    <string name="monitoring_export_success">Perfiles exportados.</string>
+    <string name="monitoring_export_error">No se pudieron exportar los perfiles.</string>
+    <string name="monitoring_import_success">Perfiles importados: %1$d.</string>
+    <string name="monitoring_import_invalid">El archivo no contiene perfiles de MonitorPro válidos.</string>
+    <string name="monitoring_import_version">El archivo usa una versión de perfiles no compatible.</string>
+    <string name="monitoring_import_limit">No se pueden importar: se alcanzó el máximo de 16 perfiles.</string>
+    <string name="monitoring_import_error">No se pudieron importar los perfiles.</string>
+</resources>

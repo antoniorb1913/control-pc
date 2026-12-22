@@ -9,6 +9,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -491,6 +492,79 @@ class MonitoringControllerTest {
                     .getValue("cpu-temp")
                     .map { it.value },
             )
+        }
+
+    @Test
+    fun importsProfilesWithNewIdsAndUniqueNames() =
+        runTest {
+            val existing = MonitoringProfile(id = "profile-1", name = "General")
+            val imported =
+                listOf(
+                    MonitoringProfile(
+                        id = "imported-1",
+                        name = "General",
+                        charts = listOf(MonitoringChart(id = "chart-1", sensorId = "cpu-temp")),
+                    ),
+                    MonitoringProfile(id = "imported-2", name = "Juegos"),
+                )
+            val store =
+                FakeMonitoringStore(
+                    initial =
+                        MonitoringDocument(
+                            profiles = listOf(existing),
+                            selectedProfileId = existing.id,
+                        ),
+                )
+            val controller = controller(this, store)
+            controller.load()
+            advanceUntilIdle()
+
+            val result = controller.importProfiles(imported)
+            advanceUntilIdle()
+
+            assertTrue(result is MonitoringProfileImportResult.Imported)
+            assertEquals(2, (result as MonitoringProfileImportResult.Imported).count)
+            val state = controller.state.value
+            assertEquals(3, state.profiles.size)
+            assertEquals(existing, state.profiles.first())
+            assertEquals(listOf("id-1", "id-2"), state.profiles.drop(1).map { it.id })
+            assertEquals(listOf("General (2)", "Juegos"), state.profiles.drop(1).map { it.name })
+            assertEquals(imported.first().charts, state.profiles[1].charts)
+            assertEquals(existing.id, state.selectedProfileId)
+            assertEquals(state.profiles, store.saved?.profiles)
+        }
+
+    @Test
+    fun rejectsImportWhenTheProfileLimitWouldBeExceeded() =
+        runTest {
+            val profiles =
+                (1..MONITORING_MAX_PROFILES - 1).map { index ->
+                    MonitoringProfile(id = "profile-$index", name = "Perfil $index")
+                }
+            val store =
+                FakeMonitoringStore(
+                    initial =
+                        MonitoringDocument(
+                            profiles = profiles,
+                            selectedProfileId = profiles.first().id,
+                        ),
+                )
+            val controller = controller(this, store)
+            controller.load()
+            advanceUntilIdle()
+
+            val result =
+                controller.importProfiles(
+                    listOf(
+                        MonitoringProfile(id = "imported-1", name = "Uno"),
+                        MonitoringProfile(id = "imported-2", name = "Dos"),
+                    ),
+                )
+            advanceUntilIdle()
+
+            assertEquals(MonitoringProfileImportResult.LimitReached, result)
+            assertEquals(MONITORING_MAX_PROFILES - 1, controller.state.value.profiles.size)
+            assertNull(store.saved)
         }
 
     private fun controller(

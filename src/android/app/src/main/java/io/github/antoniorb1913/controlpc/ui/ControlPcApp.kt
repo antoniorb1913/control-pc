@@ -30,6 +30,8 @@ import io.github.antoniorb1913.controlpc.cleanup.CleanupAction
 import io.github.antoniorb1913.controlpc.cleanup.CleanupUiState
 import io.github.antoniorb1913.controlpc.files.FilesUiState
 import io.github.antoniorb1913.controlpc.files.TransfersAction
+import io.github.antoniorb1913.controlpc.monitoring.MONITORING_PROFILE_TRANSFER_FILE_NAME
+import io.github.antoniorb1913.controlpc.monitoring.MONITORING_PROFILE_TRANSFER_MIME_TYPE
 import io.github.antoniorb1913.controlpc.monitoring.MonitoringUiState
 import io.github.antoniorb1913.controlpc.network.LocalNetworkPermission
 import io.github.antoniorb1913.controlpc.network.NotificationAccess
@@ -299,6 +301,23 @@ private fun PairedMonitoringDestination(
     onBack: () -> Unit,
     onOpenHistory: () -> Unit,
 ) {
+    val exportProfiles =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.CreateDocument(MONITORING_PROFILE_TRANSFER_MIME_TYPE),
+        ) { uri ->
+            if (uri != null) {
+                viewModel.exportMonitoringProfiles(uri)
+            }
+        }
+    val importProfiles =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.OpenDocument(),
+        ) { uri ->
+            if (uri != null) {
+                viewModel.importMonitoringProfiles(uri)
+            }
+        }
+
     MonitoringScreen(
         state = state,
         monitoringState = monitoringState,
@@ -306,6 +325,14 @@ private fun PairedMonitoringDestination(
         onBack = onBack,
         onDismissMessage = viewModel::dismissMessage,
         onOpenHistory = onOpenHistory,
+        onExportProfiles = {
+            exportProfiles.launch(MONITORING_PROFILE_TRANSFER_FILE_NAME)
+        },
+        onImportProfiles = {
+            importProfiles.launch(
+                arrayOf(MONITORING_PROFILE_TRANSFER_MIME_TYPE, "text/plain"),
+            )
+        },
     )
 }
 
