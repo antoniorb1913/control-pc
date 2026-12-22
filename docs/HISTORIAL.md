@@ -642,7 +642,7 @@
    `assembleDebugAndroidTest`; pasan 93 pruebas instrumentadas en 16 suites.
 5. **Fecha de creación:** 2026-12-22
 
-## T31 — Exportar e importar perfiles de monitorización · PR pendiente
+## T31 — Exportar e importar perfiles de monitorización · PR #31
 
 1. **Nombre:** Exportar e importar perfiles de monitorización
 2. **¿Qué hace y por qué?:** Permite guardar todos los perfiles de Monitorización en un JSON versionado y
