@@ -482,7 +482,7 @@
    pruebas instrumentadas en 14 suites en Android 13 (API 33). El usuario confirmó la tarea el 2026-12-22.
 5. **Fecha de creación:** 2026-12-22
 
-## T26 — Transferencias en segundo plano · PR pendiente
+## T26 — Transferencias en segundo plano · PR #26
 
 1. **Nombre:** Transferencias en segundo plano
 2. **¿Qué hace y por qué?:** Mantiene el proceso vivo en primer plano mientras hay una subida o una descarga
