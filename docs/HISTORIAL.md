@@ -425,7 +425,7 @@
    desinstalación y reinstalación.
 5. **Fecha de creación:** 2026-12-22
 
-## T19 — Endurecimiento y release interna · PR pendiente
+## T19 — Endurecimiento y release interna · PR #24
 
 1. **Nombre:** Endurecimiento y release interna
 2. **¿Qué hace y por qué?:** Reúne la revisión final de seguridad y rendimiento, la documentación de
