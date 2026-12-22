@@ -26,6 +26,7 @@ internal data class TelemetrySnapshot(
     val sensorCount: Int? = null,
     val telemetryStatus: TelemetryServiceStatusUi? = null,
     val telemetryData: TelemetryData? = null,
+    val lastTelemetryReceivedAtElapsedMillis: Long? = null,
 )
 
 internal data class ControlPcUiState(
@@ -48,4 +49,5 @@ internal data class ControlPcUiState(
     val dashboardGroups: List<DashboardGroup> = emptyList(),
     val dashboardVolumes: List<DashboardVolume> = emptyList(),
     val telemetryData: TelemetryData? = null,
+    val lastTelemetryReceivedAtElapsedMillis: Long? = null,
 )

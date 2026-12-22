@@ -214,7 +214,7 @@ Estado de la revisión final:
 - Los avisos de terceros están en [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 - El instalador de T18 se validó manualmente en el PC real y se fusionó en `main` (PR #23). Los checks
   finales del 2026-12-22 se repitieron sobre el estado fusionado: formato, compilación sin avisos y 264
-pruebas .NET; `ktlint`, `detekt`, `lintDebug`, 208 pruebas JVM y generación de los APK de Android.
+pruebas .NET; `ktlint`, `detekt`, `lintDebug`, 213 pruebas JVM y generación de los APK de Android.
 - No se identificaron vulnerabilidades críticas ni altas en la revisión estática y de controles. No es una
   auditoría de seguridad externa.
 

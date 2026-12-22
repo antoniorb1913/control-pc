@@ -51,10 +51,11 @@ import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
 internal fun DashboardTopBar(
     state: ControlPcUiState,
     live: Boolean,
+    isFresh: Boolean,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val chip = dashboardConnectionChip(state, live)
+    val chip = dashboardConnectionChip(state, live, isFresh)
 
     BoxWithConstraints(
         modifier =
@@ -235,13 +236,19 @@ private fun DashboardSettingsButton(onClick: () -> Unit) {
 private fun dashboardConnectionChip(
     state: ControlPcUiState,
     live: Boolean,
+    isFresh: Boolean,
 ): DashboardConnectionChip {
     val label: String
     val dotColor: Color
     when {
-        live -> {
+        live && isFresh -> {
             label = stringResource(R.string.dashboard_status_live)
             dotColor = ControlPcColors.CleanupAccent
+        }
+
+        live -> {
+            label = stringResource(R.string.dashboard_status_no_data)
+            dotColor = ControlPcColors.Warning
         }
 
         state.connection is TelemetryConnectionState.Connected -> {

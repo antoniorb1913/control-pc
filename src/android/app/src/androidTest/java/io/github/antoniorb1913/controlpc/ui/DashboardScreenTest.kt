@@ -1,5 +1,6 @@
 package io.github.antoniorb1913.controlpc.ui
 
+import android.os.SystemClock
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -47,6 +48,7 @@ class DashboardScreenTest {
         composeTestRule.onNodeWithText("34%").assertIsDisplayed()
         composeTestRule.onNodeWithText("67%").assertIsDisplayed()
         composeTestRule.onNodeWithText("72%").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Datos de hace", substring = true).assertIsDisplayed()
     }
 
     @Test
@@ -107,6 +109,21 @@ class DashboardScreenTest {
     }
 
     @Test
+    fun reportsStaleDataWhenTelemetryStopsArriving() {
+        setDashboardContent(
+            state =
+                connectedState().copy(
+                    lastTelemetryReceivedAtElapsedMillis =
+                        SystemClock.elapsedRealtime() - STALE_TELEMETRY_MILLIS,
+                ),
+        )
+
+        composeTestRule.onNodeWithText("Datos atrasados").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Sin datos").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Última lectura hace", substring = true).assertIsDisplayed()
+    }
+
+    @Test
     fun showsNoLiveDataWhenConnectionIsReconnecting() {
         val state =
             connectedState().copy(
@@ -131,6 +148,7 @@ class DashboardScreenTest {
             loaded = true,
             connection = TelemetryConnectionState.Connected("Control PC"),
             sensorCount = 2,
+            lastTelemetryReceivedAtElapsedMillis = SystemClock.elapsedRealtime(),
             telemetryStatus =
                 TelemetryServiceStatusUi(
                     availability = TelemetryServiceAvailabilityUi.Available,
@@ -199,5 +217,9 @@ class DashboardScreenTest {
                 )
             }
         }
+    }
+
+    private companion object {
+        const val STALE_TELEMETRY_MILLIS = 10_000L
     }
 }

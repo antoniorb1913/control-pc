@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dashboard_summary_stale_title">Datos atrasados</string>
+    <string name="dashboard_summary_stale_subtitle">No llegan lecturas nuevas del PC</string>
+    <string name="dashboard_summary_freshness_fresh_format">Datos de hace %1$s</string>
+    <string name="dashboard_summary_freshness_stale_format">Última lectura hace %1$s</string>
+    <string name="dashboard_freshness_seconds">%1$d s</string>
+    <string name="dashboard_freshness_minutes">%1$d min</string>
+    <string name="dashboard_freshness_hours">%1$d h</string>
+    <plurals name="dashboard_freshness_days">
+        <item quantity="one">%1$d día</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+</resources>

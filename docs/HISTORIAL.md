@@ -516,3 +516,39 @@
    suites), `assembleDebug` y `assembleDebugAndroidTest`; pasan 89 pruebas instrumentadas en 15 suites. El
    usuario confirmó la tarea el 2026-12-22.
 5. **Fecha de creación:** 2026-12-22
+
+## T27 — Resumen de salud y frescura · PR pendiente
+
+1. **Nombre:** Resumen de salud y frescura
+2. **¿Qué hace y por qué?:** Registra la hora local de recepción de la última instantánea o delta de
+   telemetría y la convierte en una edad que se refresca cada segundo. El resumen de salud muestra esa
+   frescura y añade el estado `Stale` (`Datos atrasados`) cuando pasan más de cinco segundos sin muestras;
+   la cabecera pasa a `Sin datos` en ese caso. No cambia el protocolo ni añade permisos.
+3. **Dónde verlo (archivo y líneas):**
+   - Cálculo y estado: `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/dashboard/DashboardFreshness.kt`
+     (líneas 1–23), `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/dashboard/DashboardSummary.kt`
+     (líneas 11–40) y `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/ControlPcUiState.kt`
+     (líneas 24–30 y 47–53).
+   - Recepción: `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/TelemetryController.kt`
+     (líneas 105 y 118) y `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/MainViewModel.kt`
+     (línea 160).
+   - Interfaz: `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/DashboardScreen.kt`
+     (líneas 54–60, 131–144, 183–198 y 257–276),
+     `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/DashboardHeader.kt`
+     (líneas 51–58 y 236–252),
+     `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/DashboardSummaryCard.kt`
+     (líneas 46–109, 121 y 163),
+     `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/DashboardHealthBlock.kt`
+     (líneas 39–88, 93–153, 158–226 y 286–303) y
+     `src/android/app/src/main/res/values/strings_t27.xml` (líneas 1–14).
+   - Pruebas: `src/android/app/src/test/java/io/github/antoniorb1913/controlpc/dashboard/DashboardFreshnessTest.kt`
+     (líneas 1–53), `src/android/app/src/test/java/io/github/antoniorb1913/controlpc/dashboard/DashboardSummaryTest.kt`
+     (líneas 64–69) y `src/android/app/src/androidTest/java/io/github/antoniorb1913/controlpc/ui/DashboardScreenTest.kt`
+     (líneas 40–52, 111–124 y 146–152).
+4. **Cómo comprobar que funciona:** En Android 13 (API 33), con el APK final y el panel abierto, se comprobó
+   que aparece `Datos de hace 1 s` bajo el resumen de salud y el usuario confirmó el resultado. El paso a
+   `Datos atrasados` está cubierto por pruebas automáticas y no se forzó manualmente. Pasan `ktlintCheck`,
+   `detekt`, `lintDebug`, `testDebugUnitTest` (213 pruebas JVM en 43 suites), `assembleDebug` y
+   `assembleDebugAndroidTest`; pasan 90 pruebas instrumentadas en 15 suites. El usuario confirmó la tarea
+   el 2026-12-22.
+5. **Fecha de creación:** 2026-12-22

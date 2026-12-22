@@ -9,10 +9,11 @@ confirmado en ese móvil; desde T22 el botón `Historial` abre directamente el i
 implementado y confirmado manualmente. Las alertas locales de T13 están implementadas y validadas
 manualmente en ese móvil. La recuperación de la vigilancia tras reinicio y la guía de batería de T25 están
 implementadas y validadas manualmente el 22 de diciembre de 2026. Las transferencias en segundo plano de
-T26 están implementadas y validadas manualmente el 22 de diciembre de 2026. El explorador de archivos de T15 está implementado y validado manualmente en ese
+T26 están implementadas y validadas manualmente el 22 de diciembre de 2026. El resumen de salud y frescura
+de T27 está implementado y validado manualmente el 22 de diciembre de 2026. El explorador de archivos de T15 está implementado y validado manualmente en ese
 móvil; las mejoras de Transferencias de T23 están implementadas y validadas manualmente. La pantalla de
 Transferencia muestra un pop-up centrado, con el fondo oscurecido y desenfocado, mientras hay actividad. La
-pantalla de Limpieza de T17 está implementada y validada manualmente. Las 89 pruebas instrumentadas pasan en
+pantalla de Limpieza de T17 está implementada y validada manualmente. Las 90 pruebas instrumentadas pasan en
 un móvil Android 13 (API 33). La ruta del permiso de red local de Android 17 queda pendiente de probar en un
 dispositivo con esa versión. La FASE 2 de T24, que adapta visualmente los menús y submenús interiores, está
 implementada y validada manualmente el 22 de diciembre de 2026; el dibujo de los gráficos no cambia y su
@@ -91,7 +92,7 @@ mientras el usuario activa el `Modo vigilancia`. No hay push; la app consulta la
 alerta del PC. La app no se conecta a Internet: solo usa la dirección IPv4 privada del QR y mDNS. El tráfico
 en claro está desactivado.
 
-## Panel principal (T20 y T24)
+## Panel principal (T20, T24 y T27)
 
 T20 sustituyó el dashboard de tarjetas de grupo y disco de T09 y su pantalla `Personalizar` por una pantalla
 nueva, sin barra de pestañas. La navegación sigue siendo jerárquica: panel principal → sección o Ajustes →
@@ -127,9 +128,14 @@ las pantallas de destino.
 - Los iconos de CPU, RAM y almacenamiento siguen la geometría de la referencia: chip con patillas y núcleo,
   un módulo de memoria con dos ranuras, dos ventanas centrales y patillas, y tres discos verdes apilados, con los colores de acento
   de cada métrica.
-- La salud del resumen tiene cuatro estados: `Healthy` (`Todo en perfecto estado`), `HighLoad`
+- La salud del resumen tiene cinco estados: `Healthy` (`Todo en perfecto estado`), `HighLoad`
   (`Carga elevada`) si alguna de las tres métricas llega al 90 %, `Partial` (`Datos parciales`) si falta
-  alguna y `NoData` (`Sin datos en vivo`) sin conexión.
+  alguna, `Stale` (`Datos atrasados`) si no llegan muestras nuevas y `NoData` (`Sin datos en vivo`) sin
+  conexión.
+- T27 añade la frescura: la hora de la última instantánea o delta de telemetría se registra al recibirla y
+  cada segundo se recalcula la edad. El resumen muestra `Datos de hace …` o `Última lectura hace …`; hasta
+  cinco segundos se considera fresca y por encima de cinco, atrasada. Con la telemetría atrasada, el
+  indicador de la cabecera pasa de `En vivo` a `Sin datos`. No cambia el protocolo ni añade permisos.
 - Las tarjetas de **Monitorización**, **Transferencia** y **Limpieza** son estáticas y más altas. Cada una
   muestra un icono 3D, título, subtítulo y flecha, y toda su superficie abre la sección correspondiente. No
   muestran temperaturas, estado de transferencias ni tamaño de limpieza en portada; esa información sigue en
@@ -507,11 +513,11 @@ notificador de transferencias en segundo plano y la
 política de reinicio de la vigilancia tras arranque o actualización, y el
 explorador de archivos Android (API HTTP con `Range` y errores, cola persistente, reanudación, conflictos,
 descargas —incluida la descarga simultánea de varios archivos—, navegación, borrado, borrado del historial y
-rediseño de Transferencias), el resumen real de CPU, RAM y almacenamiento y la salud del panel de T24, y la
-limpieza Android (cliente HTTP, validación de respuestas, selección, ejecución y estados). En el PC de
-desarrollo pasan 208 pruebas en 42 suites.
+rediseño de Transferencias), el resumen real de CPU, RAM y almacenamiento, la salud del panel de T24 y la
+frescura de T27, y la limpieza Android (cliente HTTP, validación de respuestas, selección, ejecución y
+estados). En el PC de desarrollo pasan 213 pruebas en 43 suites.
 
-En el repositorio hay 89 pruebas instrumentadas (15 suites):
+En el repositorio hay 90 pruebas instrumentadas (15 suites):
 
 - `AndroidPairingStoreTest` (4 pruebas): guardado, lectura, cifrado en reposo, borrado y detección de
   corrupción con Android Keystore. Usan preferencias y una clave de prueba propias, no tocan el emparejamiento
@@ -519,8 +525,9 @@ En el repositorio hay 89 pruebas instrumentadas (15 suites):
 - `ControlPcHomeTest` (2): tarjeta de emparejamiento y tarjeta de conexión con recuento de sensores.
 - `MainActivityTest` (1): arranque de la actividad y nombre visible de la app, aceptando la marca MonitorPro
   de la cabecera o el nombre MonitorPro de la pantalla de emparejamiento.
-- `DashboardScreenTest` (7): cabecera y secciones, resumen real, apertura de Ajustes y de las tres tarjetas,
-  estado de carga alta, datos parciales, reconexión y ausencia de la barra `Actualizar`.
+- `DashboardScreenTest` (8): cabecera y secciones, resumen real, apertura de Ajustes y de las tres tarjetas,
+  estado de carga alta, datos parciales, datos atrasados con su línea de frescura, reconexión y ausencia de
+  la barra `Actualizar`.
 - `CleanupScreenTest` (10): resumen y categorías, selección, confirmación, estados de carga, vacío, permiso,
   red y error, ejecución bloqueante, resultado y confirmación caducada.
 - `SettingsScreenTest` (7): PC vinculado, apertura de conexión, ajustes de Android, vuelta atrás y la
@@ -559,7 +566,7 @@ En el repositorio hay 89 pruebas instrumentadas (15 suites):
 - `TransferNotificationsTest` (4): canal de transferencias, notificación de subida con progreso y cola,
   descarga con progreso indeterminado y estado de cancelación.
 
-Las 89 pruebas instrumentadas pasaron en un móvil Android 13 (API 33) por ADB inalámbrico. Para conservar
+Las 90 pruebas instrumentadas pasaron en un móvil Android 13 (API 33) por ADB inalámbrico. Para conservar
 los datos del emparejamiento, se instala con `install -r` y se lanza la instrumentación directamente. No se
 usa `connectedDebugAndroidTest` de Gradle si hay datos que conservar: al terminar desinstala la app y borra
 sus preferencias locales, incluido el emparejamiento.
@@ -567,6 +574,10 @@ sus preferencias locales, incluido el emparejamiento.
 T26 cubre con pruebas automáticas el mapeo de la transferencia activa, el ciclo de arranque y parada del
 notificador y la construcción de las notificaciones. La transferencia real en segundo plano y la cancelación
 desde la notificación se comprobaron a mano en el móvil el 22 de diciembre de 2026.
+
+T27 cubre con pruebas JVM el cálculo del umbral de frescura y el estado `Stale`, y con `DashboardScreenTest`
+la línea de frescura y el paso a datos atrasados. La validación manual en el móvil se completó el 22 de
+diciembre de 2026: se comprobó que el panel muestra `Datos de hace 1 s` con telemetría en vivo.
 
 ```powershell
 . .\scripts\use-toolchain.ps1
