@@ -1,6 +1,7 @@
 # Entorno de desarrollo
 
-Estado del PC actualizado tras validar T17 y T16, el **21 de diciembre de 2026**.
+Estado del PC actualizado tras implementar T18 y T24, el **21 de diciembre de 2026**. T24 se validó
+manualmente el **22 de diciembre de 2026**; la validación manual del instalador (T18) queda pendiente.
 
 ## Herramientas instaladas
 
@@ -13,9 +14,9 @@ Estado del PC actualizado tras validar T17 y T16, el **21 de diciembre de 2026**
 | Android SDK | Command-line tools 24.0; platform-tools 37.0.3; plataforma Android 37.2; build-tools 36.0.0 | `%LOCALAPPDATA%\Android\Sdk`; licencias aceptadas; `ANDROID_HOME` y `ANDROID_SDK_ROOT` definidos |
 | Android Studio | No instalado | Opcional: el proyecto se compila con Gradle desde PowerShell |
 | Gradle | 9.9.4 mediante wrapper | Distribución verificada con SHA-256 en `gradle-wrapper.properties` |
-| Móviles Android de pruebas | Android 15 (API 35) y Android 13 (API 33) | Pruebas instrumentadas y validación manual de T08 y T09 en Android 15; 82 pruebas instrumentadas y validación manual de T20, T21, T11, T22, T13, T15, T23 y T17 en Android 13 por ADB inalámbrico; queda la prueba del permiso de Android 17 |
+| Móviles Android de pruebas | Android 15 (API 35) y Android 13 (API 33) | Pruebas instrumentadas y validación manual de T08 y T09 en Android 15; 83 pruebas instrumentadas y validación manual de T20, T21, T11, T22, T13, T15, T23, T17 y T24 en Android 13 por ADB inalámbrico; queda la prueba del permiso de Android 17 |
 | PawnIO | 2.2.0.0, en ejecución | Ya instalado por Remote System Monitor Server; LHM 0.9.6 lo usa para sensores de bajo nivel |
-| Inno Setup o WiX | Pendiente de decisión | Se decide en ADR dentro de T18 |
+| Inno Setup | 6.7.3 | Instalado en `%LOCALAPPDATA%\Programs\Inno Setup 6` para construir el instalador; decisión en ADR-0003 |
 
 ## Instalación local sin administrador
 
@@ -43,6 +44,7 @@ Motivo: Windows antepone las entradas de `PATH` de todo el sistema a las del usu
 | Android Gradle Plugin | 9.5.3 |
 | Kotlin / Compose Compiler Plugin | 2.5.0 |
 | Compose BOM | 2026.12.00 |
+| Instalador | Inno Setup 6.7.3 |
 | Android compileSdk / targetSdk / minSdk | 37.2 / 37 / 26 |
 | AndroidX Activity Compose | 1.13.1 |
 | AndroidX Core KTX / Lifecycle | 1.20.0 / 2.11.1 |
@@ -77,18 +79,25 @@ Comprobaciones del proyecto desde la raíz:
 dotnet format .\src\pc\ControlPc.sln --verify-no-changes
 dotnet build .\src\pc\ControlPc.sln -c Release -warnaserror
 dotnet test .\src\pc\ControlPc.sln -c Release --no-build
+.\installer\build.ps1
 
 Push-Location .\src\android
 .\gradlew.bat --no-daemon :app:ktlintCheck :app:detekt :app:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
 Pop-Location
 ```
 
-En el PC de desarrollo pasan 261 pruebas .NET y 198 pruebas JVM de Android. Las 82 pruebas instrumentadas
+En el PC de desarrollo pasan 264 pruebas .NET y 196 pruebas JVM de Android. Las 83 pruebas instrumentadas
 actuales pasaron en un móvil Android 13 (API 33) por ADB inalámbrico; el panel de T20 y la monitorización de
 T21, el historial de T11, el informe de T22, las alertas locales de T13 y T15 se validaron manualmente en ese
 móvil. T23 está implementado y validado manualmente. T16 está implementado y validado manualmente. T17 está
-implementada y validada manualmente. La CI ejecuta comprobaciones equivalentes en Windows y Ubuntu y compila
-el APK de pruebas.
+implementada y validada manualmente. T18 está implementado y pendiente de validación manual. T24 está
+implementado y validado manualmente el 22 de diciembre de 2026. La CI ejecuta comprobaciones equivalentes en Windows y Ubuntu
+y compila el APK de pruebas.
+
+No se debe usar `connectedDebugAndroidTest` de Gradle sobre un móvil con datos que se quieran conservar: al
+terminar desinstala la app y borra sus preferencias locales, incluido el emparejamiento. Para ejecutar las
+pruebas en el móvil, instala los APK con `adb install -r` y lanza `adb shell am instrument` directamente,
+como se indica en [android-app.md](android-app.md).
 
 ## Instalación realizada
 
@@ -96,9 +105,10 @@ el APK de pruebas.
 - **JDK:** descargado el ZIP oficial de Eclipse Temurin 21 para Windows y extraído en `%LOCALAPPDATA%\Programs\Eclipse Adoptium`.
 - **Android SDK:** descargadas las command-line tools oficiales (compilación 15859902) en `%LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest`; se aceptaron las licencias y se instalaron `platform-tools`, `platforms;android-37.2` y `build-tools;36.0.0`.
 - **Gradle:** se generó el wrapper 9.9.4 y se fijó el SHA-256 de la distribución.
-- **Ayudante de limpieza:** se compila como proyecto `CleanupHelper`, pero T16 no lo instala como servicio. Para
-  probar los temporales de Windows se inicia a mano con permisos de administrador; T18 deberá instalarlo y
-  arrancarlo.
+- **Inno Setup:** se instaló Inno Setup 6.7.3 en el perfil de usuario con `winget` para construir el
+  instalador Windows.
+- **Ayudante de limpieza:** T16 lo dejó como aplicación de consola que se iniciaba a mano. T18 lo convierte en
+  servicio `ControlPcCleanupHelper` y el instalador lo crea, arranca y retira.
 
 Los enlaces oficiales de descarga son [descargas de .NET](https://dotnet.microsoft.com/download), [Eclipse Temurin](https://adoptium.net/) y [Android Studio / command-line tools](https://developer.android.com/studio).
 
@@ -121,7 +131,7 @@ Al arrancar crea su base SQLite y su certificado local, y solo abre la API HTTPS
 
 En T06 la ventana del agente ya tiene las pestañas de estado, emparejamiento con QR, dispositivos y red. El icono de la bandeja usa `NotifyIcon` de WinForms; cerrar la ventana la oculta sin detener la API y salir desde la bandeja o desde el pie de la ventana detiene el agente. El runtime vigila la red cada cinco segundos y se falla cerrado si no puede comprobarla. La interfaz se describe en [app-escritorio.md](app-escritorio.md).
 
-En T07 el agente añade el contrato Protobuf y el WebSocket de telemetría en `/api/v1/telemetry`. El hub lee el catálogo y las lecturas del servicio de sensores a 1 Hz; desde T10 el sondeo arranca al iniciar el agente para alimentar el historial aunque no haya clientes WebSocket, añade los volúmenes lógicos de Windows con la temperatura de su disco y envía instantáneas y deltas. Las conexiones exigen el permiso `monitor` y se cierran si se revoca el dispositivo. En T10 el agente guarda agregados por minuto en SQLite, aplica una retención configurable desde `appsettings.json` y expone `GET /api/v1/history`; el detalle está en [historial-pc.md](historial-pc.md). En T12 el agente evalúa reglas de alerta sobre las mismas muestras, guarda los eventos en SQLite y los expone en `GET /api/v1/alerts/events`; reglas, semántica y límites están en [alertas-pc.md](alertas-pc.md). En T14 añade la pestaña Archivos y la API de archivos con raíces autorizadas, listado, descarga con `Range`, subida reanudable con SHA-256, borrado a papelera e historial por dispositivo; el contrato está en [archivos-pc.md](archivos-pc.md). Las pruebas del PC pasan a 243 (170 de `DesktopAgent.Tests`), incluidas las de historial, alertas, archivos, telemetría, vigilancia de red, regeneración de certificado y geometría del QR. El `.exe` directo necesita el runtime .NET 10 en una ubicación que Windows encuentre; en desarrollo se usa `dotnet run` con la toolchain local y T18 deberá resolver la instalación del runtime.
+En T07 el agente añade el contrato Protobuf y el WebSocket de telemetría en `/api/v1/telemetry`. El hub lee el catálogo y las lecturas del servicio de sensores a 1 Hz; desde T10 el sondeo arranca al iniciar el agente para alimentar el historial aunque no haya clientes WebSocket, añade los volúmenes lógicos de Windows con la temperatura de su disco y envía instantáneas y deltas. Las conexiones exigen el permiso `monitor` y se cierran si se revoca el dispositivo. En T10 el agente guarda agregados por minuto en SQLite, aplica una retención configurable desde `appsettings.json` y expone `GET /api/v1/history`; el detalle está en [historial-pc.md](historial-pc.md). En T12 el agente evalúa reglas de alerta sobre las mismas muestras, guarda los eventos en SQLite y los expone en `GET /api/v1/alerts/events`; reglas, semántica y límites están en [alertas-pc.md](alertas-pc.md). En T14 añade la pestaña Archivos y la API de archivos con raíces autorizadas, listado, descarga con `Range`, subida reanudable con SHA-256, borrado a papelera e historial por dispositivo; el contrato está en [archivos-pc.md](archivos-pc.md). Las pruebas del PC pasan a 264 (50 de `SensorService`, 12 de `SensorProbe`, 12 de `Core` y 190 de `DesktopAgent`), incluidas las de historial, alertas, archivos, telemetría, vigilancia de red, regeneración de certificado, geometría del QR, el nombre del servicio del ayudante y la instancia única del agente. El `.exe` directo de desarrollo necesita el runtime .NET 10 en una ubicación que Windows encuentre; el instalador de T18 publica el agente y los dos servicios como self-contained y no depende del runtime local.
 
 ## App Android
 
@@ -133,16 +143,19 @@ con vuelta atrás; la pantalla de conexión pasa a Ajustes. En T21 Monitorizaci�
 sensores con el grupo de Unidades, gráficos, cambio de sensor de un gráfico existente, color con degradado,
 título personalizado, rangos, unidad automática, historial de 60 segundos y una vista de solo gráficos a
 pantalla completa sobre fondo negro con disposición libre editable dentro. La gestión permite crear, renombrar
-y eliminar perfiles, quitar gráficos desde la lista y muestra la lista de gráficos de cada uno. La tarjeta de
-Monitorización del panel muestra las temperaturas de CPU y GPU y las otras dos secciones están pendientes de
-sus tareas. En T11 se añadió el historial del PC en la gestión de Monitorización, con los gráficos del perfil,
+y eliminar perfiles, quitar gráficos desde la lista y muestra la lista de gráficos de cada uno. En T20 la
+tarjeta de Monitorización mostraba las temperaturas de CPU y GPU y las otras dos secciones se completaron en
+T15 y T17; T24 sustituyó las tres tarjetas por tarjetas estáticas con iconos 3D. En T11 se añadió el
+historial del PC en la gestión de Monitorización, con los gráficos del perfil,
 rangos de 1 h, 6 h, 24 h y 7 días, caché Room y estados de carga, error y datos guardados. En T22, el botón
 Historial abre directamente un informe de historial en PDF con selección manual de sensores, presets o fechas
 personalizadas, resolución automática, guardado en Descargas y sin gráficos; la pantalla de gráficos de T11 ya
 no está accesible y el botón Historial se muestra también con perfiles vacíos. En T13 la app añade
 `Ajustes` → `Alertas locales`, con un `Modo vigilancia` que usa un servicio en primer plano para consultar los
 eventos del PC y mostrar notificaciones locales; el detalle está en [alertas-android.md](alertas-android.md).
-El detalle general está en [android-app.md](android-app.md).
+En T24 se renueva la composición visual del panel con la marca MonitorPro, un resumen real de CPU, RAM y
+almacenamiento, tres tarjetas estáticas con iconos 3D y sin barra de actualización; el detalle está en
+[android-app.md](android-app.md) y los iconos en [iconos/](iconos/README.md).
 
 La app declara `CAMERA`, `ACCESS_LOCAL_NETWORK`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE` y
 `FOREGROUND_SERVICE_SPECIAL_USE`; el permiso de red local se solicita en tiempo de ejecución en Android 17 y
@@ -156,16 +169,17 @@ Pop-Location
 
 El archivo queda en `src/android/app/build/outputs/apk/debug/app-debug.apk`. La dirección y el puerto del PC
 se guardan del QR; la app no los sustituye automáticamente con mDNS si cambia la IP. La validación manual de
-T08 y T09 se completó en un móvil real (Android 15); las 82 pruebas instrumentadas pasaron en Android 13, el
+T08 y T09 se completó en un móvil real (Android 15); las 83 pruebas instrumentadas pasaron en Android 13, el
 panel de T20 y la monitorización de T21, y el historial de T11 se validaron manualmente en ese móvil; el
 informe de T22 y las alertas locales de T13 también se validaron manualmente en ese móvil; T15 y T23 están
 implementados y validados manualmente. El motor de limpieza del PC (T16) está implementado y validado
 manualmente; la limpieza Android (T17) está implementada y validada manualmente, y la prueba del permiso de
-red local de Android 17 sigue pendiente.
+red local de Android 17 sigue pendiente. El instalador de Windows (T18) está implementado y pendiente de
+validación manual. El rediseño del panel Android (T24) está implementado y validado manualmente el 22 de diciembre de 2026.
 
 ## Notas
 
 - No se instaló Android Studio; el proyecto compila con Gradle desde PowerShell. Android Studio puede instalarse más adelante si se necesita depurar o usar el emulador.
-- PawnIO 2.2.0.0 ya estaba instalado por Remote System Monitor Server; la sonda de T03 lo usó sin instalar ni modificar drivers. El instalador de T18 deberá incluir o verificar PawnIO para no depender de RSM.
-- El runtime .NET 10 está instalado solo en el perfil del usuario. La prueba temporal del servicio como LocalSystem se hizo con una publicación self-contained; T18 deberá decidir entre instalar el runtime para todos los usuarios o publicar el servicio self-contained.
+- PawnIO 2.2.0.0 ya estaba instalado por Remote System Monitor Server; la sonda de T03 lo usó sin instalar ni modificar drivers. El instalador de T18 comprueba que existe el servicio `PawnIO` y avisa si falta; no incluye el driver.
+- El runtime .NET 10 está instalado solo en el perfil del usuario. T18 publica el agente y los dos servicios como self-contained para win-x64, de modo que el equipo instalado no depende del runtime del perfil de desarrollo.
 - Para el MVP no es obligatorio usar un emulador de Android; las pruebas se harán en el móvil físico.

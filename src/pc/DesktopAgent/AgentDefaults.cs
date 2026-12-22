@@ -16,6 +16,7 @@ internal static class AgentDefaults
     public const string QrPayloadVersion = "1";
     public const int TelemetrySampleIntervalMilliseconds = 1000;
     public const string TelemetryProtocolVersion = "1";
+    public const string SingleInstanceMutexName = "ControlPc.DesktopAgent";
 
     public static string ApiBasePath => $"/api/{ProductInfo.ApiVersion}";
 

@@ -21,6 +21,7 @@ public partial class App : Application
     private MainViewModel? _viewModel;
     private MainWindow? _window;
     private TrayIconService? _tray;
+    private SingleInstanceGuard? _singleInstance;
     private bool _exitRequested;
 
     protected override async void OnStartup(StartupEventArgs e)
@@ -30,6 +31,20 @@ public partial class App : Application
 
         try
         {
+            var singleInstance = new SingleInstanceGuard(AgentDefaults.SingleInstanceMutexName);
+            if (!singleInstance.IsFirstInstance)
+            {
+                singleInstance.Dispose();
+                MessageBox.Show(
+                    "Control PC ya está abierto. Usa el icono de la bandeja del sistema para abrir la ventana.",
+                    ProductInfo.DisplayName,
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                Shutdown();
+                return;
+            }
+
+            _singleInstance = singleInstance;
             var historyOptions = HistoryConfiguration.Load(AppContext.BaseDirectory);
             var alertOptions = AlertConfiguration.Load(AppContext.BaseDirectory);
             var runtime =
@@ -157,6 +172,10 @@ public partial class App : Application
                     MessageBoxImage.Warning);
             }
         }
+
+        var singleInstance = _singleInstance;
+        _singleInstance = null;
+        singleInstance?.Dispose();
 
         base.OnExit(e);
     }

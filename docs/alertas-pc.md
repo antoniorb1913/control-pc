@@ -9,8 +9,10 @@ la pantalla de alertas del móvil.
 
 ## Configuración
 
-Las reglas se leen al arrancar el agente desde `appsettings.json`, en la carpeta del ejecutable. Un cambio en
-el archivo no se aplica hasta reiniciar el agente. Junto al bloque `History` actual:
+Las reglas se leen al arrancar el agente desde `appsettings.json`, en la carpeta del ejecutable. En una
+instalación de T18, el archivo está en `C:\Program Files\Control PC\Agent\appsettings.json` y editarlo requiere
+permisos de administrador. Un cambio en el archivo no se aplica hasta reiniciar el agente. Junto al bloque
+`History` actual:
 
 ```json
 {

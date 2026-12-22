@@ -38,8 +38,8 @@ La app puede leer archivos y borrarlos, aunque solo se use desde un móvil propi
 - La limpieza de temporales de Windows se delega en `ControlPc.CleanupHelper`, un proceso separado que requiere
   permisos de administrador, no abre puertos ni hace peticiones de red y solo acepta las operaciones fijas de
   vista previa y limpieza sobre `%SystemRoot%\Temp` a través de un named pipe local. El agente que atiende la
-  red sigue sin elevarse y la API no puede indicarle rutas ni comandos. El instalador de T18 deberá instalar y
-  arrancar el ayudante.
+  red sigue sin elevarse y la API no puede indicarle rutas ni comandos. El instalador de T18 lo instala y
+  arranca como servicio.
 - La limpieza es manual, con vista previa y confirmación explícita, y conserva las carpetas raíz. Los archivos
   bloqueados o sin permiso se omiten y se informan. T16 no implementa umbral de antigüedad ni limpieza
   programada; una tarea futura que los añada deberá actualizar esta decisión.
@@ -48,3 +48,19 @@ La app puede leer archivos y borrarlos, aunque solo se use desde un móvil propi
   enviaba los archivos de usuario a la papelera; el explorador de archivos sigue enviando a la papelera.
 - El resto de controles de la decisión original siguen vigentes: el agente de red no se eleva, las categorías
   son fijas, se bloquean los enlaces y rutas fuera de lo permitido y las operaciones quedan auditadas.
+
+## Actualización T18 — 2026-12-21
+
+- El instalador crea dos servicios de Windows con arranque automático y cuenta LocalSystem:
+  `ControlPcSensorService` y `ControlPcCleanupHelper`. El segundo no abre puertos ni hace peticiones de red y
+  solo acepta las operaciones fijas de vista previa y limpieza de `%SystemRoot%\Temp` por su named pipe local.
+  Esto sustituye la frase original «solo SensorService se eleva»: ahora hay dos procesos elevados permanentes
+  acotados.
+- El agente que atiende la API, Kestrel, mDNS, los archivos y la limpieza del usuario sigue ejecutándose con
+  permisos normales. No se le conceden privilegios ni puede indicar rutas o comandos al ayudante.
+- El instalador crea reglas de firewall de entrada limitadas al perfil privado y a `LocalSubnet`, ligadas al
+  ejecutable del agente: TCP 54444 para la API HTTPS y UDP 5353 para mDNS. El agente continúa fallando cerrado
+  si el firewall no está activo o la red no es privada o de dominio.
+- El acceso directo de inicio de sesión arranca el agente con el usuario normal. Un mutex impide dos
+  instancias y permite que el instalador compruebe que el agente está cerrado antes de actualizar o
+  desinstalar.

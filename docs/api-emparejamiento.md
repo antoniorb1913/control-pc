@@ -30,7 +30,7 @@ Si se cumple, Kestrel escucha solo en esa dirección, no en `0.0.0.0` ni en IPv6
 
 La vigilancia en caliente forma parte de T06. Si la red cambia, el agente detiene o reinicia la API y mDNS automáticamente, cancela la sesión de emparejamiento activa y actualiza el aviso visible. Si la sonda de red falla, se falla cerrado: la API y mDNS se detienen hasta que vuelva a responder.
 
-La regla de firewall que limite el acceso al perfil privado y a la subred local se crea en el instalador de T18. T05 comprueba que el firewall esté habilitado, pero no añade reglas ni pide administrador. Para que mDNS y la API funcionen desde el móvil, el instalador también deberá permitir el tráfico local necesario.
+La regla de firewall que limita el acceso al perfil privado y a la subred local la crea el instalador de T18, junto con la de mDNS. T05 comprueba que el firewall esté habilitado, pero no añade reglas. El instalador crea reglas de entrada para TCP 54444 y UDP 5353 limitadas a `LocalSubnet` y al ejecutable del agente, y las retira al desinstalar.
 
 ## Certificado TLS
 
@@ -262,9 +262,9 @@ El nombre de host no usa el nombre del equipo ni datos personales. El identifica
 6. Inicia un vigilante que vuelve a evaluar la red cada cinco segundos y arranca o detiene la API y mDNS cuando cambia.
 7. Expone `Network`, `ErrorMessage`, `MdnsWarning`, `Endpoint`, `IsApiRunning` y el evento de cambio de estado para la interfaz. Al detener el agente se libera el hub de telemetría y se vuelca el historial pendiente.
 
-Cerrar la ventana la oculta en la bandeja; la API y mDNS siguen activos. Salir desde la bandeja o desde el pie de la ventana detiene la API y mDNS, libera el runtime y termina el proceso. Minimizar la ventana cancela el emparejamiento activo. El agente no se inicia automáticamente con Windows ni se instala como servicio en T06; eso corresponde a T18.
+Cerrar la ventana la oculta en la bandeja; la API y mDNS siguen activos. Salir desde la bandeja o desde el pie de la ventana detiene la API y mDNS, libera el runtime y termina el proceso. Minimizar la ventana cancela el emparejamiento activo. Desde T18, el instalador crea un acceso directo en la carpeta de inicio común para que el agente se abra con la sesión; el agente no se instala como servicio y mantiene permisos normales.
 
-En el entorno de desarrollo, el agente se arranca con `dotnet run` usando la toolchain local. Ejecutar directamente el `.exe` generado exige que Windows encuentre el runtime .NET 10; T18 decidirá cómo instalarlo.
+En el entorno de desarrollo, el agente se arranca con `dotnet run` usando la toolchain local. El instalador de T18 publica el agente como self-contained para `win-x64`, de modo que la instalación no depende del runtime .NET 10 del perfil de desarrollo.
 
 ## Dependencias añadidas
 
@@ -327,7 +327,7 @@ Comprobación manual realizada durante T05 en el PC de desarrollo:
 - un cliente HTTPS con la huella fijada completó un emparejamiento y accedió a `/health`;
 - el agente se cerró limpiamente y liberó el puerto.
 
-También se comprobó en el entorno local que el `.exe` directo no encuentra el runtime .NET 10 si solo está instalado en el perfil del usuario; con `dotnet run` y la toolchain cargada sí arranca. T18 debe resolver la instalación del runtime.
+También se comprobó en el entorno local que el `.exe` directo no encuentra el runtime .NET 10 si solo está instalado en el perfil del usuario; con `dotnet run` y la toolchain cargada sí arranca. T18 resuelve la instalación publicando el agente y los dos servicios como self-contained.
 
 ## Tareas relacionadas
 
@@ -341,5 +341,5 @@ También se comprobó en el entorno local que el `.exe` directo no encuentra el 
   [archivos-pc.md](archivos-pc.md).
 - T16: motor de limpieza del PC con vista previa, confirmación, categorías fijas y ayudante elevado para
   Windows Temp. El contrato está en [limpieza-pc.md](limpieza-pc.md).
-- T18: instalador, regla de firewall limitada a perfil privado y subred local, y decisión sobre el runtime .NET.
+- T18: instalador, regla de firewall limitada a perfil privado y subred local y publicación self-contained; está en [instalador.md](instalador.md) y pendiente de validación manual.
 - T19: avisos de terceros, endurecimiento de límites y revisión final de seguridad.

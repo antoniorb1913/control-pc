@@ -17,6 +17,12 @@ public sealed class ProductInfoTests
     }
 
     [Fact]
+    public void CleanupHelperServiceNameIsExpected()
+    {
+        Assert.Equal("ControlPcCleanupHelper", ProductInfo.CleanupHelperServiceName);
+    }
+
+    [Fact]
     public void ApiVersionIsExpected()
     {
         Assert.Equal("v1", ProductInfo.ApiVersion);
