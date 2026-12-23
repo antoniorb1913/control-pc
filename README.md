@@ -96,8 +96,8 @@ Las versiones transitivas están fijadas en los `packages.lock.json` de cada pro
 `src/android/app/gradle.lockfile`; la CI restaura .NET con `--locked-mode`. Las versiones se actualizan de
 forma revisada, por lo que el lint de Android no trata «hay una versión más nueva disponible» como error.
 
-En el PC de desarrollo, la suite del PC suma 278 pruebas .NET (52 de SensorService, 12 de SensorProbe, 12 de Core
-y 202 de DesktopAgent; T34 añade 9 pruebas de inicio de la app, arranque de servicios, cierre con WebSocket y espera de disponibilidad del sensor; T35 añade 2 de `RelayCommand` y T37 añade 3 de comprobación de sesión de los pipes) y la suite de Android suma 233 pruebas JVM. Las 96 pruebas
+En el PC de desarrollo, la suite del PC suma 279 pruebas .NET (52 de SensorService, 13 de SensorProbe, 12 de Core
+y 202 de DesktopAgent; T34 añade 9 pruebas de inicio de la app, arranque de servicios, cierre con WebSocket y espera de disponibilidad del sensor; T35 añade 2 de `RelayCommand`, T37 añade 3 de comprobación de sesión de los pipes y T38 añade 1 de errores controlados de SensorProbe) y la suite de Android suma 233 pruebas JVM. Las 96 pruebas
 instrumentadas de Android pasaron en un móvil Android 13 (API 33) por ADB inalámbrico; las validaciones
 manuales de T20, T21 y T11 se completaron en ese móvil, y las de T22 y T13 también. T15 está implementado y
 validado manualmente; T23 está implementado y validado manualmente; T16 está implementado y validado

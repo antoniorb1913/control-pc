@@ -41,6 +41,7 @@ Listado ordenado de tareas del MVP. El flujo y los estados están definidos en `
 | T35 | Diseño del agente de escritorio | Aplicar al agente WPF la identidad visual de la app móvil con un acabado más suave y adaptado a escritorio en la ventana, la cabecera, la navegación y las seis pestañas, sin cambiar la estructura ni la lógica. | `✅ confirmada` | `feat/T35-diseno-escritorio` |
 | T36 | Barras de color en Monitorización | Corregir el selector de color de los gráficos para que los sliders de tono, saturación y brillo reflejen su valor al cambiar la barra, sin modificar la conversión HSV ni el resto del editor. | `✅ confirmada` | `fix/T36-barras-color-monitorizacion` |
 | T37 | Endurecimiento de los canales locales | Restringir los named pipes del servicio de sensores y del ayudante de limpieza para que solo atiendan clientes de la sesión interactiva activa, con pruebas y documentación actualizada, sin cambiar la API ni la interfaz. | `✅ confirmada` | `feat/T37-endurecimiento-ipc-local` |
+| T38 | Errores controlados en SensorProbe | Evitar que SensorProbe muestre un diálogo de error de Windows cuando no puede abrir el pipe del servicio o surge un fallo inesperado; presentar el error por consola y devolver un código controlado, sin cambiar los comandos normales. | `✅ confirmada` | `fix/T38-sensorprobe-errores` |
 
 El rediseño de Android se ejecutó antes de retomar T10: primero T20 y después T21. Las tareas T14–T17 ya incorporan el nuevo diseño. T23 se añadió después de T22 y se implementó antes de retomar T16. El resto de la tabla conserva su orden.
 

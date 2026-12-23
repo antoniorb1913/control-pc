@@ -128,8 +128,8 @@ T34 añade 9 pruebas: 3 del registro de inicio en
 `tests/pc/DesktopAgent.Tests/WindowsStartupRegistrationTests.cs`, con un almacén simulado; 2 del arranque de
 servicios en `AgentServiceBootstrapTests`, con un control simulado; 1 del cierre de la API con un WebSocket
 activo en `TelemetryWebSocketTests`; y 3 de la espera de disponibilidad del sensor en
-`SensorServiceReadinessTests`, con un servicio simulado. La suite del PC suma 278 pruebas; T37 añade 3 de la
-comprobación de sesión de los named pipes. El icono es visual y se valida a mano.
+`SensorServiceReadinessTests`, con un servicio simulado. La suite del PC suma 279 pruebas; T37 añade 3 de la
+comprobación de sesión de los named pipes y T38 añade 1 de errores controlados de `SensorProbe`. El icono es visual y se valida a mano.
 El instalador se construye con `installer\build.ps1`; la instalación y la desinstalación se comprueban a mano
 en el PC real con permisos de administrador.
 

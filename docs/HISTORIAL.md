@@ -911,3 +911,21 @@
 
    El usuario confirmó la tarea el 2026-12-23 con la validación automática. El entorno del agente no tenía permisos de administrador, así que la reinstalación real no se pudo ejecutar en esa validación. `dotnet format --verify-no-changes` y la compilación Release con avisos como errores pasan.
 5. **Fecha de creación:** 2026-12-23
+
+## T38 — Errores controlados en SensorProbe · PR pendiente
+
+1. **Nombre:** Errores controlados en SensorProbe
+2. **¿Qué hace y por qué?:** Evita que SensorProbe termine con una excepción no controlada y que Windows muestre un diálogo de error. Captura el acceso denegado al named pipe con un mensaje en español y añade una red de seguridad en `Main`: cualquier fallo inesperado se informa por consola y devuelve el código 6. No cambia los comandos `--json` ni `--pipe` ni el comportamiento normal de la sonda.
+3. **Dónde verlo (archivo y líneas):** `src/pc/SensorProbe/Program.cs` (líneas 20–43 y 92–97), `tests/pc/SensorProbe.Tests/SensorProbeTests.cs` (línea 108) y `docs/validacion-sensores.md` (líneas 124–130).
+4. **Cómo comprobar que funciona:**
+   1. Carga la toolchain y ejecuta:
+      ```powershell
+      dotnet format .\src\pc\ControlPc.sln --verify-no-changes --no-restore
+      dotnet build .\src\pc\ControlPc.sln -c Release --no-restore -warnaserror
+      dotnet test .\src\pc\ControlPc.sln -c Release --no-build --no-restore
+      ```
+      Deberías ver 279 pruebas .NET, con 234 correctas y los 45 fallos conocidos de certificado del entorno. `SensorProbeTests` pasa 13/13.
+   2. Reproduce el fallo original con una sesión sin permiso al named pipe ejecutando `dotnet run --project .\src\pc\SensorProbe\ControlPc.SensorProbe.csproj -c Release --no-build -- --pipe status`. Debe escribir «No se pudo acceder al canal local del servicio de sensores…», devolver 4 y no abrir un diálogo de error.
+
+   El usuario confirmó la tarea el 2026-12-23. `dotnet format --verify-no-changes` y la compilación Release con avisos como errores pasan. La reparación se comprobó reproduciendo el fallo original con el binario nuevo: salida por consola, código 4 y ninguna excepción sin controlar.
+5. **Fecha de creación:** 2026-12-23
