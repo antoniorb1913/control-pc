@@ -888,7 +888,7 @@
    El usuario confirmó la tarea el 2026-12-23. El formato y la compilación Release con avisos como errores pasan. La suite queda en 230 de 275 pruebas correctas: las 2 pruebas nuevas de `RelayCommand` pasan y los 45 fallos son los del entorno de pruebas al cargar el certificado (Acceso denegado), ya conocidos desde T34. La validación visual se realizó con las vistas y los estilos reales y datos de ejemplo; las pruebas de clics de WPF se validan a mano.
 5. **Fecha de creación:** 2026-12-23
 
-## T37 — Endurecimiento de los canales locales · PR pendiente
+## T37 — Endurecimiento de los canales locales · PR #37
 
 1. **Nombre:** Endurecimiento de los canales locales
 2. **¿Qué hace y por qué?:** Los named pipes del servicio de sensores y del ayudante de limpieza aceptaban conexiones de cualquier sesión interactiva local. Ahora, antes de leer la petición, cada servidor obtiene la sesión del cliente con `GetNamedPipeClientSessionId` y la compara con la sesión de consola activa (`WTSGetActiveConsoleSessionId`). Si no coinciden, cierra la conexión; el servicio de sensores registra además un aviso. La ACL local se mantiene. No cambia la API, ni la interfaz, ni el protocolo; el agente debe ejecutarse en la sesión de consola activa.
