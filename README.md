@@ -2,7 +2,7 @@
 
 Aplicación personal para monitorizar el hardware de un PC Windows y gestionar sus archivos y limpieza desde dos móviles Android (uno fijo en el escritorio y otro personal), conectados a la misma red local.
 
-> **Estado:** base técnica con la sonda, el servicio de sensores, la API local de emparejamiento, el agente de escritorio WPF (bandeja, emparejamiento por QR, dispositivos, revocación y red), la telemetría WebSocket con Protobuf y la base de la app Android (descubrimiento, QR, TLS fijado, credencial en Keystore y conexión) validada en un móvil real con Android 15. El panel principal Android se rediseñó en T20 y se ha renovado en T24; la monitorización con perfiles (T21) está implementada y validada manualmente en Android 13. El historial del PC (T10) está validado y la pantalla de historial Android (T11) fue implementada y validada manualmente en Android 13. Desde T22, el botón Historial abre directamente el informe de historial Android (T22), que está implementado y validado manualmente en ese móvil. El motor de alertas del PC (T12) está implementado y validado manualmente en el PC de desarrollo. Las alertas locales Android (T13) están implementadas y validadas manualmente. La API de archivos del PC (T14) está implementada y validada manualmente; el explorador de transferencias Android (T15) está implementado y validado manualmente; las mejoras de transferencias de T23 están implementadas y validadas manualmente; el motor de limpieza del PC (T16) está implementado y validado manualmente; la pantalla Android de limpieza (T17) está implementada y validada manualmente. El instalador Windows (T18) está implementado y validado manualmente. El rediseño visual del panel y de los interiores Android (T24) está implementado y validado manualmente. La ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa versión. La app Android se instala como **MonitorPro** y usa el logo del proyecto como icono; el agente de escritorio, el instalador y el paquete Android conservan la identidad técnica Control PC.
+> **Estado:** base técnica con la sonda, el servicio de sensores, la API local de emparejamiento, el agente de escritorio WPF (bandeja, emparejamiento por QR, dispositivos, revocación y red), la telemetría WebSocket con Protobuf y la base de la app Android (descubrimiento, QR, TLS fijado, credencial en Keystore y conexión) validada en un móvil real con Android 15. El panel principal Android se rediseñó en T20 y se ha renovado en T24; la monitorización con perfiles (T21) está implementada y validada manualmente en Android 13. El historial del PC (T10) está validado y la pantalla de historial Android (T11) fue implementada y validada manualmente en Android 13. Desde T22, el botón Historial abre directamente el informe de historial Android (T22), que está implementado y validado manualmente en ese móvil. El motor de alertas del PC (T12) está implementado y validado manualmente en el PC de desarrollo. Las alertas locales Android (T13) están implementadas y validadas manualmente. La API de archivos del PC (T14) está implementada y validada manualmente; el explorador de transferencias Android (T15) está implementado y validado manualmente; las mejoras de transferencias de T23 están implementadas y validadas manualmente; el motor de limpieza del PC (T16) está implementado y validado manualmente; la pantalla Android de limpieza (T17) está implementada y validada manualmente. El instalador Windows (T18) está implementado y validado manualmente. El rediseño visual del panel y de los interiores Android (T24) está implementado y validado manualmente. La ruta del permiso de red local de Android 17 queda pendiente de probar en un dispositivo con esa versión. La app Android se instala como **MonitorPro** y usa el logo del proyecto como icono; el agente de escritorio y su instalador usan el mismo logo y conservan la identidad técnica Control PC.
 
 ## Alcance del MVP
 
@@ -96,7 +96,8 @@ Las versiones transitivas están fijadas en los `packages.lock.json` de cada pro
 `src/android/app/gradle.lockfile`; la CI restaura .NET con `--locked-mode`. Las versiones se actualizan de
 forma revisada, por lo que el lint de Android no trata «hay una versión más nueva disponible» como error.
 
-En el PC de desarrollo pasan las 264 pruebas .NET y las 233 pruebas JVM de Android. Las 95 pruebas
+En el PC de desarrollo, la suite del PC suma 273 pruebas .NET (50 de SensorService, 12 de SensorProbe, 12 de Core
+y 199 de DesktopAgent; T34 añade 9 pruebas de inicio de la app, arranque de servicios, cierre con WebSocket y espera de disponibilidad del sensor) y la suite de Android suma 233 pruebas JVM. Las 95 pruebas
 instrumentadas de Android pasaron en un móvil Android 13 (API 33) por ADB inalámbrico; las validaciones
 manuales de T20, T21 y T11 se completaron en ese móvil, y las de T22 y T13 también. T15 está implementado y
 validado manualmente; T23 está implementado y validado manualmente; T16 está implementado y validado
@@ -107,6 +108,7 @@ T30 está implementado y validado manualmente.
 T31 está implementado y validado manualmente.
 T32 está implementado y validado manualmente.
 T33 está implementada y validada manualmente.
+T34 está implementada y pendiente de validación manual.
 La CI ejecuta las comprobaciones automáticas en cada push a `main` y en cada PR y compila el APK de pruebas.
 
 Para consultar el inventario real de sensores con la sonda de diagnóstico, abre una terminal de PowerShell como administrador (cobertura completa), carga la toolchain y ejecuta:
@@ -131,7 +133,9 @@ comprobar la red, además de autorizar carpetas para archivos; al cerrarla queda
 
 El instalador de Windows se construye con `.\installer\build.ps1` y deja
 `artifacts\installer\ControlPc-Setup-0.1.0.exe`. Instala el agente, el servicio de sensores, el ayudante de
-limpieza, el arranque del agente con la sesión y las reglas de firewall. El detalle está en
+limpieza y las reglas de firewall. El instalador concede al agente permiso para iniciar los dos servicios si están
+parados, de modo que abrir Control PC los levanta sin pedir administrador. No crea el arranque del agente con la
+sesión: desde T34 se activa o desactiva en la pestaña Estado de la app. El detalle está en
 [docs/instalador.md](docs/instalador.md).
 
 La app Android está en `src/android`. Se construye con `.\gradlew.bat :app:assembleDebug` y el APK

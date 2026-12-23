@@ -3,7 +3,7 @@
 Estado: interfaz WPF implementada en T06. El cliente Android que escanea el QR se implementó en T08 y se
 validó en un móvil real con Android 15.
 
-El agente de escritorio es la aplicación Windows que el usuario abre para ver el estado del PC, emparejar un móvil, gestionar los dispositivos autorizados, comprobar la red, autorizar carpetas para archivos y revisar la limpieza. Corre con permisos normales y la API solo escucha en una interfaz local privada. Desde T12 incluye el motor de alertas del PC; su configuración y su API están en [alertas-pc.md](alertas-pc.md). Desde T14 permite autorizar y retirar carpetas para la API de archivos; el contrato está en [archivos-pc.md](archivos-pc.md). Desde T16 incluye la pestaña Limpieza y el contrato de la limpieza está en [limpieza-pc.md](limpieza-pc.md). Desde T18 se instala con el instalador Windows, arranca con la sesión y solo permite una instancia; el detalle está en [instalador.md](instalador.md).
+El agente de escritorio es la aplicación Windows que el usuario abre para ver el estado del PC, emparejar un móvil, gestionar los dispositivos autorizados, comprobar la red, autorizar carpetas para archivos y revisar la limpieza. Corre con permisos normales y la API solo escucha en una interfaz local privada. Desde T12 incluye el motor de alertas del PC; su configuración y su API están en [alertas-pc.md](alertas-pc.md). Desde T14 permite autorizar y retirar carpetas para la API de archivos; el contrato está en [archivos-pc.md](archivos-pc.md). Desde T16 incluye la pestaña Limpieza y el contrato de la limpieza está en [limpieza-pc.md](limpieza-pc.md). Desde T18 se instala con el instalador Windows; desde T34 no se inicia con Windows por defecto, la pestaña Estado permite activar o desactivar Inicio con Windows y solo permite una instancia; el detalle está en [instalador.md](instalador.md).
 
 ## Arranque y bandeja
 
@@ -14,13 +14,16 @@ Se inicia con:
 dotnet run --project .\src\pc\DesktopAgent\ControlPc.DesktopAgent.csproj -c Release
 ```
 
-- En una instalación de T18, el acceso directo de la carpeta de inicio común abre el agente en cada inicio de sesión; también se puede abrir desde el menú Inicio.
+- En una instalación de T34 el agente no tiene acceso en la carpeta de inicio y no se abre con Windows por defecto. Se abre desde el menú Inicio o ejecutando `ControlPc.DesktopAgent.exe`.
+- En Estado → Inicio con Windows se activa o desactiva que se abra al iniciar sesión. La elección se guarda por usuario en `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, valor `Control PC`, con la ruta del ejecutable actual entre comillas. El instalador retira el acceso de inicio común de T18 y el desinstalador borra ese valor.
+- Al abrir el ejecutable manualmente, la ventana principal se muestra y se activa en primer plano. El agente es una aplicación WinExe (sin consola) y no abre terminales; los servicios de sensores y limpieza se ejecutan sin ventana y siguen iniciándose con Windows. Si están parados, el agente los inicia al abrirse sin elevarse; el instalador le concede solo el permiso de inicio de esos dos servicios, no el de detenerlos ni reconfigurarlos. Tras iniciar los servicios, espera hasta tres segundos a que el sensor responda por su canal antes de terminar la carga, para que la tarjeta de Estado no muestre un error falso por adelantarse al arranque del pipe.
 - El agente usa un mutex de instancia única. Si ya está abierto, el segundo proceso muestra un aviso y se cierra.
-- Cerrar la ventana con la X la oculta en la bandeja del sistema; no detiene la API, el anuncio mDNS ni el vigilante de red.
+- Cerrar la ventana con la X la oculta en la bandeja del sistema sin mostrar notificaciones ni sonido; no detiene la API, el anuncio mDNS ni el vigilante de red.
 - El menú de la bandeja ofrece abrir la ventana, ir a Estado, ir a Emparejar y Salir.
-- El botón Salir del pie de la ventana y la opción Salir de la bandeja detienen el runtime, cierran la API y liberan el certificado y la base antes de terminar el proceso.
+- La opción Salir de la bandeja detiene el runtime, cierra la API y libera el certificado y la base antes de terminar el proceso. Al salir se cierran primero las conexiones WebSocket activas y el apagado de la API tiene un límite de dos segundos, para no dejar la app esperando a los móviles conectados. La ventana no tiene botón Salir; cerrar con la X solo la oculta.
 - Minimizar la ventana también cancela el emparejamiento activo, pero no la oculta ni detiene la API.
-- El icono de la bandeja usa `NotifyIcon` de WinForms, incluido en el runtime de Windows Desktop.
+- El ejecutable, la ventana y el icono de la bandeja usan el logo del proyecto (la M azul, cian y magenta) desde `src/pc/DesktopAgent/Assets/ControlPc.ico`; la bandeja usa `NotifyIcon` de WinForms, incluido en el runtime de Windows Desktop.
+- En Windows 11, si el icono nuevo queda en la zona oculta de la bandeja, se fija desde Configuración → Personalización → Barra de tareas → Otros iconos de la bandeja del sistema. La app no cambia esa preferencia del sistema.
 
 ## Pestañas
 
@@ -31,6 +34,7 @@ dotnet run --project .\src\pc\DesktopAgent\ControlPc.DesktopAgent.csproj -c Rele
 - Muestra el nombre del servicio, la fuente, el número de sensores, el intervalo de muestreo, la ejecución como administrador, PawnIO, la última lectura correcta y el último error si existe.
 - Avisa cuando falta el servicio, cuando no se ejecuta como administrador o cuando PawnIO no está instalado.
 - El botón Actualizar repite la consulta cuando el usuario lo decide.
+- Desde T34 incluye la tarjeta Inicio con Windows. La casilla se carga del registro del usuario, viene desactivada por defecto y, al cambiarla, escribe o borra el valor; si falla, se revierte y se muestra un aviso en español. Esta opción solo controla la ventana del agente: los servicios de sensores y limpieza siguen siendo automáticos y, si están parados, el agente los inicia al abrirse.
 
 ### Emparejar
 
@@ -91,10 +95,13 @@ El runtime evalúa la red y el firewall al arrancar y cada cinco segundos mientr
 - `src/pc/DesktopAgent/Cleanup`: categorías fijas, vista previa, confirmación, limpieza de Descargas y temporales del usuario, papelera y cliente del ayudante de Windows Temp.
 - `src/pc/CleanupHelper`: servicio de Windows elevado y sin red que instala T18; solo limpia `%SystemRoot%\Temp` a través de un named pipe local.
 - `src/pc/DesktopAgent/App.xaml` y `App.xaml.cs`: recursos visuales, instancia única, arranque, bandeja y cierre ordenado.
+- `src/pc/DesktopAgent/Assets/ControlPc.ico`: icono multirresolución (16–256 px) del ejecutable, la ventana y la bandeja.
+- `src/pc/DesktopAgent/Startup`: registro por usuario del inicio con Windows y almacén abstracto para probarlo sin tocar HKCU.
+- `src/pc/DesktopAgent/Services`: arranque de los servicios de sensores y limpieza al abrir el agente, con una interfaz de control simulable en las pruebas.
 - `src/pc/DesktopAgent/MainWindow.xaml` y `MainWindow.xaml.cs`: ventana principal, pestañas y comportamiento de ocultar/minimizar.
 - `src/pc/DesktopAgent/Ui/ViewModels`: estado de cada pestaña, comandos y refresco.
 - `src/pc/DesktopAgent/Ui/Views`: interfaz XAML de Estado, Emparejar, Dispositivos, Red, Archivos y Limpieza.
-- `src/pc/DesktopAgent/Ui/Services`: QR vectorial, estado del servicio de sensores, selector de carpetas, diálogos y bandeja.
+- `src/pc/DesktopAgent/Ui/Services`: QR vectorial, estado y espera de disponibilidad del servicio de sensores, selector de carpetas, diálogos y bandeja.
 - `src/pc/DesktopAgent/Alerts`: configuración, motor y consulta de eventos de alerta.
 
 La interfaz WPF no tiene pruebas automatizadas de clics. Las pruebas unitarias cubren el runtime (incluida la vigilancia de red y el cambio de certificado), la generación de la geometría del QR y la API de archivos; las pestañas se comprueban a mano. El emparejamiento completo con la app Android de T08 se validó en un móvil real. La pestaña Archivos y la papelera real de T14 se validaron manualmente.
@@ -109,10 +116,17 @@ dotnet build .\src\pc\ControlPc.sln -c Release --no-restore -warnaserror
 dotnet test .\src\pc\ControlPc.sln -c Release --no-build --no-restore
 ```
 
-Tras T18, las pruebas del PC pasan a 264: 50 de SensorService, 12 de SensorProbe, 12 de Core y 190 de
-DesktopAgent. La pestaña Limpieza y el ayudante elevado se validaron a mano el 2026-12-21; las pruebas de T18
-cubren el nombre del servicio del ayudante y el mutex de instancia única. La instalación y desinstalación del
-agente se comprueban a mano con administrador.
+Tras T18, las pruebas del PC pasaron a 264: 50 de SensorService, 12 de SensorProbe, 12 de Core y 190 de
+DesktopAgent. T34 añade 9 pruebas: 3 en `WindowsStartupRegistrationTests` (activar escribe la ruta entre
+comillas, desactivar la borra y una ruta distinta no cuenta como activada; usan un almacén simulado y no tocan
+HKCU), 2 en `AgentServiceBootstrapTests` (arranca los dos servicios y sigue con el segundo si falla el primero),
+3 en `SensorServiceReadinessTests` (espera a que el servicio de sensores esté disponible tras arrancarlo) y 1 en
+`TelemetryWebSocketTests` (detener la API con un WebSocket activo no agota el tiempo de espera). La suite suma 273
+pruebas. La pestaña Limpieza y el ayudante elevado se validaron a mano el 2026-12-21; las pruebas de
+T18 cubren el nombre del servicio del ayudante y el mutex de instancia única. La instalación y desinstalación
+del agente se comprueban a mano con administrador, y desde T34 la casilla Inicio con Windows, la limpieza del
+valor al desinstalar, el arranque de los servicios al abrir la app y el cierre con un móvil conectado también se
+validan a mano. El icono del ejecutable, la ventana, el instalador y la bandeja se comprueban a mano.
 
 ## Límites conocidos
 

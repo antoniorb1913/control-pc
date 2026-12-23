@@ -17,6 +17,8 @@ internal static class AgentDefaults
     public const int TelemetrySampleIntervalMilliseconds = 1000;
     public const string TelemetryProtocolVersion = "1";
     public const string SingleInstanceMutexName = "ControlPc.DesktopAgent";
+    // Debe coincidir con el valor que borra el desinstalador en installer/ControlPc.iss.
+    public const string StartupRegistryValueName = "Control PC";
 
     public static string ApiBasePath => $"/api/{ProductInfo.ApiVersion}";
 

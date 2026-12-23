@@ -6,6 +6,7 @@
         xmlns:views="clr-namespace:ControlPc.DesktopAgent.Ui.Views"
         mc:Ignorable="d"
         Title="Control PC"
+        Icon="pack://application:,,,/Assets/ControlPc.ico"
         Width="1080"
         Height="760"
         MinWidth="920"
@@ -17,7 +18,6 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <Border Grid.Row="0"
@@ -60,7 +60,7 @@
         </Border>
 
         <Grid Grid.Row="1"
-              Margin="28,20,28,12">
+              Margin="28,20,28,20">
             <TabControl x:Name="PageTabs"
                         SelectedIndex="0"
                         IsEnabled="{Binding IsReady}"
@@ -104,22 +104,5 @@
             </Border>
         </Grid>
 
-        <Border Grid.Row="2"
-                Padding="28,12"
-                Background="{StaticResource SurfaceBrush}"
-                BorderBrush="{StaticResource BorderBrush}"
-                BorderThickness="0,1,0,0">
-            <DockPanel>
-                <Button DockPanel.Dock="Right"
-                        Padding="14,6"
-                        Style="{StaticResource SecondaryButtonStyle}"
-                        Click="ExitButtonClick"
-                        Content="Salir" />
-                <TextBlock Margin="0,0,18,0"
-                           VerticalAlignment="Center"
-                           Style="{StaticResource MutedTextStyle}"
-                           Text="Al cerrar esta ventana el agente sigue en la bandeja del sistema. Desde allí puedes volver a abrirlo o salir de verdad." />
-            </DockPanel>
-        </Border>
     </Grid>
 </Window>

@@ -135,6 +135,22 @@ internal sealed class TelemetryHub : IAsyncDisposable
         await _source.DisposeAsync().ConfigureAwait(false);
     }
 
+    public void CloseActiveConnections()
+    {
+        lock (_gate)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            foreach (var session in _sessions)
+            {
+                session.Complete();
+            }
+        }
+    }
+
     internal void UpdateSubscription(TelemetrySession session, TelemetrySubscription subscription)
     {
         lock (_gate)

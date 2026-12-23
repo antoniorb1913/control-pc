@@ -772,3 +772,61 @@
    Transferencia también en horizontal), 233 pruebas JVM en 47 suites, `ktlintCheck`, `detekt`, `lintDebug`,
    `lintRelease`, `assembleDebug`, `assembleDebugAndroidTest` y `assembleRelease`.
 5. **Fecha de creación:** 2026-12-23
+
+## T34 — Arranque manual, servicios e icono de la app de escritorio · PR pendiente
+
+1. **Nombre:** Arranque manual, servicios e icono de la app de escritorio
+2. **¿Qué hace y por qué?:** Sitúa el arranque del agente como manual por defecto y añade en la pestaña
+   Estado la opción Iniciar con Windows, que escribe o borra la ruta del ejecutable en
+   `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. El instalador retira el acceso de inicio común y
+   concede a los usuarios interactivos permiso para iniciar los servicios de sensores y limpieza, no para
+   detenerlos; el agente los arranca si están parados al abrirse. Antes de completar la carga espera a que
+   el servicio de sensores responda por su canal para que la primera consulta no se adelante al arranque
+   del pipe. Cerrar la ventana la oculta en la bandeja sin notificación ni sonido y sin pie ni botón Salir;
+   Salir sigue en el menú de la bandeja. Al salir se cierran antes las conexiones WebSocket y el apagado de
+   la API se limita a dos segundos. El ejecutable, la ventana, la bandeja y el instalador usan el logo del
+   proyecto.
+3. **Dónde verlo (archivo y líneas):**
+   - Registro e interfaz de inicio:
+     `src/pc/DesktopAgent/Startup/WindowsStartupRegistration.cs` (líneas 14–103) y
+     `src/pc/DesktopAgent/App.xaml.cs` (líneas 31–145).
+   - Servicios y espera del sensor:
+     `src/pc/DesktopAgent/Services/AgentServiceBootstrap.cs` (líneas 12–47),
+     `src/pc/DesktopAgent/Ui/Services/SensorServiceReadiness.cs` (líneas 5–40) y
+     `src/pc/DesktopAgent/App.xaml.cs` (líneas 80–143).
+   - Instalador y permisos:
+     `installer/ControlPc.iss` (líneas 31, 52–53 y 222–226) y
+     `installer/scripts/ControlPc.InstallActions.ps1` (líneas 200–231 y 320–321).
+   - Bandeja, ventana y cierre:
+     `src/pc/DesktopAgent/Ui/Services/TrayIconService.cs` (líneas 6–63),
+     `src/pc/DesktopAgent/MainWindow.xaml` (líneas 1–108),
+     `src/pc/DesktopAgent/Api/AgentApiServer.cs` (líneas 29 y 159–183) y
+     `src/pc/DesktopAgent/Telemetry/TelemetryHub.cs` (línea 138).
+   - Iconos:
+     `src/pc/DesktopAgent/ControlPc.DesktopAgent.csproj` (líneas 26 y 37),
+     `src/pc/DesktopAgent/Assets/` y `installer/ControlPc.iss` (línea 31).
+   - Pruebas:
+     `tests/pc/DesktopAgent.Tests/WindowsStartupRegistrationTests.cs` (líneas 10–56),
+     `tests/pc/DesktopAgent.Tests/AgentServiceBootstrapTests.cs` (líneas 8–60),
+     `tests/pc/DesktopAgent.Tests/SensorServiceReadinessTests.cs` (líneas 8–82) y
+     `tests/pc/DesktopAgent.Tests/TelemetryWebSocketTests.cs` (líneas 206–268).
+4. **Cómo comprobar que funciona:** En Windows 11:
+   1. Instala el setup actualizado y abre Control PC. La ventana no tiene pie ni botón Salir; cerrar con la
+      X la oculta en la bandeja sin notificación ni sonido y la API sigue activa. Para cerrar el proceso
+      se usa Salir en el menú de la bandeja.
+   2. Detén los dos servicios desde `services.msc` y abre Control PC: ambos deben arrancar solos en torno a
+      un segundo y la tarjeta de sensores debe mostrar conectado sin pulsar Actualizar.
+   3. Activa Inicio con Windows en la pestaña Estado: debe escribirse
+      `"C:\Program Files\Control PC\Agent\ControlPc.DesktopAgent.exe"` en `HKCU\...\Run`; desactívalo y
+      comprueba que el valor desaparece.
+   4. Con un móvil conectado, pulsa Salir en la bandeja: la app debe cerrarse en menos de tres segundos,
+      sin aviso de cierre, y los servicios deben seguir en ejecución.
+   5. Abrir una segunda instancia debe mostrar el aviso de instancia única y cerrarse sin afectar a la
+      primera.
+
+   El usuario confirmó la tarea el 2026-12-23. `dotnet format --verify-no-changes` y la compilación Release
+   con avisos como errores pasan. La suite queda en 228 de 273 pruebas correctas; los 45 fallos son del
+   entorno de pruebas al cargar el certificado (Acceso denegado) y afectan a pruebas de DesktopAgent,
+   incluida la nueva de cierre con WebSocket. Las 8 pruebas nuevas de T34 que no dependen del certificado
+   pasan.
+5. **Fecha de creación:** 2026-12-23

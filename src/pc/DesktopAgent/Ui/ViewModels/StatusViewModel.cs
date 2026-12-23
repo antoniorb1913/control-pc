@@ -1,3 +1,4 @@
+using ControlPc.DesktopAgent.Startup;
 using ControlPc.DesktopAgent.Ui.Formatting;
 using ControlPc.DesktopAgent.Ui.Services;
 
@@ -7,6 +8,7 @@ internal sealed class StatusViewModel : ObservableObject
 {
     private readonly AgentRuntime _runtime;
     private readonly ISensorStatusService _sensorStatusService;
+    private readonly IStartupRegistration _startupRegistration;
     private string _apiStateText = "Comprobando…";
     private string _apiDetailText = "Consultando el estado de la API local.";
     private string _networkSummaryText = "Sin datos de red.";
@@ -17,17 +19,25 @@ internal sealed class StatusViewModel : ObservableObject
     private string _sensorSummaryText = string.Empty;
     private string _sensorWarningText = string.Empty;
     private string _sensorErrorText = string.Empty;
+    private string _startupSettingErrorText = string.Empty;
+    private bool _startWithWindows;
     private bool _isRefreshing;
 
-    public StatusViewModel(AgentRuntime runtime, ISensorStatusService sensorStatusService)
+    public StatusViewModel(
+        AgentRuntime runtime,
+        ISensorStatusService sensorStatusService,
+        IStartupRegistration startupRegistration)
     {
         ArgumentNullException.ThrowIfNull(runtime);
         ArgumentNullException.ThrowIfNull(sensorStatusService);
+        ArgumentNullException.ThrowIfNull(startupRegistration);
 
         _runtime = runtime;
         _sensorStatusService = sensorStatusService;
+        _startupRegistration = startupRegistration;
         RefreshCommand = new AsyncCommand(RefreshAsync, HandleRefreshError);
         RefreshRuntimeState();
+        RefreshStartupState();
     }
 
     public string ApiStateText
@@ -94,6 +104,47 @@ internal sealed class StatusViewModel : ObservableObject
     {
         get => _isRefreshing;
         private set => SetProperty(ref _isRefreshing, value);
+    }
+
+    public bool StartWithWindows
+    {
+        get => _startWithWindows;
+        set
+        {
+            if (_startWithWindows == value)
+            {
+                return;
+            }
+
+            try
+            {
+                if (value)
+                {
+                    _startupRegistration.Enable();
+                }
+                else
+                {
+                    _startupRegistration.Disable();
+                }
+            }
+            catch (Exception)
+            {
+                StartupSettingErrorText =
+                    "No se pudo cambiar el inicio con Windows. Comprueba que la app puede escribir en el registro de tu usuario.";
+                OnPropertyChanged();
+                return;
+            }
+
+            _startWithWindows = value;
+            StartupSettingErrorText = string.Empty;
+            OnPropertyChanged();
+        }
+    }
+
+    public string StartupSettingErrorText
+    {
+        get => _startupSettingErrorText;
+        private set => SetProperty(ref _startupSettingErrorText, value);
     }
 
     public AsyncCommand RefreshCommand { get; }
@@ -243,6 +294,19 @@ internal sealed class StatusViewModel : ObservableObject
         SensorSummaryText = string.Empty;
         SensorWarningText = string.Empty;
         SensorErrorText = message;
+    }
+
+    private void RefreshStartupState()
+    {
+        try
+        {
+            _startWithWindows = _startupRegistration.IsEnabled;
+        }
+        catch (Exception)
+        {
+            StartupSettingErrorText =
+                "No se pudo comprobar si Control PC está configurado para iniciar con Windows.";
+        }
     }
 
     private void HandleRefreshError(Exception _)

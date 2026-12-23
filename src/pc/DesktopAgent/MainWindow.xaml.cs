@@ -19,8 +19,6 @@ public partial class MainWindow : Window
         IsVisibleChanged += OnWindowIsVisibleChanged;
     }
 
-    public event EventHandler? HiddenToTray;
-
     public void AllowClose()
     {
         _allowClose = true;
@@ -56,7 +54,6 @@ public partial class MainWindow : Window
                 _ = viewModel.OnWindowHiddenAsync();
             }
 
-            HiddenToTray?.Invoke(this, EventArgs.Empty);
         }
 
         base.OnClosing(e);
@@ -92,14 +89,6 @@ public partial class MainWindow : Window
         }
 
         await viewModel.SelectPageAsync(PageTabs.SelectedIndex);
-    }
-
-    private void ExitButtonClick(object sender, RoutedEventArgs e)
-    {
-        if (System.Windows.Application.Current is App app)
-        {
-            app.RequestExit();
-        }
     }
 
     private void ShowWindowCore()

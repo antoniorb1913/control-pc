@@ -23,6 +23,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="Assets\ControlPc.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- UseWindowsForms añade usings globales que chocan con los tipos de WPF. -->
     <Using Remove="System.Drawing" />
     <Using Remove="System.Windows.Forms" />
@@ -30,6 +34,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <ApplicationIcon>Assets\ControlPc.ico</ApplicationIcon>
     <TargetFramework>net10.0-windows</TargetFramework>
     <!-- El icono de la bandeja del sistema usa NotifyIcon de WinForms. -->
     <UseWindowsForms>true</UseWindowsForms>
