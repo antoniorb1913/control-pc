@@ -197,6 +197,45 @@ function Start-ControlPcService {
     }
 }
 
+function Grant-ControlPcServiceStart {
+    param([string] $Name)
+
+    # El agente puede iniciar sus dos servicios, pero no detenerlos ni reconfigurarlos.
+    $sddl = @(& sc.exe sdshow $Name | Where-Object { $_ -match '^D:' })
+    if ($sddl.Count -ne 1) {
+        throw "No se pudo leer la seguridad del servicio ${Name}."
+    }
+
+    $sddl = $sddl[0].Trim()
+    $startAce = '(A;;RP;;;IU)'
+    if (Test-ControlPcServiceStartPermission -Sddl $sddl) {
+        return
+    }
+
+    $saclIndex = $sddl.IndexOf('S:')
+    $updatedSddl = if ($saclIndex -ge 0) {
+        $sddl.Insert($saclIndex, $startAce)
+    } else {
+        $sddl + $startAce
+    }
+
+    & sc.exe sdset $Name $updatedSddl | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        throw "No se pudo permitir que el agente inicie el servicio ${Name} (código $LASTEXITCODE)."
+    }
+
+    $verifiedSddl = @(& sc.exe sdshow $Name | Where-Object { $_ -match '^D:' })
+    if ($verifiedSddl.Count -ne 1 -or -not (Test-ControlPcServiceStartPermission -Sddl $verifiedSddl[0])) {
+        throw "El permiso de inicio del servicio ${Name} no quedó aplicado."
+    }
+}
+
+function Test-ControlPcServiceStartPermission {
+    param([string] $Sddl)
+
+    return [regex]::IsMatch($Sddl, '\(A;[^;]*;[^;]*RP[^;]*;[^;]*;[^;]*;IU\)')
+}
+
 function Remove-ControlPcFirewallRules {
     foreach ($rule in $firewallRules) {
         $existing = @(Get-NetFirewallRule -DisplayName $rule.DisplayName -ErrorAction SilentlyContinue)
@@ -277,6 +316,9 @@ function Invoke-Install {
             -Description $helperServiceDescription `
             -BinaryPath $helperExecutable
         $createdServices += $helperServiceName
+
+        Grant-ControlPcServiceStart -Name $sensorServiceName
+        Grant-ControlPcServiceStart -Name $helperServiceName
 
         Add-ControlPcFirewallRules
         Start-ControlPcService -Name $sensorServiceName

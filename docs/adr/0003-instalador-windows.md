@@ -76,3 +76,12 @@ del desarrollador y el agente no debe ejecutarse con permisos de administrador.
   está integrado en la CI actual.
 - Si el usuario edita reglas de alerta o retención, debe hacerlo en el `appsettings.json` instalado o desde
   una futura ubicación de configuración de usuario.
+
+## Actualización T34 (2026-12-23)
+
+El acceso de inicio común que abría el agente con la sesión se retiró. El instalador lo elimina en
+actualizaciones y la app permite activar o desactivar Inicio con Windows por usuario en
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (desactivado por defecto); el desinstalador borra ese valor.
+Los dos servicios elevados siguen siendo automáticos. El instalador añade a su DACL un permiso de solo inicio
+para los usuarios interactivos, de modo que el agente normal puede iniciarlos si están parados al abrirse; no se
+concede permiso de parada, reconfiguración ni cambio de binario.

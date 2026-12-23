@@ -28,6 +28,7 @@ WizardStyle=modern
 UninstallDisplayName={#MyAppName}
 UninstallDisplayIcon={app}\Agent\ControlPc.DesktopAgent.exe
 SetupLogging=yes
+SetupIconFile=..\src\pc\DesktopAgent\Assets\ControlPc.ico
 UninstallLogging=yes
 VersionInfoVersion=0.1.0.0
 VersionInfoProductName={#MyAppName}
@@ -46,7 +47,10 @@ Source: "..\artifacts\publish\CleanupHelper\*"; DestDir: "{app}\CleanupHelper"; 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\Agent\ControlPc.DesktopAgent.exe"; WorkingDir: "{app}\Agent"
 Name: "{group}\Desinstalar {#MyAppName}"; Filename: "{uninstallexe}"
-Name: "{commonstartup}\{#MyAppName}"; Filename: "{app}\Agent\ControlPc.DesktopAgent.exe"; WorkingDir: "{app}\Agent"
+
+[InstallDelete]
+; El inicio con Windows ahora se controla desde la app y se guarda en HKCU\Run.
+Type: files; Name: "{commonstartup}\{#MyAppName}.lnk"
 
 [Code]
 function InitializeSetup(): Boolean;
@@ -214,5 +218,11 @@ begin
         mbError, MB_OK, IDOK);
       Abort;
     end;
+
+    // Mismo valor que registra la app en AgentDefaults.StartupRegistryValueName.
+    RegDeleteValue(
+      HKCU,
+      'Software\Microsoft\Windows\CurrentVersion\Run',
+      'Control PC');
   end;
 end;

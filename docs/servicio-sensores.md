@@ -168,7 +168,7 @@ La sonda de T03 veía 511 sensores sin filtrar; la diferencia principal son los 
 
 ## Limitaciones y tareas siguientes
 
-- El instalador de T18 crea `ControlPcSensorService` con arranque automático y la tarea de servicios queda resuelta; se validó manualmente el 22 de diciembre de 2026.
+- El instalador de T18 crea `ControlPcSensorService` con arranque automático y la tarea de servicios queda resuelta; se validó manualmente el 22 de diciembre de 2026. Desde T34, el agente lo inicia al abrirse si está parado, con el permiso de solo inicio que concede el instalador.
 - No hay historial ni suscripciones en el servicio; las suscripciones de telemetría y el historial viven en el agente (T07 y T10).
 - El agente de escritorio consulta el estado del pipe desde T06 y consume catálogo y lecturas desde T07; desde T10 su hub arranca al iniciar el agente y guarda agregados sin necesitar clientes WebSocket. El contrato del historial está en [historial-pc.md](historial-pc.md).
 - La fuente es solo LibreHardwareMonitor; no hay proveedores adicionales.

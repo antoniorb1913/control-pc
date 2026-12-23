@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using System.Security.Authentication;
 using System.Security.Cryptography.X509Certificates;
@@ -25,6 +26,7 @@ namespace ControlPc.DesktopAgent.Api;
 internal sealed class AgentApiServer : IAsyncDisposable
 {
     private const long MaxRequestBodySize = 1024 * 1024;
+    private static readonly TimeSpan ShutdownTimeout = TimeSpan.FromSeconds(2);
 
     private readonly IPAddress _address;
     private readonly int _port;
@@ -168,7 +170,25 @@ internal sealed class AgentApiServer : IAsyncDisposable
 
         try
         {
-            await application.StopAsync(cancellationToken).ConfigureAwait(false);
+            _telemetry.CloseActiveConnections();
+
+            using var shutdownTimeout = new CancellationTokenSource(ShutdownTimeout);
+            using var linkedCancellation = CancellationTokenSource.CreateLinkedTokenSource(
+                cancellationToken,
+                shutdownTimeout.Token
+            );
+
+            try
+            {
+                await application.StopAsync(linkedCancellation.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                Trace.TraceWarning(
+                    "La API local no se detuvo en {0} s; se cierran las conexiones restantes.",
+                    ShutdownTimeout.TotalSeconds
+                );
+            }
         }
         finally
         {

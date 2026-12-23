@@ -169,15 +169,18 @@ No hay base de datos de servidor ni almacenamiento en la nube.
   Windows, `CleanupHelper`, con la toolchain local de [docs/entorno.md](entorno.md). El agente abre WPF,
   Kestrel y mDNS solo en una red privada con firewall activo; el puerto predeterminado es el 54444.
 - **Instalación:** el instalador de Windows de T18 instala el agente y los dos servicios elevados, con
-  reglas de firewall limitadas al perfil privado y a la subred local. El agente arranca con la sesión y
-  conserva sus datos al instalar y al desinstalar.
+  reglas de firewall limitadas al perfil privado y a la subred local. El agente se abre manualmente o, si se
+  activa Inicio con Windows en la app, al iniciar sesión; conserva sus datos al instalar y al desinstalar. El
+  instalador concede a los usuarios interactivos permiso de solo inicio sobre los dos servicios, y el agente los
+  inicia si están parados al abrirse.
 - **Android:** el APK se compila con Gradle y se instala con el identificador
   `io.github.antoniorb1913.controlpc`; el nombre visible es MonitorPro.
 - **Autenticación de red:** la API solo se expone si la interfaz es privada, el firewall está habilitado y el
   puerto está libre. Un cambio de red puede detener la exposición y Kestrel se vuelve a abrir en la interfaz
   privada que corresponda.
-- **Cierre:** la ventana del agente se oculta en la bandeja; salir desde la bandeja o desde el pie detiene la
-  API, mDNS y el runtime. Los sensores y el ayudante son procesos independientes.
+- **Cierre:** la ventana del agente se oculta en la bandeja; salir desde la bandeja detiene la
+  API, mDNS y el runtime; antes cierra las conexiones WebSocket activas. Los sensores y el ayudante son procesos
+  independientes.
 
 ## 9. Seguridad y calidad
 

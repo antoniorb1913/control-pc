@@ -143,6 +143,9 @@ No se recopilan datos de uso, analítica ni telemetría hacia Internet. No hay n
   limitados. El agente normal no obtiene privilegios adicionales al consultarlo.
 - La ausencia de PawnIO o de permisos de administrador se refleja como una limitación visible; no se
   inventan lecturas.
+- Desde T34, el instalador concede a los usuarios interactivos un permiso de solo inicio (`RP`) sobre los dos
+  servicios de Control PC. El agente lo usa para iniciarlos si están parados al abrirse; no obtiene permisos
+  para detenerlos, reconfigurarlos ni cambiar su binario, y sigue ejecutándose sin elevación.
 
 ### 5.7. Secretos y datos en reposo
 
@@ -228,6 +231,10 @@ Estado de la revisión final:
 
 - La API solo escucha mientras el agente está abierto con la sesión del usuario; el PC apagado o bloqueado
   no ofrece servicio. Es una limitación funcional y de disponibilidad, no un control de acceso.
+- Cualquier usuario interactivo local puede iniciar los servicios de Control PC, porque el instalador le concede
+  ese permiso para que el agente los levante al abrirse. No puede detenerlos, reconfigurarlos ni obtener
+  privilegios adicionales; se acepta porque el PC es de un único usuario y los servicios se iniciarían igualmente
+  al arrancar Windows.
 - Un dispositivo emparejado conserva sus permisos hasta que se revoque. Si el móvil se pierde, hay que
   revocarlo desde el PC.
 - La seguridad depende de la integridad del sistema operativo, del navegador de archivos del PC y del

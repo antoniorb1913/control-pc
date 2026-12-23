@@ -156,7 +156,8 @@ automático y que:
 - se comunica por el named pipe local `ControlPc.CleanupHelper.v1` con un protocolo versionado.
 
 Si el ayudante no está en ejecución, la categoría de temporales de Windows aparece como no disponible y el
-resto de la limpieza sigue funcionando. El instalador de T18 lo instala como servicio y lo arranca; para
+resto de la limpieza sigue funcionando. El instalador de T18 lo instala como servicio y lo arranca; desde T34 el
+agente lo inicia al abrirse si está parado, con el permiso de solo inicio que concede el instalador; para
 probar el ayudante en desarrollo también se puede iniciar a mano con permisos de administrador:
 
 ```powershell

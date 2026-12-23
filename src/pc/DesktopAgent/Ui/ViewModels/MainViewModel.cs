@@ -1,4 +1,5 @@
 using System.Windows.Threading;
+using ControlPc.DesktopAgent.Startup;
 using ControlPc.DesktopAgent.Ui.Services;
 
 namespace ControlPc.DesktopAgent.Ui.ViewModels;
@@ -20,17 +21,19 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         AgentRuntime runtime,
         IDialogService dialogService,
         ISensorStatusService sensorStatusService,
-        IFolderPicker folderPicker)
+        IFolderPicker folderPicker,
+        IStartupRegistration startupRegistration)
     {
         ArgumentNullException.ThrowIfNull(runtime);
         ArgumentNullException.ThrowIfNull(dialogService);
         ArgumentNullException.ThrowIfNull(sensorStatusService);
         ArgumentNullException.ThrowIfNull(folderPicker);
+        ArgumentNullException.ThrowIfNull(startupRegistration);
 
         _runtime = runtime;
         _dispatcher = Dispatcher.CurrentDispatcher;
 
-        Status = new StatusViewModel(runtime, sensorStatusService);
+        Status = new StatusViewModel(runtime, sensorStatusService, startupRegistration);
         Pairing = new PairingViewModel(runtime);
         Devices = new DevicesViewModel(runtime, dialogService);
         Network = new NetworkViewModel(runtime, dialogService);

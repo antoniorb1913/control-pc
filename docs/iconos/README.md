@@ -37,6 +37,13 @@ quede dentro de la zona segura. Incluye una capa monocroma con la silueta de la 
 El nombre visible de la app es **MonitorPro**; el identificador
 `io.github.antoniorb1913.controlpc` no cambia para conservar actualizaciones y emparejamientos.
 
+## Icono de Windows (T34)
+
+El agente de escritorio usa este mismo logo en `src/pc/DesktopAgent/Assets/ControlPc.ico`, con transparencia y
+tamaños de 16, 20, 24, 28, 32, 36, 40, 48, 56, 64, 72, 80, 96, 128 y 256 px. Se usa en el icono del ejecutable y
+de la ventana, en la bandeja del sistema y en el ejecutable del instalador. El nombre de la app de Windows sigue
+siendo Control PC.
+
 Son renders 3D propios hechos con Three.js a partir de la captura de referencia, no recortes de esa captura.
 Mantienen la paleta, la composición, la perspectiva, la iluminación y el tipo de sombra de la referencia,
 pero no son una copia píxel a píxel de sus ilustraciones originales.

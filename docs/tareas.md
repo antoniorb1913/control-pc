@@ -37,6 +37,7 @@ Listado ordenado de tareas del MVP. El flujo y los estados están definidos en `
 | T31 | Exportar e importar perfiles de monitorización | Exportar todos los perfiles a un JSON versionado e importarlos mediante el selector de archivos de Android, validando formato, versión y límites. La importación añade perfiles con identificadores nuevos y nombres únicos sin borrar los locales. | `✅ confirmada` | `feat/T31-exportar-importar-perfiles` |
 | T32 | Release firmada con minify | Configurar la firma de release con un keystore local fuera del repositorio, activar R8 y la reducción de recursos y generar un APK de release firmado y verificado en el móvil. | `✅ confirmada` | `chore/T32-release-firmada-minify` |
 | T33 | Disposición vertical de interiores y panel | Mejorar la disposición vertical de Transferencia, Monitorización y el panel principal: barra de modos compacta, acciones de perfil y menú Opciones, Añadir gráfico al final de la lista, más espacio bajo las cabeceras interiores y tarjetas del panel más bajas. Conservar la disposición horizontal actual. | `✅ confirmada` | `feat/T33-disposicion-vertical` |
+| T34 | Arranque manual, servicios e icono de la app de escritorio | Dejar de arrancar el agente con Windows por defecto, añadir en la app la opción Iniciar con Windows mediante el registro del usuario, mostrar la ventana principal en primer plano al abrir el ejecutable e iniciar los servicios de sensores y limpieza cuando estén parados, con un permiso de inicio limitado concedido por el instalador. Esperar a que el servicio de sensores responda antes de terminar la carga para que la primera consulta no se adelante al arranque del pipe. Cerrar la ventana con la X la oculta en la bandeja sin notificación ni sonido. La ventana no tiene botón Salir; el cierre completo se hace con Salir en la bandeja. Cerrar las conexiones WebSocket activas y acotar el apagado de la API para que Salir desde la bandeja no agote el tiempo de espera. Usar el logo del proyecto en el ejecutable, la ventana, la bandeja de notificaciones y el instalador. Los servicios siguen siendo automáticos y sin ventana. | `✅ confirmada` | `feat/T34-arranque-manual-pc` |
 
 El rediseño de Android se ejecutó antes de retomar T10: primero T20 y después T21. Las tareas T14–T17 ya incorporan el nuevo diseño. T23 se añadió después de T22 y se implementó antes de retomar T16. El resto de la tabla conserva su orden.
 
@@ -48,7 +49,6 @@ Estas ideas no forman parte del MVP y no tienen tarea asignada. Si el usuario de
 - Widgets de Android.
 - Modo tablero con pantalla siempre encendida.
 - Subida de varios archivos a la vez desde el móvil.
-- Arranque manual de la app de escritorio: no iniciar con Windows por defecto, permitir activar o desactivar el inicio automático desde la app y dejar la ventana principal en primer plano al abrir el ejecutable.
 - Limpieza programada.
 - Varios PC.
 - Búsqueda y miniaturas en el explorador de archivos.

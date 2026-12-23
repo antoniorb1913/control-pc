@@ -203,6 +203,31 @@ public sealed class TelemetryWebSocketTests
         _ = await telemetryClient.WaitForCloseAsync();
     }
 
+    [Fact]
+    public async Task StoppingApiClosesActiveTelemetrySocketPromptly()
+    {
+        await using var fixture = await AgentApiFixture.CreateAsync();
+        fixture.TelemetrySource.SetSample(TelemetrySamples.Standard());
+        fixture.TelemetryVolumes.SetVolumes(TelemetrySamples.Volume());
+        var device = await PairAsync(fixture, DevicePermissions.Monitor, "Móvil monitor");
+        await using var telemetryClient = await TelemetryTestClient.ConnectAsync(
+            fixture,
+            device.Token,
+            CancellationToken.None);
+
+        _ = await telemetryClient.ReceiveAsync();
+        _ = await telemetryClient.WaitForAsync(
+            message => message.PayloadCase == ServerMessage.PayloadOneofCase.Snapshot
+                && message.Snapshot.Status.Availability == TelemetryAvailability.Available);
+
+        var stopTask = fixture.Server.StopAsync(CancellationToken.None);
+        var completed = await Task.WhenAny(stopTask, Task.Delay(TimeSpan.FromSeconds(4)));
+
+        Assert.Same(stopTask, completed);
+        await stopTask;
+        Assert.False(fixture.Server.IsRunning);
+    }
+
     private static async Task<AgentPairingResponse> PairAsync(
         AgentApiFixture fixture,
         DevicePermissions permissions,

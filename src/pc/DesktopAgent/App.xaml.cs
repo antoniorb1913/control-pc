@@ -1,8 +1,11 @@
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using ControlPc.Core;
 using ControlPc.DesktopAgent.Alerts;
 using ControlPc.DesktopAgent.History;
+using ControlPc.DesktopAgent.Services;
+using ControlPc.DesktopAgent.Startup;
 using ControlPc.DesktopAgent.Ui;
 using ControlPc.DesktopAgent.Ui.Services;
 using ControlPc.DesktopAgent.Ui.ViewModels;
@@ -17,6 +20,7 @@ namespace ControlPc.DesktopAgent;
     Justification = "WPF libera el runtime, la bandeja y el view model en OnExit.")]
 public partial class App : Application
 {
+    private static readonly TimeSpan SensorReadinessTimeout = TimeSpan.FromSeconds(3);
     private AgentRuntime? _runtime;
     private MainViewModel? _viewModel;
     private MainWindow? _window;
@@ -50,16 +54,19 @@ public partial class App : Application
             var runtime =
                 new AgentRuntime(historyOptions: historyOptions, alertOptions: alertOptions);
             _runtime = runtime;
+            var startupRegistration = new WindowsStartupRegistration();
+            var sensorStatusService = new SensorStatusService();
             var viewModel = new MainViewModel(
                 runtime,
                 new WpfDialogService(),
-                new SensorStatusService(),
-                new WpfFolderPicker());
+                sensorStatusService,
+                new WpfFolderPicker(),
+                startupRegistration);
             _viewModel = viewModel;
             _window = new MainWindow(viewModel);
-            _window.HiddenToTray += OnWindowHiddenToTray;
             MainWindow = _window;
             _window.Show();
+            _window.Activate();
 
             _runtime.StatusChanged += OnRuntimeStatusChangedForTray;
             _tray = new TrayIconService(
@@ -68,6 +75,9 @@ public partial class App : Application
                 openPairing: () => _window?.ShowPage(MainPage.Pairing),
                 exit: RequestExit);
             _tray.UpdateApiStatus(false);
+
+            var serviceBootstrap = new AgentServiceBootstrap(new WindowsServiceControl());
+            var serviceStartup = Task.Run(serviceBootstrap.EnsureServicesRunning);
 
             try
             {
@@ -82,6 +92,47 @@ public partial class App : Application
 
                 viewModel.MarkRuntimeStartFailed(exception.Message);
                 return;
+            }
+
+            if (_exitRequested)
+            {
+                return;
+            }
+
+            var serviceFailures = await serviceStartup;
+            var sensorServiceFailed = false;
+
+            foreach (var failure in serviceFailures)
+            {
+                if (string.Equals(
+                    failure.ServiceName,
+                    ProductInfo.ServiceName,
+                    StringComparison.Ordinal))
+                {
+                    sensorServiceFailed = true;
+                }
+
+                Trace.TraceWarning(
+                    "No se pudo iniciar el servicio {0}: {1}",
+                    failure.ServiceName,
+                    failure.Message);
+            }
+
+            if (_exitRequested)
+            {
+                return;
+            }
+
+            if (!sensorServiceFailed)
+            {
+                var sensorServiceReady = await new SensorServiceReadiness(sensorStatusService)
+                    .WaitUntilAvailableAsync(SensorReadinessTimeout, CancellationToken.None);
+
+                if (!sensorServiceReady)
+                {
+                    Trace.TraceWarning(
+                        "El servicio de sensores no respondió tras el arranque; la pestaña Estado mostrará el error.");
+                }
             }
 
             if (_exitRequested)
@@ -133,11 +184,6 @@ public partial class App : Application
             _runtime.StatusChanged -= OnRuntimeStatusChangedForTray;
         }
 
-        if (_window is not null)
-        {
-            _window.HiddenToTray -= OnWindowHiddenToTray;
-        }
-
         _tray?.Dispose();
         _tray = null;
 
@@ -178,11 +224,6 @@ public partial class App : Application
         singleInstance?.Dispose();
 
         base.OnExit(e);
-    }
-
-    private void OnWindowHiddenToTray(object? sender, EventArgs eventArgs)
-    {
-        _tray?.NotifyHiddenToTray();
     }
 
     private void OnRuntimeStatusChangedForTray(object? sender, EventArgs eventArgs)

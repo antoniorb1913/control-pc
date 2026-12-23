@@ -5,11 +5,12 @@ namespace ControlPc.DesktopAgent.Ui.Services;
 
 internal sealed class TrayIconService : IDisposable
 {
+    private const string AppIconResourceUri = "pack://application:,,,/Assets/ControlPc.ico";
+
     private readonly Forms.NotifyIcon _notifyIcon;
     private readonly Forms.ContextMenuStrip _contextMenu;
     private readonly Drawing.Icon _icon;
     private bool _disposed;
-    private bool _hiddenNotificationShown;
 
     public TrayIconService(
         Action openMain,
@@ -22,7 +23,7 @@ internal sealed class TrayIconService : IDisposable
         ArgumentNullException.ThrowIfNull(openPairing);
         ArgumentNullException.ThrowIfNull(exit);
 
-        _icon = (Drawing.Icon)Drawing.SystemIcons.Application.Clone();
+        _icon = LoadIcon();
         _contextMenu = new Forms.ContextMenuStrip();
         _contextMenu.Items.Add("Abrir Control PC", image: null, (_, _) => InvokeOnUi(openMain));
         _contextMenu.Items.Add("Ver estado", image: null, (_, _) => InvokeOnUi(openStatus));
@@ -38,21 +39,6 @@ internal sealed class TrayIconService : IDisposable
             Visible = true
         };
         _notifyIcon.DoubleClick += (_, _) => InvokeOnUi(openMain);
-    }
-
-    public void NotifyHiddenToTray()
-    {
-        if (_hiddenNotificationShown)
-        {
-            return;
-        }
-
-        _hiddenNotificationShown = true;
-        _notifyIcon.ShowBalloonTip(
-            3000,
-            "Control PC",
-            "El agente sigue ejecutándose en la bandeja. Haz clic en el icono para volver a abrirlo.",
-            Forms.ToolTipIcon.Info);
     }
 
     public void UpdateApiStatus(bool isRunning)
@@ -74,6 +60,32 @@ internal sealed class TrayIconService : IDisposable
         _notifyIcon.Dispose();
         _contextMenu.Dispose();
         _icon.Dispose();
+    }
+
+    private static Drawing.Icon LoadIcon()
+    {
+        var resource = System.Windows.Application.GetResourceStream(
+            new Uri(AppIconResourceUri, UriKind.Absolute)
+        );
+        if (resource is not null)
+        {
+            using var stream = resource.Stream;
+            return new Drawing.Icon(stream, Forms.SystemInformation.SmallIconSize);
+        }
+
+        var executablePath = Environment.ProcessPath;
+        if (!string.IsNullOrWhiteSpace(executablePath))
+        {
+            var associatedIcon = Drawing.Icon.ExtractAssociatedIcon(executablePath);
+            if (associatedIcon is not null)
+            {
+                return associatedIcon;
+            }
+        }
+
+        throw new InvalidOperationException(
+            "No se pudo cargar el icono de la aplicación."
+        );
     }
 
     private static void InvokeOnUi(Action action)

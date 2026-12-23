@@ -262,9 +262,9 @@ El nombre de host no usa el nombre del equipo ni datos personales. El identifica
 4. Si la red no es válida, guarda el motivo y no inicia la API.
 5. Si es válida, carga o crea el certificado, inicia Kestrel y publica mDNS en la interfaz elegida.
 6. Inicia un vigilante que vuelve a evaluar la red cada cinco segundos y arranca o detiene la API y mDNS cuando cambia.
-7. Expone `Network`, `ErrorMessage`, `MdnsWarning`, `Endpoint`, `IsApiRunning` y el evento de cambio de estado para la interfaz. Al detener el agente se libera el hub de telemetría y se vuelca el historial pendiente.
+7. Expone `Network`, `ErrorMessage`, `MdnsWarning`, `Endpoint`, `IsApiRunning` y el evento de cambio de estado para la interfaz. Antes de detener la API se cierran las conexiones WebSocket activas y su apagado tiene un límite de dos segundos. Al detener el agente se libera el hub de telemetría y se vuelca el historial pendiente.
 
-Cerrar la ventana la oculta en la bandeja; la API y mDNS siguen activos. Salir desde la bandeja o desde el pie de la ventana detiene la API y mDNS, libera el runtime y termina el proceso. Minimizar la ventana cancela el emparejamiento activo. Desde T18, el instalador crea un acceso directo en la carpeta de inicio común para que el agente se abra con la sesión; el agente no se instala como servicio y mantiene permisos normales.
+Cerrar la ventana la oculta en la bandeja; la API y mDNS siguen activos. Salir desde la bandeja detiene la API y mDNS, libera el runtime y termina el proceso. Minimizar la ventana cancela el emparejamiento activo. Desde T34 el agente no se inicia con Windows por defecto; la pestaña Estado permite activar Inicio con Windows en el registro del usuario y el instalador retira el antiguo acceso de inicio común. Al abrir Control PC, el agente inicia los servicios de sensores y limpieza si están parados, con el permiso de solo inicio que concede el instalador. El agente no se instala como servicio y mantiene permisos normales.
 
 En el entorno de desarrollo, el agente se arranca con `dotnet run` usando la toolchain local. El instalador de T18 publica el agente como self-contained para `win-x64`, de modo que la instalación no depende del runtime .NET 10 del perfil de desarrollo.
 
