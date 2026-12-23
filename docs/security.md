@@ -1,6 +1,6 @@
 # Seguridad
 
-Documento de seguridad de **Control PC** (PC) y **MonitorPro** (Android). Última revisión: 2026-12-23 (T37).
+Documento de seguridad de **Control PC** (PC) y **MonitorPro** (Android). Última revisión: 2026-12-23 (T40).
 
 ## 1. Alcance y postura
 
@@ -187,9 +187,12 @@ No se recopilan datos de uso, analítica ni telemetría hacia Internet. No hay n
   `src/android/app/gradle.lockfile`; la CI restaura .NET con `--locked-mode`. Las dependencias con licencia
   MPL, MIT, Apache, BSD y EPL se relacionan en [docs/api-emparejamiento.md](api-emparejamiento.md) y en
   [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
-- La CI de GitHub Actions usa `permissions: contents: read`, no utiliza secretos propios para compilar y
-  ejecuta formato, compilación y pruebas de PC y Android. Las pruebas de hardware y del instalador son
-  manuales.
+- La CI de GitHub Actions usa `permissions: contents: read` y amplía permisos solo en los trabajos que los
+  necesitan; no utiliza secretos propios para compilar y ejecuta formato, compilación y pruebas de PC y Android.
+  Las acciones de GitHub se fijan a un SHA de commit. Dependabot vigila Actions, NuGet y Gradle; CodeQL analiza
+  C# y Kotlin en cada push a `main`, en las PR y semanalmente; la revisión de dependencias bloquea
+  vulnerabilidades altas en las PR. Las alertas y actualizaciones de seguridad de Dependabot se habilitan en los
+  ajustes del repositorio, no en un archivo. Las pruebas de hardware y del instalador son manuales.
 - El APK de desarrollo se instala con `adb`. El APK de release se firma en local con la clave descrita en
   [android-app.md](android-app.md); la CI no tiene la clave ni firma releases. El instalador de Windows sigue sin
   firma de código y debe resolverse antes de distribuir binarios.
