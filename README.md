@@ -110,8 +110,10 @@ T32 está implementado y validado manualmente.
 T33 está implementada y validada manualmente.
 T34 está implementada y pendiente de validación manual.
 La CI ejecuta las comprobaciones automáticas en cada push a `main` y en cada PR, compila el APK de pruebas,
-publica el análisis de CodeQL y bloquea vulnerabilidades altas en las dependencias de las PR. Las acciones de
-GitHub se fijan por SHA de commit; Dependabot vigila Actions, NuGet y Gradle.
+publica el análisis de CodeQL de C# y bloquea vulnerabilidades altas en las dependencias de las PR. El análisis
+CodeQL de Kotlin está en pausa hasta que CodeQL soporte Kotlin 2.5.0; Android sigue cubierto por ktlint,
+detekt y Android Lint. Las acciones de GitHub se fijan por SHA de commit; Dependabot vigila Actions, NuGet y
+Gradle.
 
 Para consultar el inventario real de sensores con la sonda de diagnóstico, abre una terminal de PowerShell como administrador (cobertura completa), carga la toolchain y ejecuta:
 
