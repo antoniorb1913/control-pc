@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.antoniorb1913.controlpc.R
@@ -93,6 +94,7 @@ private fun ColorSliders(
                 value = hue,
                 valueRange = 0f..HUE_MAX,
                 onValueChange = onHueChange,
+                testTag = HUE_SLIDER_TEST_TAG,
             ),
             ColorSliderSpec(
                 label = stringResource(R.string.monitoring_color_saturation),
@@ -100,6 +102,7 @@ private fun ColorSliders(
                 value = saturation,
                 valueRange = 0f..1f,
                 onValueChange = onSaturationChange,
+                testTag = SATURATION_SLIDER_TEST_TAG,
             ),
             ColorSliderSpec(
                 label = stringResource(R.string.monitoring_color_value),
@@ -107,6 +110,7 @@ private fun ColorSliders(
                 value = value,
                 valueRange = 0f..1f,
                 onValueChange = onValueChange,
+                testTag = VALUE_SLIDER_TEST_TAG,
             ),
         )
 
@@ -134,6 +138,7 @@ private data class ColorSliderSpec(
     val value: Float,
     val valueRange: ClosedFloatingPointRange<Float>,
     val onValueChange: (Float) -> Unit,
+    val testTag: String,
 )
 
 @Composable
@@ -152,7 +157,14 @@ private fun ColorSlider(
                 steps = 0,
                 trackRange = spec.valueRange,
             )
-        Slider(state = sliderState, onValueChange = spec.onValueChange)
+        Slider(
+            state = sliderState,
+            onValueChange = { newValue ->
+                sliderState.value = newValue
+                spec.onValueChange(newValue)
+            },
+            modifier = Modifier.testTag(spec.testTag),
+        )
     }
 }
 
@@ -160,3 +172,6 @@ private val COLOR_SLIDER_ROW_MIN_WIDTH = 480.dp
 private val SLIDER_GAP = 16.dp
 private const val HUE_MAX = 360f
 private const val PERCENT_MAX = 100f
+private const val HUE_SLIDER_TEST_TAG = "monitoring-color-hue"
+private const val SATURATION_SLIDER_TEST_TAG = "monitoring-color-saturation"
+private const val VALUE_SLIDER_TEST_TAG = "monitoring-color-value"

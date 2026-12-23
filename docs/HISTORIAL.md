@@ -830,3 +830,29 @@
    incluida la nueva de cierre con WebSocket. Las 8 pruebas nuevas de T34 que no dependen del certificado
    pasan.
 5. **Fecha de creación:** 2026-12-23
+
+## T36 — Barras de color en Monitorización · PR pendiente
+
+1. **Nombre:** Barras de color en Monitorización
+2. **¿Qué hace y por qué?:** Corrige el selector de color de los gráficos. El callback de cada slider
+   actualizaba las variables de tono, saturación y brillo, pero no el `SliderState`; por eso el porcentaje y
+   la vista previa cambiaban mientras la barra se quedaba en la posición inicial. Ahora `ColorSlider`
+   escribe el valor nuevo en `sliderState.value`, además de avisar al estado del diálogo. No cambia la
+   conversión HSV ni el resto del editor. Añade etiquetas de prueba a los tres sliders y una prueba
+   instrumentada de regresión.
+3. **Dónde verlo (archivo y líneas):**
+   - `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/MonitoringColorPickerDialog.kt`
+     (líneas 90–113 y 145–169).
+   - `src/android/app/src/androidTest/java/io/github/antoniorb1913/controlpc/ui/MonitoringColorPickerDialogTest.kt`
+     (líneas 23–67).
+4. **Cómo comprobar que funciona:** En Android 13 (API 33), con el APK de depuración:
+   1. Entra en Monitorización y abre el color de un gráfico: con un gráfico existente, mantén pulsado →
+      `Parámetros` → color; o al añadir un gráfico → `Configurar gráfico` → color.
+   2. Mueve las barras de `Tono`, `Saturación` y `Brillo`. La barra, el porcentaje y la vista previa deben
+      moverse juntos.
+
+   El usuario confirmó la tarea el 2026-12-23. `ktlintCheck`, `detekt`, `lintDebug`, `assembleDebug`,
+   `assembleDebugAndroidTest` y `testDebugUnitTest` (233 pruebas JVM en 47 suites) pasan. La suite
+   instrumentada completa se ejecutó en un móvil CPH2197 con Android 13 (API 33): 96 pruebas, OK, incluida
+   `MonitoringColorPickerDialogTest`.
+5. **Fecha de creación:** 2026-12-23

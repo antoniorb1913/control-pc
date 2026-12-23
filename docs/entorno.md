@@ -14,7 +14,7 @@ Estado del PC actualizado tras implementar T18 y T24 el **21 de diciembre de 202
 | Android SDK | Command-line tools 24.0; platform-tools 37.0.3; plataforma Android 37.2; build-tools 36.0.0 | `%LOCALAPPDATA%\Android\Sdk`; licencias aceptadas; `ANDROID_HOME` y `ANDROID_SDK_ROOT` definidos |
 | Android Studio | No instalado | Opcional: el proyecto se compila con Gradle desde PowerShell |
 | Gradle | 9.9.4 mediante wrapper | Distribución verificada con SHA-256 en `gradle-wrapper.properties` |
-| Móviles Android de pruebas | Android 15 (API 35) y Android 13 (API 33) | Pruebas instrumentadas y validación manual de T08 y T09 en Android 15; 95 pruebas instrumentadas y validación manual de T20, T21, T11, T22, T13, T15, T23, T17, T24, T25, T26, T27, T28, T29, T30 y T31 en Android 13 por ADB inalámbrico; queda la prueba del permiso de Android 17 |
+| Móviles Android de pruebas | Android 15 (API 35) y Android 13 (API 33) | Pruebas instrumentadas y validación manual de T08 y T09 en Android 15; 96 pruebas instrumentadas y validación manual de T20, T21, T11, T22, T13, T15, T23, T17, T24, T25, T26, T27, T28, T29, T30 y T31 en Android 13 por ADB inalámbrico; queda la prueba del permiso de Android 17 |
 | PawnIO | 2.2.0.0, en ejecución | Ya instalado por Remote System Monitor Server; LHM 0.9.6 lo usa para sensores de bajo nivel |
 | Inno Setup | 6.7.3 | Instalado en `%LOCALAPPDATA%\Programs\Inno Setup 6` para construir el instalador; decisión en ADR-0003 |
 
@@ -87,7 +87,7 @@ Pop-Location
 ```
 
 La suite del PC suma 273 pruebas .NET (T34 añade 9: 3 del registro de inicio, 2 del arranque de servicios, 1 del cierre con un WebSocket activo y 3 de la espera de disponibilidad del sensor) y la de Android 233 pruebas JVM.
-Las 95 pruebas instrumentadas actuales pasaron en un móvil Android 13 (API 33) por ADB inalámbrico; el panel de T20 y la monitorización de
+Las 96 pruebas instrumentadas actuales pasaron en un móvil Android 13 (API 33) por ADB inalámbrico; el panel de T20 y la monitorización de
 T21, el historial de T11, el informe de T22, las alertas locales de T13 y T15 se validaron manualmente en ese
 móvil. T23 está implementado y validado manualmente. T16 está implementado y validado manualmente. T17 está
 implementada y validada manualmente. T18 está implementado y validado manualmente el 22 de diciembre de 2026.
@@ -191,7 +191,7 @@ desarrollo queda en `src/android/app/build/outputs/apk/debug/app-debug.apk` y el
 se guardan del QR; desde T30 la app los actualiza por mDNS cuando el PC cambia de IP o vuelve a aparecer, solo
 tras verificar el certificado fijado y el token con `/api/v1/me`. El descubrimiento se refresca al volver a
 primer plano y al fallar la reconexión de telemetría. La validación manual de
-T08 y T09 se completó en un móvil real (Android 15); las 95 pruebas instrumentadas pasaron en Android 13, el
+T08 y T09 se completó en un móvil real (Android 15); las 96 pruebas instrumentadas pasaron en Android 13, el
 panel de T20 y la monitorización de T21, y el historial de T11 se validaron manualmente en ese móvil; el
 informe de T22 y las alertas locales de T13 también se validaron manualmente en ese móvil; T15 y T23 están
 implementados y validados manualmente. El motor de limpieza del PC (T16) está implementado y validado

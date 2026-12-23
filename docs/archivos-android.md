@@ -207,7 +207,7 @@ PC que la cancele. La cancelación remota es de mejor esfuerzo: un fallo de red 
 
 T15 añadió 27 pruebas JVM y 22 instrumentadas. T23 añadió 3 JVM y 3 instrumentadas. T17 añade 11 JVM y
 12 instrumentadas. T24 retiró pruebas del resumen dinámico del panel. T26 añadió 7 JVM y 4 instrumentadas.
-En total pasan 233 pruebas JVM (47 suites) y 95 pruebas instrumentadas (16 suites). Las pruebas propias de
+En total pasan 233 pruebas JVM (47 suites) y 96 pruebas instrumentadas (17 suites). Las pruebas propias de
 T17 están en
 [limpieza-android.md](limpieza-android.md).
 
