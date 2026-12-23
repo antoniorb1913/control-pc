@@ -196,5 +196,6 @@ Después de T16 pasan 261 pruebas .NET: 50 de `SensorService`, 12 de `SensorProb
 pruebas de interfaz WPF no son automáticas; la pestaña se comprueba a mano.
 
 T37 añade tres pruebas .NET: dos en `SensorPipeServerTests` (lectura de la sesión del cliente y rechazo de una
-sesión no válida) y una en `CleanupHelperClientTests` (el rechazo no ejecuta la limpieza). La suite local queda
-en 278 pruebas; 233 correctas y los 45 fallos conocidos de certificado del entorno.
+sesión no válida) y una en `CleanupHelperClientTests` (el rechazo no ejecuta la limpieza). T38 añade una prueba
+en `SensorProbeTests` (un error inesperado se informa sin escapar). La suite local queda en 279 pruebas; 234
+correctas y los 45 fallos conocidos de certificado del entorno.

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -15,6 +16,31 @@ internal static class Program
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     public static async Task<int> Main(string[] args)
+    {
+        return await RunGuardedAsync(() => RunAsync(args), Console.Error).ConfigureAwait(false);
+    }
+
+    [SuppressMessage(
+        "Design",
+        "CA1031:Do not catch general exception types",
+        Justification = "Una herramienta de consola no debe terminar con un diálogo de error de Windows.")]
+    internal static async Task<int> RunGuardedAsync(Func<Task<int>> operation, TextWriter error)
+    {
+        ArgumentNullException.ThrowIfNull(operation);
+        ArgumentNullException.ThrowIfNull(error);
+
+        try
+        {
+            return await operation().ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            error.WriteLine($"Error inesperado de SensorProbe: {exception.Message}");
+            return 6;
+        }
+    }
+
+    private static async Task<int> RunAsync(string[] args)
     {
         if (!TryParseArguments(args, out var jsonPath, out var pipeCommand, out var argumentError))
         {
@@ -61,6 +87,13 @@ internal static class Program
         {
             Console.Error.WriteLine(
                 "No se pudo consultar el servicio de sensores a tiempo. Comprueba que esté iniciado.");
+            return 4;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            Console.Error.WriteLine(
+                "No se pudo acceder al canal local del servicio de sensores. " +
+                "Ejecuta SensorProbe en la misma sesión de consola que Control PC.");
             return 4;
         }
         catch (SensorPipeException exception)

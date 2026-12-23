@@ -103,4 +103,17 @@ public sealed class SensorProbeTests
         Assert.False(ok);
         Assert.Equal("No se puede combinar --json con --pipe.", error);
     }
+
+    [Fact]
+    public async Task UnexpectedErrorsAreReportedInsteadOfEscaping()
+    {
+        using var error = new StringWriter();
+        var exitCode = await Program.RunGuardedAsync(
+            () => Task.FromException<int>(new UnauthorizedAccessException("Acceso denegado.")),
+            error);
+
+        Assert.Equal(6, exitCode);
+        Assert.Contains("Error inesperado de SensorProbe", error.ToString());
+        Assert.Contains("Acceso denegado.", error.ToString());
+    }
 }

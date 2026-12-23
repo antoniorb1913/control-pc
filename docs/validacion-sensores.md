@@ -120,3 +120,11 @@ dotnet run --project .\src\pc\SensorProbe\ControlPc.SensorProbe.csproj -c Releas
 ```
 
 Si se ejecuta sin administrador, la sonda funciona pero avisa de que la cobertura es parcial. El JSON se escribe en `.tmp/`, que está ignorado por Git.
+
+## Errores de la sonda
+
+La sonda escribe los errores por la salida de error y devuelve un código distinto de cero; no muestra diálogos de
+error de Windows. Si no puede abrir el named pipe del servicio (porque está parado, no hay permiso o se ejecuta
+desde otra sesión de Windows), devuelve 4. Un fallo inesperado se captura en `Main`, se informa como
+`Error inesperado de SensorProbe: ...` y devuelve 6. Los argumentos inválidos devuelven 2, un error al guardar el
+JSON devuelve 3 y una respuesta no válida del pipe devuelve 5.
