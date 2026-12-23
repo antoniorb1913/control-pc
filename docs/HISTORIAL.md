@@ -857,7 +857,7 @@
    `MonitoringColorPickerDialogTest`.
 5. **Fecha de creación:** 2026-12-23
 
-## T35 — Diseño del agente de escritorio · PR pendiente
+## T35 — Diseño del agente de escritorio · PR #36
 
 1. **Nombre:** Diseño del agente de escritorio
 2. **¿Qué hace y por qué?:** Renueva la interfaz del agente WPF con la identidad visual de la app móvil en una versión más sobria: tema oscuro centralizado, cabecera con logo y estado de la API local, barra de navegación y seis pestañas conservadas. Reorganiza Estado en tarjetas, incorpora los renders 3D de Monitorización, Transferencia y Limpieza, corrige el nombre de la app móvil a MonitorPro, mejora el estado vacío del QR, añade estados vacíos accionables en Dispositivos y Archivos, mejora la accesibilidad de controles y desplazamiento y adapta la ventana al área útil del monitor. Mantiene la estructura, las acciones y los textos técnicos; añade un comando interno para ir de Dispositivos a Emparejar.
