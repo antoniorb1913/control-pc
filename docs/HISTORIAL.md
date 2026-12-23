@@ -929,3 +929,19 @@
 
    El usuario confirmó la tarea el 2026-12-23. `dotnet format --verify-no-changes` y la compilación Release con avisos como errores pasan. La reparación se comprobó reproduciendo el fallo original con el binario nuevo: salida por consola, código 4 y ninguna excepción sin controlar.
 5. **Fecha de creación:** 2026-12-23
+
+## T39 — Legibilidad del resumen del panel Android · PR pendiente
+
+1. **Nombre:** Legibilidad del resumen del panel Android
+2. **¿Qué hace y por qué?:** Aumenta ligeramente los textos del bloque de salud y de las métricas del panel para mejorar la lectura en el móvil. En horizontal el título pasa de 15 a 17 sp, el subtítulo de 8 a 10 sp y la frescura de 8 a 9 sp; en vertical, el título pasa de 19 a 20 sp, el subtítulo de 12 a 13 sp y la frescura de 11 a 12 sp. Las etiquetas CPU/RAM/Almacenamiento pasan de 9 a 10 sp. En vertical, CPU y RAM ceden ancho (peso 0,9) para que Almacenamiento lo gane (peso 1,2) y se lea completo. No cambia la lógica, los colores ni las cadenas.
+3. **Dónde verlo (archivo y líneas):**
+   - `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/DashboardHealthBlock.kt` (líneas 59–61, 71–72 y 82–83).
+   - `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/DashboardSummaryCard.kt` (líneas 178–190, 290–292 y 429–431).
+   - `docs/android-app.md` (líneas 742–748).
+4. **Cómo comprobar que funciona:**
+   1. Instala la app de depuración en el móvil con `adb install -r .\src\android\app\build\outputs\apk\debug\app-debug.apk`, conservando los datos de emparejamiento.
+   2. Abre el panel en vertical y en horizontal. En el resumen, «Todo en perfecto estado», el subtítulo, la línea de frescura y las etiquetas CPU/RAM/Almacenamiento deben verse más grandes; en vertical, «Almacenamiento» debe leerse completo.
+   3. Ejecuta `ktlintCheck`, `detekt`, `lintDebug`, `testDebugUnitTest`, `assembleDebug` y `assembleDebugAndroidTest` en Android.
+
+   El 23 de diciembre de 2026 se instaló el APK de depuración en el CPH2197 (Android 13) sin borrar datos y se comprobó visualmente en vertical y horizontal. Los checks Android pasan; la tarea no añade pruebas unitarias porque el cambio es visual. El usuario confirmó la tarea el 2026-12-23.
+5. **Fecha de creación:** 2026-12-23
