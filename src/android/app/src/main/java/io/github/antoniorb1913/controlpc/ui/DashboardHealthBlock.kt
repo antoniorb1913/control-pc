@@ -56,9 +56,9 @@ internal fun HealthBlock(
             Text(
                 text = healthTitle(health),
                 color = healthTitleColor(health),
-                fontSize = if (wide) 15.sp else 19.sp,
+                fontSize = if (wide) 17.sp else 20.sp,
                 fontWeight = FontWeight.ExtraBold,
-                lineHeight = if (wide) 18.sp else 22.sp,
+                lineHeight = if (wide) 20.sp else 24.sp,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -68,8 +68,8 @@ internal fun HealthBlock(
             Text(
                 text = healthSubtitle(health),
                 color = ControlPcColors.DashboardSecondary,
-                fontSize = if (wide) 8f.sp else 12.sp,
-                lineHeight = if (wide) 10.5f.sp else 15.sp,
+                fontSize = if (wide) 10.sp else 13.sp,
+                lineHeight = if (wide) 13.sp else 16.sp,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -79,8 +79,8 @@ internal fun HealthBlock(
                 Text(
                     text = freshnessText,
                     color = if (freshness.isFresh) ControlPcColors.DashboardSecondary else ControlPcColors.Warning,
-                    fontSize = if (wide) 8.sp else 11.sp,
-                    lineHeight = if (wide) 10.sp else 13.sp,
+                    fontSize = if (wide) 9.sp else 12.sp,
+                    lineHeight = if (wide) 11.sp else 14.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

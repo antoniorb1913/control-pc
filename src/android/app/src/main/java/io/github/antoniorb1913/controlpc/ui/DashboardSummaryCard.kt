@@ -175,19 +175,19 @@ private fun SummaryStackedContent(
                 kind = SummaryMetricKind.Cpu,
                 percent = live.percent(summary.cpuPercent),
                 wide = false,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(SUMMARY_COMPACT_CPU_WEIGHT),
             )
             SummaryMetricFor(
                 kind = SummaryMetricKind.Memory,
                 percent = live.percent(summary.memoryPercent),
                 wide = false,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(SUMMARY_COMPACT_MEMORY_WEIGHT),
             )
             SummaryMetricFor(
                 kind = SummaryMetricKind.Storage,
                 percent = live.percent(summary.storagePercent),
                 wide = false,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(SUMMARY_COMPACT_STORAGE_WEIGHT),
             )
         }
     }
@@ -287,9 +287,9 @@ private fun SummaryMetric(
                 Text(
                     text = label,
                     color = ControlPcColors.DashboardLabel,
-                    fontSize = 9.sp,
+                    fontSize = 10.sp,
                     letterSpacing = (-0.15).sp,
-                    lineHeight = 11.sp,
+                    lineHeight = 12.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -426,6 +426,9 @@ private val SUMMARY_CORNER_RADIUS = 20.dp
 private const val HEALTH_BLOCK_WEIGHT = 3.01f
 private const val PERCENT_CORNER = 50
 private val SUMMARY_METRIC_TOP_PADDING = 9.dp
+private const val SUMMARY_COMPACT_CPU_WEIGHT = 0.9f
+private const val SUMMARY_COMPACT_MEMORY_WEIGHT = 0.9f
+private const val SUMMARY_COMPACT_STORAGE_WEIGHT = 1.2f
 
 private enum class SummaryMetricKind {
     Cpu,

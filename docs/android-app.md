@@ -145,7 +145,8 @@ las pantallas de destino.
   borde de la tarjeta. Los iconos de Transferencia y Limpieza están desplazados ligeramente hacia la izquierda
   para dejar más aire respecto a esas flechas. La tarjeta de resumen reutiliza el mismo borde de cristal con
   reflejos azulados y turquesas, pero con una altura más contenida: el anillo de salud, los iconos y los textos
-  de las métricas se redujeron en proporción. Las tres tarjetas inferiores ganan la altura liberada y quedan
+  de las métricas se mantuvieron contenidos. T39 aumentó después ligeramente el bloque de salud y las etiquetas
+  de las métricas para mejorar la lectura. Las tres tarjetas inferiores ganan la altura liberada y quedan
   más altas, conservando su margen inferior.
 - La cabecera muestra la marca **MonitorPro** con su logotipo de la referencia en PNG transparente
   (`dashboard_logo_monitorpro.png`), el subtítulo `Rendimiento en tus manos`, un
@@ -737,6 +738,14 @@ que ya refrescaban la vista previa y el porcentaje. Añade `MonitoringColorPicke
 instrumentada) para comprobar que las tres barras actualizan su estado. El 23 de diciembre de 2026 se
 ejecutó en un móvil CPH2197 con Android 13 (API 33): pasan las 96 pruebas instrumentadas. El usuario
 confirmó que las tres barras se mueven correctamente.
+
+T39 aumenta la legibilidad del resumen del panel. En horizontal, el título pasa de 15 a 17 sp, el subtítulo de
+8 a 10 sp y la frescura de 8 a 9 sp; en vertical, de 19/12/11 a 20/13/12 sp. Las etiquetas
+CPU/RAM/Almacenamiento pasan de 9 a 10 sp. En vertical, las métricas reparten el ancho de forma desigual
+(CPU y RAM 0,9; Almacenamiento 1,2) para que «Almacenamiento» se lea completo. No cambia la disposición,
+los colores, las cadenas ni la lógica. No añade pruebas unitarias; `ktlintCheck`, `detekt`, `lintDebug`,
+`testDebugUnitTest`, `assembleDebug` y `assembleDebugAndroidTest` pasan. La comprobación visual se realizó en el
+CPH2197 (Android 13) en vertical y horizontal el 23 de diciembre de 2026; el usuario confirmó la tarea.
 
 ```powershell
 . .\scripts\use-toolchain.ps1
