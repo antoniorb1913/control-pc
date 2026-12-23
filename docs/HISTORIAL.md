@@ -773,7 +773,7 @@
    `lintRelease`, `assembleDebug`, `assembleDebugAndroidTest` y `assembleRelease`.
 5. **Fecha de creación:** 2026-12-23
 
-## T34 — Arranque manual, servicios e icono de la app de escritorio · PR pendiente
+## T34 — Arranque manual, servicios e icono de la app de escritorio · PR #34
 
 1. **Nombre:** Arranque manual, servicios e icono de la app de escritorio
 2. **¿Qué hace y por qué?:** Sitúa el arranque del agente como manual por defecto y añade en la pestaña
