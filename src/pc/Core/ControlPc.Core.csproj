@@ -13,4 +13,8 @@
     <Protobuf Include="..\..\..\protocol\controlpc\v1\telemetry.proto" GrpcServices="None" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="ControlPc.SensorService.Tests" />
+  </ItemGroup>
+
 </Project>

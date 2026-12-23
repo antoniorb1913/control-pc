@@ -7,7 +7,7 @@
 - lee los sensores con **LibreHardwareMonitorLib 0.9.6** y **PawnIO 2.2.0.0**;
 - mantiene un catálogo con identificadores estables y un estado por sensor;
 - muestrea a **1 Hz** por defecto;
-- expone catálogo, lecturas y estado por un **named pipe local con ACL**.
+- expone catálogo, lecturas y estado por un **named pipe local con ACL y comprobación de sesión activa**.
 
 Queda fuera de T04: instalar el servicio de forma permanente, abrir puertos, TLS, historial, alertas, archivos y la app Android. El instalador de T18 lo registra como servicio de Windows con arranque automático.
 
@@ -37,11 +37,12 @@ El host usa `Microsoft.Extensions.Hosting.WindowsServices` con el nombre de serv
 
 - **Nombre:** `ControlPc.SensorService.v1`.
 - **ACL:** la cuenta que ejecuta el servicio tiene control total; el SID `INTERACTIVE` (sesiones interactivas locales) tiene lectura y escritura. No se concede acceso a `Everyone`. Un servicio LocalSystem no necesita permisos adicionales para que el agente interactivo se conecte.
+- **Sesión:** antes de leer cada petición, el servidor comprueba que el cliente pertenece a la sesión de consola activa. Las conexiones de otras sesiones se cierran sin responder.
 - **Concurrencia:** hasta 4 clientes conectados a la vez. Cada cliente escribe peticiones y lee respuestas en orden.
 - **Tamaño máximo:** 4096 bytes por petición y 2 MiB por respuesta.
 - **Solo lectura funcional:** las únicas órdenes disponibles consultan catálogo, instantánea y estado. No hay comandos de escritura, de ventiladores ni de archivos.
 
-El servicio no abre puertos y la ACL está pensada para sesiones interactivas locales, no para clientes de red. El agente de escritorio abre una conexión local desde T06 para consultar el estado del servicio y otra desde T07 para el hub de telemetría, que consume catálogo y lecturas.
+El servicio no abre puertos. La ACL permite conexiones de sesiones interactivas locales, pero el servidor solo atiende a la sesión de consola activa; no es un servicio para clientes de red. El agente de escritorio abre una conexión local desde T06 para consultar el estado del servicio y otra desde T07 para el hub de telemetría, que consume catálogo y lecturas.
 
 ### Formato
 
@@ -160,6 +161,9 @@ La sonda de T03 veía 511 sensores sin filtrar; la diferencia principal son los 
 - Pruebas .NET: 73 superadas (11 de Core, 12 de SensorProbe y 50 de SensorService).
 - Las pruebas de SensorService usan una fuente simulada y no necesitan hardware ni administrador.
 - Se probó el pipe real con dos clientes concurrentes y el cierre con un cliente inactivo.
+- T37 añade dos pruebas a `SensorPipeServerTests`: lectura de la sesión del cliente y rechazo de una conexión
+  cuando el validador de sesión la deniega. El validador se inyecta en pruebas para no depender de la sesión del
+  entorno.
 - En consola elevada el servicio vio 221 sensores y PawnIO 2.2.0.0; sin administrador vio 112 y avisó de cobertura parcial.
 - Se comprobó que las marcas `lastSuccessAtUtc` avanzan con el intervalo de muestreo en consola.
 - Se registró temporalmente como Windows Service con `sc.exe`, se arrancó como LocalSystem, se consultó por el pipe y se eliminó. No queda ningún servicio instalado.
@@ -173,5 +177,5 @@ La sonda de T03 veía 511 sensores sin filtrar; la diferencia principal son los 
 - El agente de escritorio consulta el estado del pipe desde T06 y consume catálogo y lecturas desde T07; desde T10 su hub arranca al iniciar el agente y guarda agregados sin necesitar clientes WebSocket. El contrato del historial está en [historial-pc.md](historial-pc.md).
 - La fuente es solo LibreHardwareMonitor; no hay proveedores adicionales.
 - Sin pasarela IPv4 no se publican sensores de red.
-- El ACL permite a cualquier usuario de una sesión interactiva local; el PC es de un solo usuario. La frontera real frente a la red es el agente y el firewall configurado por T05/T18.
+- La ACL permite a cualquier usuario de una sesión interactiva local, pero el servidor rechaza las conexiones que no proceden de la sesión de consola activa. Los procesos de esa misma sesión comparten la confianza del usuario; el PC es de un solo usuario. La frontera real frente a la red es el agente y el firewall configurado por T05/T18.
 - La disponibilidad de algunos sensores depende del hardware, los permisos y PawnIO; el servicio no inventa valores y usa los estados anteriores.
