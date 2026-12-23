@@ -912,7 +912,7 @@
    El usuario confirmó la tarea el 2026-12-23 con la validación automática. El entorno del agente no tenía permisos de administrador, así que la reinstalación real no se pudo ejecutar en esa validación. `dotnet format --verify-no-changes` y la compilación Release con avisos como errores pasan.
 5. **Fecha de creación:** 2026-12-23
 
-## T38 — Errores controlados en SensorProbe · PR pendiente
+## T38 — Errores controlados en SensorProbe · PR #38
 
 1. **Nombre:** Errores controlados en SensorProbe
 2. **¿Qué hace y por qué?:** Evita que SensorProbe termine con una excepción no controlada y que Windows muestre un diálogo de error. Captura el acceso denegado al named pipe con un mensaje en español y añade una red de seguridad en `Main`: cualquier fallo inesperado se informa por consola y devuelve el código 6. No cambia los comandos `--json` ni `--pipe` ni el comportamiento normal de la sonda.
