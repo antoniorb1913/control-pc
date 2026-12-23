@@ -4,6 +4,7 @@ using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text.Json;
 using ControlPc.Core.Ipc;
+using Microsoft.Win32.SafeHandles;
 
 namespace ControlPc.SensorService.Ipc;
 
@@ -14,16 +15,18 @@ internal sealed partial class SensorPipeServer : BackgroundService
     private readonly ILogger<SensorPipeServer> _logger;
     private readonly string _pipeName;
     private readonly SemaphoreSlim _slots = new(MaxConcurrentClients, MaxConcurrentClients);
+    private readonly Func<SafePipeHandle, bool> _isClientAllowed;
 
     public SensorPipeServer(SensorRequestDispatcher dispatcher, ILogger<SensorPipeServer> logger)
-        : this(dispatcher, logger, SensorIpcProtocol.PipeName)
+        : this(dispatcher, logger, SensorIpcProtocol.PipeName, isClientAllowed: null)
     {
     }
 
     internal SensorPipeServer(
         SensorRequestDispatcher dispatcher,
         ILogger<SensorPipeServer> logger,
-        string pipeName)
+        string pipeName,
+        Func<SafePipeHandle, bool>? isClientAllowed = null)
     {
         if (string.IsNullOrWhiteSpace(pipeName))
         {
@@ -33,6 +36,7 @@ internal sealed partial class SensorPipeServer : BackgroundService
         _dispatcher = dispatcher;
         _logger = logger;
         _pipeName = pipeName;
+        _isClientAllowed = isClientAllowed ?? PipeClientSessionGuard.IsActiveConsoleSessionClient;
     }
 
     public override void Dispose()
@@ -166,6 +170,12 @@ internal sealed partial class SensorPipeServer : BackgroundService
     {
         try
         {
+            if (!_isClientAllowed(server.SafePipeHandle))
+            {
+                LogClientRejected(_logger);
+                return;
+            }
+
             while (!stoppingToken.IsCancellationRequested)
             {
                 byte[]? requestPayload;
@@ -281,4 +291,10 @@ internal sealed partial class SensorPipeServer : BackgroundService
         Level = LogLevel.Warning,
         Message = "Error inesperado atendiendo a un cliente del named pipe.")]
     private static partial void LogClientFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(
+        EventId = 3006,
+        Level = LogLevel.Warning,
+        Message = "Se rechazó una conexión al named pipe porque el cliente no pertenece a la sesión interactiva activa.")]
+    private static partial void LogClientRejected(ILogger logger);
 }

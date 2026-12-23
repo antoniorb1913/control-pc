@@ -138,7 +138,7 @@ DesktopAgent. T34 añade 9 pruebas: 3 en `WindowsStartupRegistrationTests` (acti
 comillas, desactivar la borra y una ruta distinta no cuenta como activada; usan un almacén simulado y no tocan
 HKCU), 2 en `AgentServiceBootstrapTests` (arranca los dos servicios y sigue con el segundo si falla el primero),
 3 en `SensorServiceReadinessTests` (espera a que el servicio de sensores esté disponible tras arrancarlo) y 1 en
-`TelemetryWebSocketTests` (detener la API con un WebSocket activo no agota el tiempo de espera). T35 añade 2 pruebas de `RelayCommand`. La suite suma 275
+`TelemetryWebSocketTests` (detener la API con un WebSocket activo no agota el tiempo de espera). T35 añade 2 pruebas de `RelayCommand` y T37 añade 3 de la comprobación de sesión de los pipes. La suite suma 278
 pruebas. La pestaña Limpieza y el ayudante elevado se validaron a mano el 2026-12-21; las pruebas de
 T18 cubren el nombre del servicio del ayudante y el mutex de instancia única. La instalación y desinstalación
 del agente se comprueban a mano con administrador, y desde T34 la casilla Inicio con Windows, la limpieza del
@@ -156,4 +156,6 @@ validan a mano. El icono del ejecutable, la ventana, el instalador y la bandeja 
   `%LOCALAPPDATA%\ControlPc\Agent`.
 - El instalador está pensado para un único usuario simultáneo en el PC; no se ha validado con varias sesiones
   interactivas a la vez.
+- Los servicios de sensores y limpieza solo atienden a la sesión de consola activa. El agente debe ejecutarse
+  en esa sesión; desde otra sesión interactiva, esos canales no responden.
 - No se exportan diagnósticos ni registros desde la interfaz en esta tarea.

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO.Pipes;
 using System.Security.AccessControl;
 using System.Security.Principal;
@@ -26,7 +27,8 @@ public sealed class SensorPipeServerTests
         var server = new SensorPipeServer(
             new SensorRequestDispatcher(runtime),
             NullLogger<SensorPipeServer>.Instance,
-            pipeName);
+            pipeName,
+            _ => true);
         var client = new SensorPipeClient(pipeName);
         var started = false;
 
@@ -75,7 +77,8 @@ public sealed class SensorPipeServerTests
         var server = new SensorPipeServer(
             new SensorRequestDispatcher(runtime),
             NullLogger<SensorPipeServer>.Instance,
-            pipeName);
+            pipeName,
+            _ => true);
         var clientStream = new NamedPipeClientStream(
             ".",
             pipeName,
@@ -118,7 +121,8 @@ public sealed class SensorPipeServerTests
         var server = new SensorPipeServer(
             new SensorRequestDispatcher(runtime),
             NullLogger<SensorPipeServer>.Instance,
-            pipeName);
+            pipeName,
+            _ => true);
         var firstClient = new SensorPipeClient(pipeName);
         var secondClient = new SensorPipeClient(pipeName);
         var started = false;
@@ -179,6 +183,76 @@ public sealed class SensorPipeServerTests
             rules,
             rule => rule.AccessControlType == AccessControlType.Allow &&
                     rule.IdentityReference.Equals(everyone));
+    }
+
+    [Fact]
+    public async Task SessionGuardReadsTheClientSessionAndRejectsOtherSessions()
+    {
+        var pipeName = NewPipeName();
+        using var server = new NamedPipeServerStream(
+            pipeName,
+            PipeDirection.InOut,
+            1,
+            PipeTransmissionMode.Byte,
+            PipeOptions.Asynchronous);
+        using var client = new NamedPipeClientStream(
+            ".",
+            pipeName,
+            PipeDirection.InOut,
+            PipeOptions.Asynchronous);
+        var accept = server.WaitForConnectionAsync();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+
+        await client.ConnectAsync(timeout.Token);
+        await accept.WaitAsync(timeout.Token);
+
+        var currentSessionId = (uint)Process.GetCurrentProcess().SessionId;
+        Assert.True(PipeClientSessionGuard.TryGetClientSessionId(server.SafePipeHandle, out var clientSessionId));
+        Assert.Equal(currentSessionId, clientSessionId);
+        Assert.True(PipeClientSessionGuard.IsAllowed(clientSessionId, currentSessionId));
+        Assert.False(PipeClientSessionGuard.IsAllowed(clientSessionId, currentSessionId + 1u));
+        Assert.False(PipeClientSessionGuard.IsAllowed(clientSessionId, uint.MaxValue));
+    }
+
+    [Fact]
+    public async Task RejectedSessionClientCannotQueryTheService()
+    {
+        var pipeName = NewPipeName();
+        var runtime = new SensorRuntime(
+            new FakeSensorSource(),
+            new SensorServiceOptions(),
+            NullLogger<SensorRuntime>.Instance);
+        var server = new SensorPipeServer(
+            new SensorRequestDispatcher(runtime),
+            NullLogger<SensorPipeServer>.Instance,
+            pipeName,
+            _ => false);
+        var client = new SensorPipeClient(pipeName);
+        var started = false;
+
+        try
+        {
+            await server.StartAsync(CancellationToken.None);
+            started = true;
+
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            await Assert.ThrowsAsync<IOException>(async () =>
+            {
+                await client.ConnectAsync(timeout.Token);
+                await client.GetStatusAsync(timeout.Token);
+            });
+        }
+        finally
+        {
+            await client.DisposeAsync();
+
+            if (started)
+            {
+                await server.StopAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(10));
+            }
+
+            server.Dispose();
+        }
     }
 
     private static string NewPipeName() =>

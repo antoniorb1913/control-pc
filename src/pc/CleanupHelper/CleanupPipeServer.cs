@@ -6,6 +6,7 @@ using System.Security.Principal;
 using System.Text.Json;
 using ControlPc.Core.Cleanup;
 using ControlPc.Core.Ipc;
+using Microsoft.Win32.SafeHandles;
 
 namespace ControlPc.CleanupHelper;
 
@@ -15,8 +16,12 @@ internal sealed class CleanupPipeServer : IDisposable
     private readonly string _pipeName;
     private readonly SemaphoreSlim _operations = new(1, 1);
     private readonly TaskCompletionSource<bool> _started = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly Func<SafePipeHandle, bool> _isClientAllowed;
 
-    public CleanupPipeServer(string rootPath, string pipeName)
+    public CleanupPipeServer(
+        string rootPath,
+        string pipeName,
+        Func<SafePipeHandle, bool>? isClientAllowed = null)
     {
         if (string.IsNullOrWhiteSpace(rootPath))
         {
@@ -30,6 +35,7 @@ internal sealed class CleanupPipeServer : IDisposable
 
         _rootPath = rootPath;
         _pipeName = pipeName;
+        _isClientAllowed = isClientAllowed ?? PipeClientSessionGuard.IsActiveConsoleSessionClient;
     }
 
     public Task Started => _started.Task;
@@ -90,6 +96,13 @@ internal sealed class CleanupPipeServer : IDisposable
         NamedPipeServerStream pipe,
         CancellationToken stoppingToken)
     {
+        if (!_isClientAllowed(pipe.SafePipeHandle))
+        {
+            Trace.TraceWarning(
+                "Se rechazó una conexión al ayudante de limpieza porque el cliente no pertenece a la sesión interactiva activa.");
+            return;
+        }
+
         var requestPayload = await IpcFrameCodec.ReadFrameAsync(
                 pipe,
                 CleanupHelperProtocol.MaxRequestBytes,

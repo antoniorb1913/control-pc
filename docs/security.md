@@ -1,6 +1,6 @@
 # Seguridad
 
-Documento de seguridad de **Control PC** (PC) y **MonitorPro** (Android). Última revisión: 2026-12-22 (T19).
+Documento de seguridad de **Control PC** (PC) y **MonitorPro** (Android). Última revisión: 2026-12-23 (T37).
 
 ## 1. Alcance y postura
 
@@ -48,8 +48,8 @@ No se recopilan datos de uso, analítica ni telemetría hacia Internet. No hay n
 | LAN → API del agente | HTTPS, REST, WebSocket | Interfaz privada, firewall, TLS y token Bearer. |
 | QR → app Android | Dirección, puerto, huella del certificado, sesión y código | Huella fijada y caducidad de la sesión de emparejamiento. |
 | App Android → Keystore | Token de dispositivo | Cifrado AES/GCM en Android Keystore; no se guarda en claro. |
-| Agente → SensorService | Named pipe local | ACL local y protocolo versionado; el agente no gana privilegios. |
-| Agente → CleanupHelper | Named pipe local | ACL local, operaciones fijas y sin rutas arbitrarias. |
+| Agente → SensorService | Named pipe local | ACL local, comprobación de sesión activa y protocolo versionado; el agente no gana privilegios. |
+| Agente → CleanupHelper | Named pipe local | ACL local, comprobación de sesión activa, operaciones fijas y sin rutas arbitrarias. |
 | API → archivos del PC | Operaciones sobre raíces autorizadas | Canonicalización, bloqueo de escapes y límites. |
 | PC → Android | Telemetría, historial y errores | Respuestas concretas y sin secretos ni trazas internas. |
 
@@ -131,7 +131,9 @@ No se recopilan datos de uso, analítica ni telemetría hacia Internet. No hay n
   operación específica.
 - Los temporales de Windows se delegan en `ControlPc.CleanupHelper`, que exige ejecutarse como administrador,
   no abre puertos y solo atiende un pipe local con dos operaciones fijas sobre `%SystemRoot%\Temp`. El pipe
-  concede acceso al usuario actual y al grupo interactivo local; no se le envían rutas desde el agente.
+  concede acceso a la cuenta que ejecuta el servicio y al grupo interactivo local; además, el servidor
+  comprueba que el cliente pertenece a la sesión de consola activa antes de leer la petición y cierra la
+  conexión si no es así. No se le envían rutas desde el agente.
 - El ayudante se instala como servicio de Windows (T18) con arranque automático; en desarrollo también
   puede arrancarse a mano. Si no está en marcha, la categoría de Windows Temp aparece no disponible.
 
@@ -139,8 +141,10 @@ No se recopilan datos de uso, analítica ni telemetría hacia Internet. No hay n
 
 - `ControlPc.SensorService` es un proceso elevado, sin red y sin acceso a los archivos del usuario. Lee
   LibreHardwareMonitor y PawnIO y publica catálogo y lecturas por el pipe `ControlPc.SensorService.v1`.
-- El pipe tiene ACL para el usuario actual y el grupo interactivo, con protocolo y tamaños de trama
-  limitados. El agente normal no obtiene privilegios adicionales al consultarlo.
+- El pipe tiene ACL para la cuenta del servicio y el grupo interactivo, con protocolo y tamaños de trama
+  limitados. Además, cada conexión se comprueba contra la sesión de consola activa antes de leer la petición;
+  las conexiones de otras sesiones se cierran. El agente normal no obtiene privilegios adicionales al
+  consultarlo.
 - La ausencia de PawnIO o de permisos de administrador se refleja como una limitación visible; no se
   inventan lecturas.
 - Desde T34, el instalador concede a los usuarios interactivos un permiso de solo inicio (`RP`) sobre los dos
@@ -235,6 +239,10 @@ Estado de la revisión final:
   ese permiso para que el agente los levante al abrirse. No puede detenerlos, reconfigurarlos ni obtener
   privilegios adicionales; se acepta porque el PC es de un único usuario y los servicios se iniciarían igualmente
   al arrancar Windows.
+- Los pipes de los servicios aceptan solo clientes de la sesión de consola activa. El agente debe ejecutarse en
+  esa sesión; si se abre en otra sesión interactiva o remota, el servicio de sensores y la limpieza de Windows
+  Temp no estarán disponibles. Los procesos de la propia sesión activa comparten la frontera de confianza del
+  usuario.
 - Un dispositivo emparejado conserva sus permisos hasta que se revoque. Si el móvil se pierde, hay que
   revocarlo desde el PC.
 - La seguridad depende de la integridad del sistema operativo, del navegador de archivos del PC y del
@@ -263,7 +271,8 @@ Las pruebas automáticas y manuales cubren, entre otros:
 - límites de tamaño de cuerpo, bloques, WebSocket, historial y limpieza;
 - normalización de rutas, bloqueo de escapes, subida con SHA-256 y borrado a papelera;
 - token de limpieza de un solo uso, caducidad y omisión de elementos bloqueados;
-- pipes de sensores y del ayudante, incluidas las operaciones permitidas;
+- pipes de sensores y del ayudante, incluidas las operaciones permitidas y el rechazo de clientes fuera de la
+  sesión de consola activa;
 - instalador y desinstalación de Windows (T18), validados manualmente el 22 de diciembre de 2026.
 
 El detalle de comandos, recuentos y validaciones está en [docs/entorno.md](entorno.md) y

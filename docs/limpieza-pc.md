@@ -153,7 +153,8 @@ automático y que:
 - no abre puertos ni hace peticiones de red;
 - solo acepta las operaciones fijas de vista previa y limpieza de `%SystemRoot%\Temp`;
 - no recibe rutas del cliente;
-- se comunica por el named pipe local `ControlPc.CleanupHelper.v1` con un protocolo versionado.
+- se comunica por el named pipe local `ControlPc.CleanupHelper.v1` con un protocolo versionado y comprueba
+  que el cliente pertenece a la sesión de consola activa antes de leer la petición.
 
 Si el ayudante no está en ejecución, la categoría de temporales de Windows aparece como no disponible y el
 resto de la limpieza sigue funcionando. El instalador de T18 lo instala como servicio y lo arranca; desde T34 el
@@ -179,8 +180,8 @@ Los fallos de categorías se reflejan con `failed`. No se modifica el esquema de
   selecciones inválidas o no disponibles, fallos independientes por categoría, bloqueados y disponibilidad.
 - `CleanupApiTests` (4): permiso `cleanup`, flujo vista previa/ejecución, auditoría, token de un solo uso,
   caducidad, aislamiento por dispositivo y errores de categoría.
-- `CleanupHelperClientTests` (2): protocolo real del pipe del ayudante con vista previa y limpieza, y
-  disponibilidad cuando el pipe no existe.
+- `CleanupHelperClientTests` (3): protocolo real del pipe del ayudante con vista previa y limpieza,
+  disponibilidad cuando el pipe no existe y rechazo cuando el validador de sesión deniega el acceso.
 
 Con la toolchain cargada:
 
@@ -193,3 +194,7 @@ dotnet test .\src\pc\ControlPc.sln -c Release --no-build --no-restore
 Después de T16 pasan 261 pruebas .NET: 50 de `SensorService`, 12 de `SensorProbe`, 11 de `Core` y 188 de
 `DesktopAgent`. El ayudante de limpieza tiene además sus dos pruebas de pipe dentro de estas últimas. Las
 pruebas de interfaz WPF no son automáticas; la pestaña se comprueba a mano.
+
+T37 añade tres pruebas .NET: dos en `SensorPipeServerTests` (lectura de la sesión del cliente y rechazo de una
+sesión no válida) y una en `CleanupHelperClientTests` (el rechazo no ejecuta la limpieza). La suite local queda
+en 278 pruebas; 233 correctas y los 45 fallos conocidos de certificado del entorno.

@@ -887,3 +887,27 @@
 
    El usuario confirmó la tarea el 2026-12-23. El formato y la compilación Release con avisos como errores pasan. La suite queda en 230 de 275 pruebas correctas: las 2 pruebas nuevas de `RelayCommand` pasan y los 45 fallos son los del entorno de pruebas al cargar el certificado (Acceso denegado), ya conocidos desde T34. La validación visual se realizó con las vistas y los estilos reales y datos de ejemplo; las pruebas de clics de WPF se validan a mano.
 5. **Fecha de creación:** 2026-12-23
+
+## T37 — Endurecimiento de los canales locales · PR pendiente
+
+1. **Nombre:** Endurecimiento de los canales locales
+2. **¿Qué hace y por qué?:** Los named pipes del servicio de sensores y del ayudante de limpieza aceptaban conexiones de cualquier sesión interactiva local. Ahora, antes de leer la petición, cada servidor obtiene la sesión del cliente con `GetNamedPipeClientSessionId` y la compara con la sesión de consola activa (`WTSGetActiveConsoleSessionId`). Si no coinciden, cierra la conexión; el servicio de sensores registra además un aviso. La ACL local se mantiene. No cambia la API, ni la interfaz, ni el protocolo; el agente debe ejecutarse en la sesión de consola activa.
+3. **Dónde verlo (archivo y líneas):**
+   - `src/pc/Core/Ipc/PipeClientSessionGuard.cs` (líneas 8–39).
+   - `src/pc/SensorService/Ipc/SensorPipeServer.cs` (líneas 18–39 y 173).
+   - `src/pc/CleanupHelper/CleanupPipeServer.cs` (líneas 19–38 y 99).
+   - `tests/pc/SensorService.Tests/SensorPipeServerTests.cs` (líneas 189 y 218).
+   - `tests/pc/DesktopAgent.Tests/CleanupHelperClientTests.cs` (líneas 57 y 94).
+   - `docs/security.md` (líneas 51–52, 135 y 145).
+4. **Cómo comprobar que funciona:**
+   1. Carga la toolchain y ejecuta:
+      ```powershell
+      dotnet format .\src\pc\ControlPc.sln --verify-no-changes --no-restore
+      dotnet build .\src\pc\ControlPc.sln -c Release --no-restore -warnaserror
+      dotnet test .\src\pc\ControlPc.sln -c Release --no-build --no-restore
+      ```
+      Deberías ver la compilación correcta y 278 pruebas .NET, con 233 correctas y los 45 fallos conocidos del entorno al cargar el certificado. Las tres pruebas nuevas pasan: 6/6 en `SensorPipeServerTests` y 3/3 en `CleanupHelperClientTests`.
+   2. Para comprobar el despliegue real, compila el instalador con `.\installer\build.ps1`, cierra Control PC, ejecútalo como administrador y comprueba en Estado que el servicio de sensores carga y en Limpieza que Temporales de Windows ofrece vista previa.
+
+   El usuario confirmó la tarea el 2026-12-23 con la validación automática. El entorno del agente no tenía permisos de administrador, así que la reinstalación real no se pudo ejecutar en esa validación. `dotnet format --verify-no-changes` y la compilación Release con avisos como errores pasan.
+5. **Fecha de creación:** 2026-12-23

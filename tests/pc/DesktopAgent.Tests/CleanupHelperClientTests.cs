@@ -53,6 +53,20 @@ public sealed class CleanupHelperClientTests
         Assert.Contains("ayudante", preview.Message, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public async Task DoesNotCleanWhenTheClientIsRejectedByTheSessionGuard()
+    {
+        await using var context = await HelperContext.StartAsync(allowClient: false);
+        var filePath = Path.Combine(context.Directory.Path, "no-borrar.txt");
+        File.WriteAllBytes(filePath, new byte[4]);
+
+        var outcome = await context.Client.CleanAsync(CancellationToken.None);
+
+        Assert.False(outcome.Success);
+        Assert.False(outcome.Available);
+        Assert.True(File.Exists(filePath));
+    }
+
     private sealed class HelperContext : IAsyncDisposable
     {
         private readonly CleanupPipeServer _server;
@@ -77,11 +91,11 @@ public sealed class CleanupHelperClientTests
 
         public CleanupHelperClient Client { get; }
 
-        public static async Task<HelperContext> StartAsync()
+        public static async Task<HelperContext> StartAsync(bool allowClient = true)
         {
             var directory = new TemporaryDirectory();
             var pipeName = $"ControlPc.CleanupHelper.Tests.{Guid.NewGuid():N}";
-            var server = new CleanupPipeServer(directory.Path, pipeName);
+            var server = new CleanupPipeServer(directory.Path, pipeName, _ => allowClient);
             var cancellation = new CancellationTokenSource();
             var run = server.RunAsync(cancellation.Token);
 
