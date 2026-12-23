@@ -95,9 +95,9 @@ T24 está implementado y validado manualmente el 22 de diciembre de 2026. T25 es
 manualmente el 22 de diciembre de 2026: tras reiniciar el móvil y desbloquearlo, sin abrir MonitorPro,
 volvieron el servicio y la notificación de vigilancia. T29 está implementada y validada manualmente el
 22 de diciembre de 2026. T30 está implementado y validado manualmente el 22 de diciembre de 2026. T31 está
-implementado y validado manualmente el 22 de diciembre de 2026. La CI ejecuta comprobaciones
-equivalentes en Windows y Ubuntu
-y compila el APK de pruebas.
+  implementado y validado manualmente el 22 de diciembre de 2026. La CI ejecuta comprobaciones
+  equivalentes en Windows y Ubuntu, compila el APK de pruebas, analiza C# y Kotlin con CodeQL y revisa las
+  dependencias en cada PR.
 
 No se debe usar `connectedDebugAndroidTest` de Gradle sobre un móvil con datos que se quieran conservar: al
 terminar desinstala la app y borra sus preferencias locales, incluido el emparejamiento. Para ejecutar las
