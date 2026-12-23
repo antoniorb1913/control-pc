@@ -930,7 +930,7 @@
    El usuario confirmó la tarea el 2026-12-23. `dotnet format --verify-no-changes` y la compilación Release con avisos como errores pasan. La reparación se comprobó reproduciendo el fallo original con el binario nuevo: salida por consola, código 4 y ninguna excepción sin controlar.
 5. **Fecha de creación:** 2026-12-23
 
-## T39 — Legibilidad del resumen del panel Android · PR pendiente
+## T39 — Legibilidad del resumen del panel Android · PR #39
 
 1. **Nombre:** Legibilidad del resumen del panel Android
 2. **¿Qué hace y por qué?:** Aumenta ligeramente los textos del bloque de salud y de las métricas del panel para mejorar la lectura en el móvil. En horizontal el título pasa de 15 a 17 sp, el subtítulo de 8 a 10 sp y la frescura de 8 a 9 sp; en vertical, el título pasa de 19 a 20 sp, el subtítulo de 12 a 13 sp y la frescura de 11 a 12 sp. Las etiquetas CPU/RAM/Almacenamiento pasan de 9 a 10 sp. En vertical, CPU y RAM ceden ancho (peso 0,9) para que Almacenamiento lo gane (peso 1,2) y se lea completo. No cambia la lógica, los colores ni las cadenas.
