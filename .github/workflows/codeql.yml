@@ -1,5 +1,9 @@
 name: CodeQL
 
+# CodeQL solo analiza C#. El trabajo java-kotlin se retiró temporalmente porque
+# CodeQL 2.27.7 no soporta Kotlin 2.5.0; se reactivará cuando haya soporte.
+# Android queda cubierto por ktlint, detekt y Android Lint.
+
 on:
   push:
     branches:
@@ -49,44 +53,3 @@ jobs:
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: "/language:csharp"
-
-  android:
-    name: Java y Kotlin (Android)
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read
-      contents: read
-      security-events: write
-    steps:
-      - name: Descargar código
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Configurar JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: "21"
-
-      - name: Configurar Android SDK
-        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
-        with:
-          packages: "platform-tools platforms;android-37.2 build-tools;36.0.0"
-
-      - name: Inicializar CodeQL
-        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        with:
-          languages: java-kotlin
-          build-mode: manual
-
-      - name: Compilar Android
-        working-directory: src/android
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon --console=plain :app:assembleDebug
-
-      - name: Analizar Java y Kotlin
-        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        with:
-          category: "/language:java-kotlin"

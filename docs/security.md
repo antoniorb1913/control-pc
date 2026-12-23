@@ -189,10 +189,12 @@ No se recopilan datos de uso, analítica ni telemetría hacia Internet. No hay n
   [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 - La CI de GitHub Actions usa `permissions: contents: read` y amplía permisos solo en los trabajos que los
   necesitan; no utiliza secretos propios para compilar y ejecuta formato, compilación y pruebas de PC y Android.
-  Las acciones de GitHub se fijan a un SHA de commit. Dependabot vigila Actions, NuGet y Gradle; CodeQL analiza
-  C# y Kotlin en cada push a `main`, en las PR y semanalmente; la revisión de dependencias bloquea
-  vulnerabilidades altas en las PR. Las alertas y actualizaciones de seguridad de Dependabot se habilitan en los
-  ajustes del repositorio, no en un archivo. Las pruebas de hardware y del instalador son manuales.
+  Las acciones de GitHub se fijan a un SHA de commit. Dependabot vigila Actions, NuGet y Gradle; CodeQL
+  analiza C# en cada push a `main`, en las PR y semanalmente. El análisis de Kotlin está desactivado
+  temporalmente porque CodeQL 2.27.7 no soporta Kotlin 2.5.0; Android se cubre con ktlint, detekt y Android
+  Lint. La revisión de dependencias bloquea vulnerabilidades altas en las PR y requiere Dependency graph
+  activado; las alertas y actualizaciones de seguridad de Dependabot se habilitan también en los ajustes del
+  repositorio, no en un archivo. Las pruebas de hardware y del instalador son manuales.
 - El APK de desarrollo se instala con `adb`. El APK de release se firma en local con la clave descrita en
   [android-app.md](android-app.md); la CI no tiene la clave ni firma releases. El instalador de Windows sigue sin
   firma de código y debe resolverse antes de distribuir binarios.
