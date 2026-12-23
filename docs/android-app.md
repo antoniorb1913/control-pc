@@ -18,7 +18,7 @@ monitorización de T31 está implementada y validada manualmente el 22 de diciem
 con R8 de T32 está implementada y validada manualmente el 22 de diciembre de 2026. El explorador de archivos de T15 está implementado y validado manualmente en ese
 móvil; las mejoras de Transferencias de T23 están implementadas y validadas manualmente. La pantalla de
 Transferencia muestra un pop-up centrado, con el fondo oscurecido y desenfocado, mientras hay actividad. La
-pantalla de Limpieza de T17 está implementada y validada manualmente. Las 95 pruebas instrumentadas pasan en
+pantalla de Limpieza de T17 está implementada y validada manualmente. Las 96 pruebas instrumentadas pasan en
 un móvil Android 13 (API 33). La ruta del permiso de red local de Android 17 queda pendiente de probar en un
 dispositivo con esa versión. La FASE 2 de T24, que adapta visualmente los menús y submenús interiores, está
 implementada y validada manualmente el 22 de diciembre de 2026; el dibujo de los gráficos no cambia y su
@@ -627,7 +627,7 @@ descargas —incluida la descarga simultánea de varios archivos—, navegación
   monitorización (códec, validación, fusión de nombres y límite de 16). En el PC de desarrollo pasan 233
   pruebas JVM en 47 suites.
 
-En el repositorio hay 95 pruebas instrumentadas (16 suites):
+En el repositorio hay 96 pruebas instrumentadas (17 suites):
 
 - `AndroidPairingStoreTest` (4 pruebas): guardado, lectura, cifrado en reposo, borrado y detección de
   corrupción con Android Keystore. Usan preferencias y una clave de prueba propias, no tocan el emparejamiento
@@ -661,6 +661,8 @@ En el repositorio hay 95 pruebas instrumentadas (16 suites):
   gráfico, apertura de la vista de solo gráficos y vuelta
   atrás, salida del modo edición con Atrás, confirmación de borrado de perfil y el diálogo de transferencia con
   sus acciones de exportar e importar.
+- `MonitoringColorPickerDialogTest` (1): los deslizadores de tono, saturación y brillo
+  reflejan su valor al cambiarlo.
 - `HistoryReportScreenTest` (3): estado inicial y validación, selección de sensores con búsqueda, cambio de
   periodo y generación de la petición, y estados de guardado, generando, sin datos y error.
 - `AndroidHistoryReportRendererTest` (1): renderiza un PDF válido con `PdfDocument` y comprueba con
@@ -679,7 +681,7 @@ En el repositorio hay 95 pruebas instrumentadas (16 suites):
 - `TransferNotificationsTest` (4): canal de transferencias, notificación de subida con progreso y cola,
   descarga con progreso indeterminado y estado de cancelación.
 
-Las 95 pruebas instrumentadas pasaron en un móvil Android 13 (API 33) por ADB inalámbrico. Para conservar
+Las 96 pruebas instrumentadas pasaron en un móvil Android 13 (API 33) por ADB inalámbrico. Para conservar
 los datos del emparejamiento, se instala con `install -r` y se lanza la instrumentación directamente. No se
 usa `connectedDebugAndroidTest` de Gradle si hay datos que conservar: al terminar desinstala la app y borra
 sus preferencias locales, incluido el emparejamiento.
@@ -728,6 +730,13 @@ y horizontal, y pasan en ambas orientaciones. La suite completa de 95 pruebas in
 Se ejecutaron además `ktlintCheck`, `detekt`, `lintDebug`, `lintRelease`, `testDebugUnitTest` (233 pruebas JVM
 en 47 suites), `assembleDebug`, `assembleDebugAndroidTest` y `assembleRelease`.
 El usuario confirmó la tarea el 2026-12-23.
+
+T36 corrige los deslizadores de tono, saturación y brillo del selector de color: el callback de cada
+`Slider` actualiza ahora su `SliderState`, que es lo que mueve la barra, además de las variables de color
+que ya refrescaban la vista previa y el porcentaje. Añade `MonitoringColorPickerDialogTest` (1 prueba
+instrumentada) para comprobar que las tres barras actualizan su estado. El 23 de diciembre de 2026 se
+ejecutó en un móvil CPH2197 con Android 13 (API 33): pasan las 96 pruebas instrumentadas. El usuario
+confirmó que las tres barras se mueven correctamente.
 
 ```powershell
 . .\scripts\use-toolchain.ps1

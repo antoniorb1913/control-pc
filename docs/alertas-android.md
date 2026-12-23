@@ -120,7 +120,7 @@ Pop-Location
 
 En el PC de desarrollo pasan 233 pruebas JVM en 47 suites. Las pruebas de esta tarea cubren el cliente HTTP y
 su validación, el cursor, la inicialización, la paginación, la política de notificaciones y, desde T25, la
-política de reinicio tras `BOOT_COMPLETED` o `MY_PACKAGE_REPLACED`. Las 95 pruebas instrumentadas en 16
+política de reinicio tras `BOOT_COMPLETED` o `MY_PACKAGE_REPLACED`. Las 96 pruebas instrumentadas en 17
 suites pasaron en el móvil de pruebas con Android 13 (API 33), incluidas las de canales y contenido de
 notificaciones, el almacén de vigilancia y los ocho casos actuales de Ajustes.
 

@@ -97,7 +97,7 @@ Las versiones transitivas están fijadas en los `packages.lock.json` de cada pro
 forma revisada, por lo que el lint de Android no trata «hay una versión más nueva disponible» como error.
 
 En el PC de desarrollo, la suite del PC suma 273 pruebas .NET (50 de SensorService, 12 de SensorProbe, 12 de Core
-y 199 de DesktopAgent; T34 añade 9 pruebas de inicio de la app, arranque de servicios, cierre con WebSocket y espera de disponibilidad del sensor) y la suite de Android suma 233 pruebas JVM. Las 95 pruebas
+y 199 de DesktopAgent; T34 añade 9 pruebas de inicio de la app, arranque de servicios, cierre con WebSocket y espera de disponibilidad del sensor) y la suite de Android suma 233 pruebas JVM. Las 96 pruebas
 instrumentadas de Android pasaron en un móvil Android 13 (API 33) por ADB inalámbrico; las validaciones
 manuales de T20, T21 y T11 se completaron en ese móvil, y las de T22 y T13 también. T15 está implementado y
 validado manualmente; T23 está implementado y validado manualmente; T16 está implementado y validado
