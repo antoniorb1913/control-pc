@@ -831,7 +831,7 @@
    pasan.
 5. **Fecha de creación:** 2026-12-23
 
-## T36 — Barras de color en Monitorización · PR pendiente
+## T36 — Barras de color en Monitorización · PR #35
 
 1. **Nombre:** Barras de color en Monitorización
 2. **¿Qué hace y por qué?:** Corrige el selector de color de los gráficos. El callback de cada slider
@@ -855,4 +855,35 @@
    `assembleDebugAndroidTest` y `testDebugUnitTest` (233 pruebas JVM en 47 suites) pasan. La suite
    instrumentada completa se ejecutó en un móvil CPH2197 con Android 13 (API 33): 96 pruebas, OK, incluida
    `MonitoringColorPickerDialogTest`.
+5. **Fecha de creación:** 2026-12-23
+
+## T35 — Diseño del agente de escritorio · PR pendiente
+
+1. **Nombre:** Diseño del agente de escritorio
+2. **¿Qué hace y por qué?:** Renueva la interfaz del agente WPF con la identidad visual de la app móvil en una versión más sobria: tema oscuro centralizado, cabecera con logo y estado de la API local, barra de navegación y seis pestañas conservadas. Reorganiza Estado en tarjetas, incorpora los renders 3D de Monitorización, Transferencia y Limpieza, corrige el nombre de la app móvil a MonitorPro, mejora el estado vacío del QR, añade estados vacíos accionables en Dispositivos y Archivos, mejora la accesibilidad de controles y desplazamiento y adapta la ventana al área útil del monitor. Mantiene la estructura, las acciones y los textos técnicos; añade un comando interno para ir de Dispositivos a Emparejar.
+3. **Dónde verlo (archivo y líneas):**
+   - Tema y estilos: `src/pc/DesktopAgent/Ui/Theme/ControlPcTheme.xaml` (paleta en la línea 4, tipografía en la 61, tarjetas en la 108 y desplazamiento desde la 289).
+   - Ventana y cabecera: `src/pc/DesktopAgent/MainWindow.xaml` (líneas 20, 52 y 84) y `src/pc/DesktopAgent/MainWindow.xaml.cs` (líneas 19, 21, 51, 103 y 108).
+   - Título oscuro: `src/pc/DesktopAgent/Ui/Services/WindowThemeService.cs` (líneas 1–31).
+   - Estado y Emparejar: `src/pc/DesktopAgent/Ui/Views/StatusView.xaml` (línea 184) y `src/pc/DesktopAgent/Ui/Views/PairingView.xaml` (línea 28 y líneas 51–62).
+   - Estados vacíos y accesibilidad: `src/pc/DesktopAgent/Ui/Views/DevicesView.xaml` (líneas 69–74 y 146), `src/pc/DesktopAgent/Ui/Views/FilesView.xaml` (líneas 83–88 y 131) y `src/pc/DesktopAgent/Ui/Views/CleanupView.xaml` (línea 100).
+   - Navegación y pruebas: `src/pc/DesktopAgent/Ui/ViewModels/MainViewModel.cs` (líneas 43, 86 y 88), `src/pc/DesktopAgent/Ui/ViewModels/RelayCommand.cs` (líneas 1–31) y `tests/pc/DesktopAgent.Tests/RelayCommandTests.cs` (líneas 1–30).
+   - Documentación: `docs/app-escritorio.md` (líneas 86–95).
+4. **Cómo comprobar que funciona:**
+   1. Cierra la app instalada desde la bandeja y ejecuta el agente de esta rama con:
+      ```powershell
+      . .\scripts\use-toolchain.ps1
+      dotnet run --project .\src\pc\DesktopAgent\ControlPc.DesktopAgent.csproj -c Release
+      ```
+   2. Recorre las seis pestañas. Deben mantener el tema oscuro, el logo sin recuadro, la cabecera con la píldora de la API y la barra de título oscura.
+   3. En Estado, el detalle técnico del servicio de sensores debe estar visible con servicio, fuente, sensores, muestreo, administrador, PawnIO y última lectura.
+   4. En Emparejar, el texto debe nombrar la app MonitorPro y la placa sin QR debe explicar cómo generar el código. Al generarlo, el QR debe verse sobre fondo blanco.
+   5. Con la lista vacía, Dispositivos debe ofrecer Emparejar un móvil y Archivos Añadir carpeta. En ventanas pequeñas, el contenido debe desplazarse con la barra oscura.
+   6. Ejecutar:
+      ```powershell
+      dotnet format .\src\pc\ControlPc.sln --verify-no-changes
+      dotnet build .\src\pc\ControlPc.sln -c Release --no-restore -warnaserror
+      ```
+
+   El usuario confirmó la tarea el 2026-12-23. El formato y la compilación Release con avisos como errores pasan. La suite queda en 230 de 275 pruebas correctas: las 2 pruebas nuevas de `RelayCommand` pasan y los 45 fallos son los del entorno de pruebas al cargar el certificado (Acceso denegado), ya conocidos desde T34. La validación visual se realizó con las vistas y los estilos reales y datos de ejemplo; las pruebas de clics de WPF se validan a mano.
 5. **Fecha de creación:** 2026-12-23

@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using ControlPc.DesktopAgent.Ui;
+using ControlPc.DesktopAgent.Ui.Services;
 using ControlPc.DesktopAgent.Ui.ViewModels;
 
 namespace ControlPc.DesktopAgent;
@@ -15,7 +16,9 @@ public partial class MainWindow : Window
         ArgumentNullException.ThrowIfNull(viewModel);
 
         InitializeComponent();
+        FitToWorkArea();
         DataContext = viewModel;
+        viewModel.PageRequested += OnPageRequested;
         IsVisibleChanged += OnWindowIsVisibleChanged;
     }
 
@@ -40,6 +43,12 @@ public partial class MainWindow : Window
     {
         ShowWindowCore();
         Activate();
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        WindowThemeService.ApplyDarkTitleBar(this);
     }
 
     protected override void OnClosing(CancelEventArgs e)
@@ -89,6 +98,18 @@ public partial class MainWindow : Window
         }
 
         await viewModel.SelectPageAsync(PageTabs.SelectedIndex);
+    }
+
+    private void OnPageRequested(MainPage page)
+    {
+        ShowPage(page);
+    }
+
+    private void FitToWorkArea()
+    {
+        var workArea = SystemParameters.WorkArea;
+        Height = Math.Min(Height, Math.Max(MinHeight, workArea.Height));
+        Width = Math.Min(Width, Math.Max(MinWidth, workArea.Width));
     }
 
     private void ShowWindowCore()

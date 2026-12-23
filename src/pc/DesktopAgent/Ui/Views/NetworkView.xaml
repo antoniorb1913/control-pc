@@ -61,8 +61,15 @@
 
                 <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource SectionTitleTextStyle}"
-                                   Text="Red local" />
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="8"
+                                     Height="8"
+                                     Margin="0,0,8,0"
+                                     VerticalAlignment="Center"
+                                     Fill="{StaticResource AccentBrush}" />
+                            <TextBlock Style="{StaticResource SectionTitleTextStyle}"
+                                       Text="Red local" />
+                        </StackPanel>
                         <Grid Margin="0,12,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="130" />
@@ -89,10 +96,17 @@
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                <Border Grid.Column="2" Style="{StaticResource CyanCardBorderStyle}">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource SectionTitleTextStyle}"
-                                   Text="API local" />
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="8"
+                                     Height="8"
+                                     Margin="0,0,8,0"
+                                     VerticalAlignment="Center"
+                                     Fill="{StaticResource AccentBrush}" />
+                            <TextBlock Style="{StaticResource SectionTitleTextStyle}"
+                                       Text="API local" />
+                        </StackPanel>
                         <Grid Margin="0,12,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="120" />
@@ -114,7 +128,7 @@
                 </Border>
             </Grid>
 
-            <Border Margin="0,16,0,0" Style="{StaticResource CardBorderStyle}">
+            <Border Margin="0,16,0,0" Style="{StaticResource VioletCardBorderStyle}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -124,10 +138,17 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Row="0"
-                               Grid.Column="0"
-                               Style="{StaticResource SectionTitleTextStyle}"
-                               Text="Certificado TLS" />
+                    <StackPanel Grid.Row="0"
+                                Grid.Column="0"
+                                Orientation="Horizontal">
+                        <Ellipse Width="8"
+                                 Height="8"
+                                 Margin="0,0,8,0"
+                                 VerticalAlignment="Center"
+                                 Fill="{StaticResource VioletBrush}" />
+                        <TextBlock Style="{StaticResource SectionTitleTextStyle}"
+                                   Text="Certificado TLS" />
+                    </StackPanel>
                     <Button Grid.Row="0"
                             Grid.Column="1"
                             Padding="12,6"
@@ -160,8 +181,15 @@
 
             <Border Margin="0,16,0,0" Style="{StaticResource CardBorderStyle}">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource SectionTitleTextStyle}"
-                               Text="Cómo se protege la API" />
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="8"
+                                 Height="8"
+                                 Margin="0,0,8,0"
+                                 VerticalAlignment="Center"
+                                 Fill="{StaticResource VioletBrush}" />
+                        <TextBlock Style="{StaticResource SectionTitleTextStyle}"
+                                   Text="Cómo se protege la API" />
+                    </StackPanel>
                     <TextBlock Margin="0,10,0,0"
                                Style="{StaticResource BodyTextStyle}"
                                Text="Control PC solo abre la API en una interfaz Ethernet o Wi-Fi activa con una dirección IPv4 privada, un perfil de red privado o de dominio y el firewall de Windows activado. La interfaz se elige automáticamente; si cambia la red, el agente vuelve a comprobarla y detiene o reinicia la API según corresponda." />

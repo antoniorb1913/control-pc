@@ -6,6 +6,18 @@
              mc:Ignorable="d"
              d:DesignHeight="650"
              d:DesignWidth="900">
+    <UserControl.Resources>
+        <Style x:Key="PermissionDescriptionTextStyle"
+               TargetType="{x:Type TextBlock}"
+               BasedOn="{StaticResource MutedTextStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding CanEditPermissions}" Value="False">
+                    <Setter Property="Opacity" Value="0.55" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
     <ScrollViewer VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled">
         <StackPanel>
@@ -13,7 +25,7 @@
                        Text="Emparejar un móvil" />
             <TextBlock Margin="0,4,0,18"
                        Style="{StaticResource MutedTextStyle}"
-                       Text="Genera un código QR temporal y escanéalo con la app de Control PC. El código solo es válido mientras esta pantalla permanece abierta." />
+                       Text="Genera un código QR temporal y escanéalo con la app MonitorPro. El código solo es válido mientras esta pantalla permanece abierta." />
 
             <Border Style="{StaticResource WarningBorderStyle}"
                     Visibility="{Binding RuntimeWarning, Converter={StaticResource StringToVisibility}}">
@@ -21,7 +33,7 @@
                            Text="{Binding RuntimeWarning}" />
             </Border>
 
-            <Border Style="{StaticResource CardBorderStyle}">
+            <Border Style="{StaticResource CyanCardBorderStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -34,10 +46,20 @@
                         <Border Width="340"
                                 Height="340"
                                 Padding="20"
-                                Background="White"
-                                BorderBrush="{StaticResource BorderBrush}"
                                 BorderThickness="1"
-                                CornerRadius="8">
+                                CornerRadius="14">
+                            <Border.Style>
+                                <Style TargetType="{x:Type Border}">
+                                    <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+                                    <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasQr}" Value="True">
+                                            <Setter Property="Background" Value="White" />
+                                            <Setter Property="BorderBrush" Value="#26000000" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
                             <Grid>
                                 <Path Data="{Binding QrGeometry}"
                                       Fill="#111827"
@@ -45,7 +67,7 @@
                                       Visibility="{Binding HasQr, Converter={StaticResource BoolToVisibility}}" />
                                 <TextBlock HorizontalAlignment="Center"
                                            VerticalAlignment="Center"
-                                           MaxWidth="220"
+                                           MaxWidth="250"
                                            Style="{StaticResource MutedTextStyle}"
                                            Text="{Binding PlaceholderText}"
                                            TextAlignment="Center"
@@ -68,8 +90,15 @@
                     </StackPanel>
 
                     <StackPanel Grid.Column="2">
-                        <TextBlock Style="{StaticResource SectionTitleTextStyle}"
-                                   Text="Permisos de este dispositivo" />
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="8"
+                                     Height="8"
+                                     Margin="0,0,8,0"
+                                     VerticalAlignment="Center"
+                                     Fill="{StaticResource AccentBrush}" />
+                            <TextBlock Style="{StaticResource SectionTitleTextStyle}"
+                                       Text="Permisos de este dispositivo" />
+                        </StackPanel>
                         <TextBlock Margin="0,6,0,14"
                                    Style="{StaticResource MutedTextStyle}"
                                    Text="El móvil recibirá un token propio. Puedes conceder solo los permisos que necesite." />
@@ -78,24 +107,24 @@
                                   Content="Monitorización"
                                   IsChecked="{Binding AllowMonitor, Mode=TwoWay}"
                                   IsEnabled="{Binding CanEditPermissions}" />
-                        <TextBlock Margin="22,0,0,10"
-                                   Style="{StaticResource MutedTextStyle}"
+                        <TextBlock Margin="28,0,0,10"
+                                   Style="{StaticResource PermissionDescriptionTextStyle}"
                                    Text="Ver sensores, temperaturas, cargas y estado del PC." />
 
                         <CheckBox Margin="0,0,0,2"
                                   Content="Archivos"
                                   IsChecked="{Binding AllowFiles, Mode=TwoWay}"
                                   IsEnabled="{Binding CanEditPermissions}" />
-                        <TextBlock Margin="22,0,0,10"
-                                   Style="{StaticResource MutedTextStyle}"
+                        <TextBlock Margin="28,0,0,10"
+                                   Style="{StaticResource PermissionDescriptionTextStyle}"
                                    Text="Explorar las carpetas autorizadas y transferir archivos." />
 
                         <CheckBox Margin="0,0,0,2"
                                   Content="Limpieza"
                                   IsChecked="{Binding AllowCleanup, Mode=TwoWay}"
                                   IsEnabled="{Binding CanEditPermissions}" />
-                        <TextBlock Margin="22,0,0,0"
-                                   Style="{StaticResource MutedTextStyle}"
+                        <TextBlock Margin="28,0,0,0"
+                                   Style="{StaticResource PermissionDescriptionTextStyle}"
                                    Text="Preparar y ejecutar limpiezas de papelera y temporales permitidos." />
 
                         <TextBlock Margin="0,8,0,0"
@@ -137,8 +166,15 @@
 
             <Border Margin="0,16,0,0" Style="{StaticResource CardBorderStyle}">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource SectionTitleTextStyle}"
-                               Text="Cómo funciona" />
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="8"
+                                 Height="8"
+                                 Margin="0,0,8,0"
+                                 VerticalAlignment="Center"
+                                 Fill="{StaticResource AccentBrush}" />
+                        <TextBlock Style="{StaticResource SectionTitleTextStyle}"
+                                   Text="Cómo funciona" />
+                    </StackPanel>
                     <TextBlock Margin="0,10,0,0"
                                Style="{StaticResource BodyTextStyle}"
                                Text="El QR contiene la dirección local del PC, el puerto, la huella del certificado TLS, un identificador de sesión y un código temporal. El PC decide los permisos y solo entrega el token cuando el móvil completa el emparejamiento." />

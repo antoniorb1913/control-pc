@@ -55,11 +55,23 @@
             <Border Style="{StaticResource CardBorderStyle}"
                     Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource SectionTitleTextStyle}"
-                               Text="Todavía no hay dispositivos emparejados" />
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="8"
+                                 Height="8"
+                                 Margin="0,0,8,0"
+                                 VerticalAlignment="Center"
+                                 Fill="{StaticResource AccentBrush}" />
+                        <TextBlock Style="{StaticResource SectionTitleTextStyle}"
+                                   Text="Todavía no hay dispositivos emparejados" />
+                    </StackPanel>
                     <TextBlock Margin="0,8,0,0"
                                Style="{StaticResource BodyTextStyle}"
-                               Text="Abre la pestaña Emparejar, genera un QR y escanéalo desde la app del móvil. Aquí aparecerá cada dispositivo con sus permisos y podrás revocarlo." />
+                               Text="Abre la pestaña Emparejar, genera un QR y escanéalo desde la app MonitorPro. Aquí aparecerá cada dispositivo con sus permisos y podrás revocarlo." />
+                    <Button Margin="0,16,0,0"
+                            HorizontalAlignment="Left"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Command="{Binding DataContext.OpenPairingCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                            Content="Emparejar un móvil" />
                 </StackPanel>
             </Border>
 
@@ -82,11 +94,24 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock FontSize="17"
-                                               FontWeight="SemiBold"
-                                               Foreground="{StaticResource TextBrush}"
-                                               Text="{Binding Name}"
-                                               TextWrapping="Wrap" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Ellipse Grid.Column="0"
+                                                 Width="8"
+                                                 Height="8"
+                                                 Margin="0,7,9,0"
+                                                 VerticalAlignment="Top"
+                                                 Fill="{StaticResource AccentBrush}" />
+                                        <TextBlock Grid.Column="1"
+                                                   FontSize="17"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextBrush}"
+                                                   Text="{Binding Name}"
+                                                   TextWrapping="Wrap" />
+                                    </Grid>
                                     <TextBlock Margin="0,4,0,0"
                                                Text="{Binding StatusText}">
                                         <TextBlock.Style>
@@ -118,6 +143,7 @@
                                         Padding="14,7"
                                         VerticalAlignment="Center"
                                         Style="{StaticResource DangerButtonStyle}"
+                                        AutomationProperties.Name="{Binding Name, StringFormat=Revocar el acceso de {0}}"
                                         Command="{Binding RevokeCommand}"
                                         Content="Revocar" />
                             </Grid>

@@ -24,6 +24,9 @@
 
   <ItemGroup>
     <Resource Include="Assets\ControlPc.ico" />
+    <Resource Include="Assets\Limpieza3D.png" />
+    <Resource Include="Assets\Monitorizacion3D.png" />
+    <Resource Include="Assets\Transferencia3D.png" />
   </ItemGroup>
 
   <ItemGroup>

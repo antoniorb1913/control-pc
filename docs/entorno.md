@@ -86,7 +86,7 @@ Push-Location .\src\android
 Pop-Location
 ```
 
-La suite del PC suma 273 pruebas .NET (T34 añade 9: 3 del registro de inicio, 2 del arranque de servicios, 1 del cierre con un WebSocket activo y 3 de la espera de disponibilidad del sensor) y la de Android 233 pruebas JVM.
+La suite del PC suma 275 pruebas .NET (T34 añade 9: 3 del registro de inicio, 2 del arranque de servicios, 1 del cierre con un WebSocket activo y 3 de la espera de disponibilidad del sensor) y la de Android 233 pruebas JVM.
 Las 96 pruebas instrumentadas actuales pasaron en un móvil Android 13 (API 33) por ADB inalámbrico; el panel de T20 y la monitorización de
 T21, el historial de T11, el informe de T22, las alertas locales de T13 y T15 se validaron manualmente en ese
 móvil. T23 está implementado y validado manualmente. T16 está implementado y validado manualmente. T17 está
