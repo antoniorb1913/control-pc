@@ -11,17 +11,25 @@
         <StackPanel>
             <Grid>
                 <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <StackPanel>
+                <Image Grid.Column="0"
+                       Width="58"
+                       Height="44"
+                       VerticalAlignment="Center"
+                       Source="pack://application:,,,/ControlPc.DesktopAgent;component/Assets/Limpieza3D.png"
+                       Stretch="Uniform" />
+                <StackPanel Grid.Column="1"
+                            Margin="14,0,0,0">
                     <TextBlock Style="{StaticResource PageTitleTextStyle}"
                                Text="Limpieza del PC" />
                     <TextBlock Margin="0,4,0,0"
                                Style="{StaticResource MutedTextStyle}"
                                Text="Revisa cuánto ocupa cada categoría antes de eliminar nada. La limpieza es permanente y se confirma después." />
                 </StackPanel>
-                <StackPanel Grid.Column="1"
+                <StackPanel Grid.Column="2"
                             Orientation="Horizontal"
                             VerticalAlignment="Top">
                     <Button Margin="0,0,10,0"
@@ -58,30 +66,38 @@
                              IsIndeterminate="True" />
             </StackPanel>
 
-            <Border Style="{StaticResource CardBorderStyle}">
+            <Border Style="{StaticResource GreenCardBorderStyle}">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource SectionTitleTextStyle}"
-                               Text="Categorías" />
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="8"
+                                 Height="8"
+                                 Margin="0,0,8,0"
+                                 VerticalAlignment="Center"
+                                 Fill="{StaticResource GreenBrush}" />
+                        <TextBlock Style="{StaticResource SectionTitleTextStyle}"
+                                   Text="Categorías" />
+                    </StackPanel>
                     <TextBlock Margin="0,6,0,16"
                                Style="{StaticResource MutedTextStyle}"
                                Text="Solo se limpia lo que selecciones. Las carpetas raíz se conservan y los archivos en uso se omiten." />
                     <ItemsControl ItemsSource="{Binding Categories}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Margin="0,0,0,10"
-                                        Padding="14,12"
+                                <Border Margin="0,0,0,8"
+                                        Padding="16,11"
                                         Background="{StaticResource SurfaceBrush}"
                                         BorderBrush="{StaticResource BorderBrush}"
                                         BorderThickness="1"
-                                        CornerRadius="8">
+                                        CornerRadius="12">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
                                         <CheckBox Grid.Column="0"
-                                                  Margin="0,2,12,0"
+                                                  Margin="0,2,6,0"
                                                   VerticalAlignment="Top"
+                                                  AutomationProperties.Name="{Binding Name}"
                                                   IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                                   IsEnabled="{Binding IsAvailable}" />
                                         <StackPanel Grid.Column="1">

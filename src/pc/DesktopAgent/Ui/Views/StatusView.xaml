@@ -4,14 +4,14 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
-             d:DesignHeight="600"
+             d:DesignHeight="700"
              d:DesignWidth="900">
     <ScrollViewer VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled">
         <StackPanel>
             <TextBlock Style="{StaticResource PageTitleTextStyle}"
                        Text="Estado del agente" />
-            <TextBlock Margin="0,4,0,18"
+            <TextBlock Margin="0,6,0,20"
                        Style="{StaticResource MutedTextStyle}"
                        Text="Resumen de la API local, la red detectada y el servicio de sensores." />
 
@@ -27,66 +27,142 @@
                     <ColumnDefinition Width="16" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="16" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-                <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
-                    <StackPanel>
-                        <TextBlock Style="{StaticResource SectionTitleTextStyle}"
-                                   Text="API local" />
-                        <TextBlock Margin="0,10,0,4"
-                                   FontSize="24"
-                                   FontWeight="SemiBold"
-                                   Foreground="{StaticResource AccentBrush}"
-                                   Text="{Binding ApiStateText}" />
-                        <TextBlock Style="{StaticResource BodyTextStyle}"
-                                   Text="{Binding ApiDetailText}" />
-                        <TextBlock Margin="0,16,0,0"
-                                   Style="{StaticResource SmallLabelTextStyle}"
-                                   Text="Red" />
-                        <TextBlock Margin="0,4,0,0"
-                                   Style="{StaticResource BodyTextStyle}"
-                                   Text="{Binding NetworkSummaryText}" />
-                        <TextBlock Margin="0,4,0,0"
-                                   Style="{StaticResource MutedTextStyle}"
-                                   Text="{Binding NetworkMessageText}" />
-                        <TextBlock Margin="0,14,0,0"
-                                   Style="{StaticResource SmallLabelTextStyle}"
-                                   Text="Descubrimiento" />
-                        <TextBlock Margin="0,4,0,0"
-                                   Style="{StaticResource MutedTextStyle}"
-                                   Text="{Binding MdnsText}" />
-                    </StackPanel>
-                </Border>
-
-                <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                <Border Grid.Row="0"
+                        Grid.Column="0"
+                        Style="{StaticResource CyanCardBorderStyle}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
 
-                        <TextBlock Grid.Row="0"
-                                   Grid.Column="0"
-                                   Style="{StaticResource SectionTitleTextStyle}"
-                                   Text="Servicio de sensores" />
-                        <Button Grid.Row="0"
-                                Grid.Column="1"
-                                Padding="12,6"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                Command="{Binding RefreshCommand}"
-                                Content="Actualizar" />
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
+                                <Ellipse Width="8"
+                                         Height="8"
+                                         Margin="0,0,8,0"
+                                         VerticalAlignment="Center"
+                                         Fill="{StaticResource AccentBrush}" />
+                                <TextBlock Style="{StaticResource SectionTitleTextStyle}"
+                                           Text="API local" />
+                            </StackPanel>
+                            <Image Grid.Column="1"
+                                   Width="64"
+                                   Height="48"
+                                   Margin="8,-3,-2,0"
+                                   Source="pack://application:,,,/ControlPc.DesktopAgent;component/Assets/Monitorizacion3D.png"
+                                   Stretch="Uniform" />
+                        </Grid>
 
-                        <StackPanel Grid.Row="1"
-                                    Grid.Column="0"
-                                    Grid.ColumnSpan="2"
-                                    Margin="0,10,0,0">
-                            <TextBlock FontSize="22"
-                                       FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextBrush}"
-                                       Text="{Binding SensorConnectionText}" />
+                        <StackPanel Grid.Row="1">
+                            <TextBlock Margin="0,8,0,4"
+                                       Text="{Binding ApiStateText}">
+                                <TextBlock.Style>
+                                    <Style TargetType="{x:Type TextBlock}" BasedOn="{StaticResource HeroStateTextStyle}">
+                                        <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ApiStateText}" Value="Detenida">
+                                                <Setter Property="Foreground" Value="{StaticResource WarningTextBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding ApiStateText}" Value="Comprobando…">
+                                                <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock Style="{StaticResource BodyTextStyle}"
+                                       Text="{Binding ApiDetailText}" />
+                            <Border Height="1"
+                                    Margin="0,16,0,14"
+                                    Background="{StaticResource DividerBrush}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Style="{StaticResource SmallLabelTextStyle}"
+                                               Text="Red" />
+                                    <TextBlock Margin="0,4,0,0"
+                                               Style="{StaticResource BodyTextStyle}"
+                                               Text="{Binding NetworkSummaryText}" />
+                                    <TextBlock Margin="0,3,0,0"
+                                               Style="{StaticResource MutedTextStyle}"
+                                               Text="{Binding NetworkMessageText}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Style="{StaticResource SmallLabelTextStyle}"
+                                               Text="Descubrimiento" />
+                                    <TextBlock Margin="0,4,0,0"
+                                               Style="{StaticResource MutedTextStyle}"
+                                               Text="{Binding MdnsText}" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="0"
+                        Grid.Column="2"
+                        Style="{StaticResource GreenCardBorderStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse Width="8"
+                                         Height="8"
+                                         Margin="0,0,8,0"
+                                         VerticalAlignment="Center"
+                                         Fill="{StaticResource GreenBrush}" />
+                                <TextBlock Style="{StaticResource SectionTitleTextStyle}"
+                                           Text="Servicio de sensores" />
+                            </StackPanel>
+                            <Button Grid.Column="1"
+                                    Padding="12,6"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding RefreshCommand}"
+                                    Content="Actualizar" />
+                        </Grid>
+
+                        <StackPanel Grid.Row="1" Margin="0,12,0,0">
+                            <TextBlock Text="{Binding SensorConnectionText}">
+                                <TextBlock.Style>
+                                    <Style TargetType="{x:Type TextBlock}" BasedOn="{StaticResource HeroStateTextStyle}">
+                                        <Setter Property="Foreground" Value="{StaticResource GreenBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SensorConnectionText}" Value="Comprobando…">
+                                                <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding SensorConnectionText}" Value="Conectado, esperando lecturas">
+                                                <Setter Property="Foreground" Value="{StaticResource WarningTextBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding SensorConnectionText}" Value="No disponible">
+                                                <Setter Property="Foreground" Value="{StaticResource ErrorTextBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                             <TextBlock Margin="0,6,0,0"
                                        Foreground="{StaticResource AccentBrush}"
                                        Text="Actualizando…"
@@ -103,45 +179,65 @@
                                 <TextBlock Style="{StaticResource ErrorTextStyle}"
                                            Text="{Binding SensorErrorText}" />
                             </Border>
-                            <TextBlock Margin="0,12,0,0"
+                            <TextBlock Margin="0,14,0,0"
                                        Style="{StaticResource BodyTextStyle}"
                                        Text="{Binding SensorSummaryText}" />
                         </StackPanel>
                     </Grid>
                 </Border>
+
+                <Border Grid.Row="2"
+                        Grid.Column="0"
+                        Style="{StaticResource VioletCardBorderStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="8"
+                                     Height="8"
+                                     Margin="0,0,8,0"
+                                     VerticalAlignment="Center"
+                                     Fill="{StaticResource VioletBrush}" />
+                            <TextBlock Style="{StaticResource SectionTitleTextStyle}"
+                                       Text="Inicio con Windows" />
+                        </StackPanel>
+                        <CheckBox Margin="0,16,0,0"
+                                  Style="{StaticResource ToggleSwitchCheckBoxStyle}"
+                                  Content="Iniciar Control PC al iniciar sesión en Windows"
+                                  IsChecked="{Binding StartWithWindows, Mode=TwoWay}" />
+                        <TextBlock Margin="0,12,0,0"
+                                   Style="{StaticResource MutedTextStyle}"
+                                   Text="Desactivado por defecto. Esta opción solo controla la ventana del agente; los servicios de sensores y limpieza siguen iniciándose con Windows y, si están parados, el agente los inicia al abrirse. Si está desactivado, abre Control PC desde el acceso directo o el ejecutable cuando lo necesites." />
+                        <Border Margin="0,12,0,0"
+                                Style="{StaticResource ErrorBorderStyle}"
+                                Visibility="{Binding StartupSettingErrorText, Converter={StaticResource StringToVisibility}}">
+                            <TextBlock Style="{StaticResource ErrorTextStyle}"
+                                       Text="{Binding StartupSettingErrorText}" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="2"
+                        Grid.Column="2"
+                        Style="{StaticResource CardBorderStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="8"
+                                     Height="8"
+                                     Margin="0,0,8,0"
+                                     VerticalAlignment="Center"
+                                     Fill="{StaticResource AccentBrush}"
+                                     Opacity="0.75" />
+                            <TextBlock Style="{StaticResource SectionTitleTextStyle}"
+                                       Text="Qué se está comprobando" />
+                        </StackPanel>
+                        <TextBlock Margin="0,12,0,0"
+                                   Style="{StaticResource BodyTextStyle}"
+                                   Text="La API local solo se abre en una red privada con el firewall activado. El servicio de sensores se consulta a través de su canal local; si no está iniciado, aparecerá como no disponible." />
+                        <TextBlock Margin="0,8,0,0"
+                                   Style="{StaticResource MutedTextStyle}"
+                                   Text="El emparejamiento y los dispositivos se gestionan desde las pestañas superiores." />
+                    </StackPanel>
+                </Border>
             </Grid>
-
-            <Border Margin="0,16,0,0" Style="{StaticResource CardBorderStyle}">
-                <StackPanel>
-                    <TextBlock Style="{StaticResource SectionTitleTextStyle}"
-                               Text="Inicio con Windows" />
-                    <CheckBox Margin="0,10,0,0"
-                              Content="Iniciar Control PC al iniciar sesión en Windows"
-                              IsChecked="{Binding StartWithWindows, Mode=TwoWay}" />
-                    <TextBlock Margin="0,8,0,0"
-                               Style="{StaticResource MutedTextStyle}"
-                               Text="Desactivado por defecto. Esta opción solo controla la ventana del agente; los servicios de sensores y limpieza siguen iniciándose con Windows y, si están parados, el agente los inicia al abrirse. Si está desactivado, abre Control PC desde el acceso directo o el ejecutable cuando lo necesites." />
-                    <Border Margin="0,12,0,0"
-                            Style="{StaticResource ErrorBorderStyle}"
-                            Visibility="{Binding StartupSettingErrorText, Converter={StaticResource StringToVisibility}}">
-                        <TextBlock Style="{StaticResource ErrorTextStyle}"
-                                   Text="{Binding StartupSettingErrorText}" />
-                    </Border>
-                </StackPanel>
-            </Border>
-
-            <Border Margin="0,16,0,0" Style="{StaticResource CardBorderStyle}">
-                <StackPanel>
-                    <TextBlock Style="{StaticResource SectionTitleTextStyle}"
-                               Text="Qué se está comprobando" />
-                    <TextBlock Margin="0,10,0,0"
-                               Style="{StaticResource BodyTextStyle}"
-                               Text="La API local solo se abre en una red privada con el firewall activado. El servicio de sensores se consulta a través de su canal local; si no está iniciado, aparecerá como no disponible." />
-                    <TextBlock Margin="0,8,0,0"
-                               Style="{StaticResource MutedTextStyle}"
-                               Text="El emparejamiento y los dispositivos se gestionan desde las pestañas superiores." />
-                </StackPanel>
-            </Border>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

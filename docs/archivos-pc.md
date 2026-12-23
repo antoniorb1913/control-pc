@@ -384,7 +384,7 @@ dotnet build .\src\pc\ControlPc.sln -c Release -warnaserror
 dotnet test .\src\pc\ControlPc.sln -c Release --no-build
 ```
 
-La suite local actual suma 273 pruebas .NET: 50 de `SensorService`, 12 de
+La suite local actual suma 275 pruebas .NET: 50 de `SensorService`, 12 de
 `SensorProbe`, 12 de `Core` y 199 de `DesktopAgent`. La pestaña Archivos y la papelera real se
 validaron manualmente en el PC de desarrollo; el flujo completo desde Android se validó en T15, y T23
 añade el borrado del historial.

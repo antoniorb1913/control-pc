@@ -53,6 +53,13 @@ La app usa versiones recortadas de estos mismos renders, sin el margen transpare
 `dashboard_icon_transfer.png` y `dashboard_icon_cleanup.png`. Los PNG de 1024 × 1024 de esta carpeta son los
 recursos independientes de mayor resolución.
 
+## Iconos del agente de escritorio (T35)
+
+La interfaz WPF reutiliza los recortes de Monitorización, Transferencia y Limpieza en
+`src/pc/DesktopAgent/Assets/Monitorizacion3D.png`, `Transferencia3D.png` y `Limpieza3D.png`. Son copias de los
+recursos de Android, sin retoques para T35. El ejecutable, la ventana y la bandeja de notificaciones siguen
+usando `ControlPc.ico`.
+
 ## Iconos vectoriales del resumen
 
 Los iconos de CPU, RAM y almacenamiento de la barra de resumen se dibujan con Compose Canvas en

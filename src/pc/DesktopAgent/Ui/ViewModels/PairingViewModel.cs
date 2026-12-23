@@ -118,7 +118,7 @@ internal sealed class PairingViewModel : ObservableObject, IDisposable
             }
 
             return _runtime.IsApiRunning
-                ? "El código QR aparecerá aquí."
+                ? "Pulsa «Generar código QR» para emparejar un móvil."
                 : "La API local no está activa.";
         }
     }

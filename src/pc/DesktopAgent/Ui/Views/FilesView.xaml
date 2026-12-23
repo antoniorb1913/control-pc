@@ -11,17 +11,25 @@
         <StackPanel>
             <Grid>
                 <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <StackPanel>
+                <Image Grid.Column="0"
+                       Width="58"
+                       Height="44"
+                       VerticalAlignment="Center"
+                       Source="pack://application:,,,/ControlPc.DesktopAgent;component/Assets/Transferencia3D.png"
+                       Stretch="Uniform" />
+                <StackPanel Grid.Column="1"
+                            Margin="14,0,0,0">
                     <TextBlock Style="{StaticResource PageTitleTextStyle}"
                                Text="Carpetas autorizadas" />
                     <TextBlock Margin="0,4,0,0"
                                Style="{StaticResource MutedTextStyle}"
                                Text="Solo las carpetas que autorices aquí son accesibles desde los móviles con permiso de archivos." />
                 </StackPanel>
-                <StackPanel Grid.Column="1"
+                <StackPanel Grid.Column="2"
                             Orientation="Horizontal"
                             VerticalAlignment="Top">
                     <Button Margin="0,0,10,0"
@@ -61,11 +69,23 @@
             <Border Style="{StaticResource CardBorderStyle}"
                     Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource SectionTitleTextStyle}"
-                               Text="Todavía no hay carpetas autorizadas" />
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="8"
+                                 Height="8"
+                                 Margin="0,0,8,0"
+                                 VerticalAlignment="Center"
+                                 Fill="{StaticResource VioletBrush}" />
+                        <TextBlock Style="{StaticResource SectionTitleTextStyle}"
+                                   Text="Todavía no hay carpetas autorizadas" />
+                    </StackPanel>
                     <TextBlock Margin="0,8,0,0"
                                Style="{StaticResource BodyTextStyle}"
                                Text="Pulsa Añadir carpeta para elegir una carpeta del PC. El móvil no podrá salir de las carpetas que autorices en esta pantalla." />
+                    <Button Margin="0,16,0,0"
+                            HorizontalAlignment="Left"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Command="{Binding AddRootCommand}"
+                            Content="Añadir carpeta" />
                 </StackPanel>
             </Border>
 
@@ -80,11 +100,24 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock FontSize="17"
-                                               FontWeight="SemiBold"
-                                               Foreground="{StaticResource TextBrush}"
-                                               Text="{Binding Name}"
-                                               TextWrapping="Wrap" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Ellipse Grid.Column="0"
+                                                 Width="8"
+                                                 Height="8"
+                                                 Margin="0,7,9,0"
+                                                 VerticalAlignment="Top"
+                                                 Fill="{StaticResource VioletBrush}" />
+                                        <TextBlock Grid.Column="1"
+                                                   FontSize="17"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextBrush}"
+                                                   Text="{Binding Name}"
+                                                   TextWrapping="Wrap" />
+                                    </Grid>
                                     <TextBlock Margin="0,5,0,0"
                                                Style="{StaticResource MutedTextStyle}"
                                                Text="{Binding Path}"
@@ -95,6 +128,7 @@
                                         Padding="14,7"
                                         VerticalAlignment="Center"
                                         Style="{StaticResource DangerButtonStyle}"
+                                        AutomationProperties.Name="{Binding Name, StringFormat=Quitar la carpeta {0}}"
                                         Command="{Binding RemoveCommand}"
                                         Content="Quitar" />
                             </Grid>

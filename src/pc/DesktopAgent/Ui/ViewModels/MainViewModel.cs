@@ -1,3 +1,4 @@
+using System.Windows.Input;
 using System.Windows.Threading;
 using ControlPc.DesktopAgent.Startup;
 using ControlPc.DesktopAgent.Ui.Services;
@@ -39,6 +40,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         Network = new NetworkViewModel(runtime, dialogService);
         Files = new FilesViewModel(runtime, dialogService, folderPicker);
         Cleanup = new CleanupViewModel(runtime, dialogService);
+        OpenPairingCommand = new RelayCommand(() => PageRequested?.Invoke(MainPage.Pairing));
 
         _runtime.StatusChanged += OnRuntimeStatusChanged;
     }
@@ -80,6 +82,10 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     }
 
     public MainPage CurrentPage => _currentPage;
+
+    public event Action<MainPage>? PageRequested;
+
+    public ICommand OpenPairingCommand { get; }
 
     public async Task MarkRuntimeStartedAsync()
     {
