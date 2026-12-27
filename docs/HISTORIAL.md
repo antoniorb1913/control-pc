@@ -964,7 +964,7 @@
    Tras activar Dependency graph, la revisión de dependencias de la PR #50 pasó en verde. La PR #50 también pasó CI PC, CI Android y CodeQL C#, y en `main` pasaron CI y CodeQL; Dependabot completó sus ejecuciones y abrió actualizaciones. La PR #40 tuvo un fallo en las pruebas .NET y el trabajo CodeQL de Android falló por la falta de soporte a Kotlin 2.5.0; la PR #50 retiró ese trabajo y su CI volvió a pasar en PC y Android. El usuario confirmó la tarea el 2026-12-27.
 5. **Fecha de creación:** 2026-12-23
 
-## T41 — Precisión y decimales de sensores · PR pendiente
+## T41 — Precisión y decimales de sensores · PR #51
 
 1. **Nombre:** Precisión y decimales de sensores
 2. **¿Qué hace y por qué?:** El PC ya transmite los valores de LHM sin redondear; el problema estaba en la presentación de la app, que limitaba todo a un decimal. T41 introduce un formateo por unidad: temperaturas y porcentajes hasta 1 decimal; tensión, corriente, potencia y energía hasta 3; GB y MB hasta 2; el resto hasta 1. No rellena ceros ni inventa precisión, y el valor original se mantiene para el trazado y el historial. Documenta que algunos sensores de LHM, como `GPU Core` de temperatura, llegan enteros y que HWiNFO puede usar otra fuente o resolución. Añade 3 pruebas de formato.
