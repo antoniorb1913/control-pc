@@ -420,6 +420,19 @@ desplazamiento; los gráficos pueden llegar hasta los bordes. Las asas de mover 
 excluidas de los gestos del sistema para poder agarrarlas también junto a los bordes. La pantalla de gestión
 no muestra el lienzo: muestra la lista de tarjetas descrita arriba.
 
+### Precisión de los valores (T41)
+
+El PC no redondea las lecturas al transmitirlas. La app adapta el número de decimales a la unidad solo al
+mostrarlo y no rellena ceros: un valor que llega como 50 se ve como `50`, y uno que llega como 61,8125 se ve
+como `61,8 °C`. Las temperaturas y los porcentajes usan hasta un decimal; la tensión, la corriente, la
+potencia y la energía, hasta tres; los tamaños en GB y MB, hasta dos; el resto, hasta uno. El valor recibido se
+conserva para el trazado y el historial; el redondeo solo afecta al texto que se muestra.
+
+Algunos sensores de LibreHardwareMonitor ya llegan como enteros, por ejemplo `GPU Core` de temperatura en la
+RTX 4080 SUPER (50 °C), mientras que `GPU Hot Spot` sí trae decimales. HWiNFO puede leer otro sensor o usar otra
+fuente, así que una diferencia de precisión no implica que MonitorPro esté redondeando mal; no se inventan
+decimales. El resumen compacto del panel mantiene los porcentajes enteros por diseño.
+
 ## Transferencia de perfiles (T31 y T33)
 
 En la gestión de Monitorización, en horizontal el botón `Transferir` está en la barra lateral y en vertical
@@ -610,7 +623,7 @@ keystore local descrito arriba.
 Las pruebas JVM cubren el parseo del QR, nombres de dispositivo, validación de red, huella SHA-256, TLS
 fijado, API de emparejamiento, registro y rotación del QR, reconexión del WebSocket, cabecera
 `Authorization`, redacción de secretos, acumulación de catálogo, lecturas y volúmenes, selección de las
-temperaturas de CPU y GPU, formato de números, perfiles y su renombrado, gráficos, historial de 60 segundos,
+temperaturas de CPU y GPU, formato y precisión de números, perfiles y su renombrado, gráficos, historial de 60 segundos,
 rangos —incluido el rango 0–100 de temperaturas y porcentajes, el margen mínimo de los sensores de tamaño y
 los rangos de capacidad de `Unidades`—, disposición, límites de tamaño, título, disposición libre, conversión
 de la rejilla a lienzo libre y posiciones de la vista a pantalla completa, y el historial del PC (API HTTP,
@@ -625,8 +638,8 @@ descargas —incluida la descarga simultánea de varios archivos—, navegación
   frescura de T27, la limpieza Android (cliente HTTP, validación de respuestas, selección, ejecución y
   estados), la política de visibilidad de las barras del sistema, la selección de candidatos de
   redescubrimiento mDNS, la verificación de la dirección candidata y la transferencia de perfiles de
-  monitorización (códec, validación, fusión de nombres y límite de 16). En el PC de desarrollo pasan 233
-  pruebas JVM en 47 suites.
+  monitorización (códec, validación, fusión de nombres y límite de 16). En el PC de desarrollo pasan 236
+  pruebas JVM en 48 suites.
 
 En el repositorio hay 96 pruebas instrumentadas (17 suites):
 

@@ -945,3 +945,40 @@
 
    El 23 de diciembre de 2026 se instaló el APK de depuración en el CPH2197 (Android 13) sin borrar datos y se comprobó visualmente en vertical y horizontal. Los checks Android pasan; la tarea no añade pruebas unitarias porque el cambio es visual. El usuario confirmó la tarea el 2026-12-23.
 5. **Fecha de creación:** 2026-12-23
+
+## T40 — Seguridad de la CI y dependencias · PR #40 y #50
+
+1. **Nombre:** Seguridad de la CI y dependencias
+2. **¿Qué hace y por qué?:** Fija las acciones de GitHub a commits SHA, con la versión anotada, y elimina las credenciales persistentes del checkout. Añade Dependabot semanal para Actions, NuGet (`src/pc` y `tests/pc`) y Gradle, CodeQL para C# y la revisión de dependencias en las PR con bloqueo de severidad alta. La revisión de dependencias necesita Dependency graph activado; las alertas y actualizaciones de seguridad de Dependabot se habilitan en los ajustes del repositorio. El trabajo CodeQL de Kotlin se retiró temporalmente porque CodeQL 2.27.7 no soporta Kotlin 2.5.0; Android queda cubierto por ktlint, detekt y Android Lint. La PR #40 añade la configuración; la PR #50 deja CodeQL solo en C# y actualiza la documentación.
+3. **Dónde verlo (archivo y líneas):**
+   - `.github/workflows/ci.yml` (líneas 25–62).
+   - `.github/workflows/codeql.yml` (líneas 1–55).
+   - `.github/workflows/dependency-review.yml` (líneas 1–26).
+   - `.github/dependabot.yml` (líneas 1–22).
+   - `docs/security.md` (líneas 183–198).
+4. **Cómo comprobar que funciona:**
+   1. En los ajustes del repositorio activa Dependency graph, Dependabot alerts y Dependabot security updates.
+   2. Abre una PR y comprueba que pasan CI (PC y Android), CodeQL (C#) y Revisión de dependencias; en `main` deben quedar verdes CI y CodeQL. Sin Dependency graph, la revisión de dependencias devuelve 403.
+   3. Comprueba que Dependabot ejecuta las actualizaciones de Actions, NuGet y Gradle y abre sus PRs.
+
+   Tras activar Dependency graph, la revisión de dependencias de la PR #50 pasó en verde. La PR #50 también pasó CI PC, CI Android y CodeQL C#, y en `main` pasaron CI y CodeQL; Dependabot completó sus ejecuciones y abrió actualizaciones. La PR #40 tuvo un fallo en las pruebas .NET y el trabajo CodeQL de Android falló por la falta de soporte a Kotlin 2.5.0; la PR #50 retiró ese trabajo y su CI volvió a pasar en PC y Android. El usuario confirmó la tarea el 2026-12-27.
+5. **Fecha de creación:** 2026-12-23
+
+## T41 — Precisión y decimales de sensores · PR pendiente
+
+1. **Nombre:** Precisión y decimales de sensores
+2. **¿Qué hace y por qué?:** El PC ya transmite los valores de LHM sin redondear; el problema estaba en la presentación de la app, que limitaba todo a un decimal. T41 introduce un formateo por unidad: temperaturas y porcentajes hasta 1 decimal; tensión, corriente, potencia y energía hasta 3; GB y MB hasta 2; el resto hasta 1. No rellena ceros ni inventa precisión, y el valor original se mantiene para el trazado y el historial. Documenta que algunos sensores de LHM, como `GPU Core` de temperatura, llegan enteros y que HWiNFO puede usar otra fuente o resolución. Añade 3 pruebas de formato.
+3. **Dónde verlo (archivo y líneas):**
+   - `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/dashboard/DashboardFormat.kt` (líneas 17–33 y 59–61).
+   - `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/MonitoringCharts.kt` (líneas 421–436).
+   - `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/MonitoringCircularChart.kt` (línea 254).
+   - `src/android/app/src/test/java/io/github/antoniorb1913/controlpc/dashboard/DashboardFormatTest.kt` (líneas 17–28).
+   - `src/android/app/src/test/java/io/github/antoniorb1913/controlpc/ui/MonitoringValueFormatTest.kt` (líneas 7–22).
+   - `docs/android-app.md` (líneas 423–434).
+4. **Cómo comprobar que funciona:**
+   1. Instala el APK de depuración con `adb install -r .\src\android\app\build\outputs\apk\debug\app-debug.apk`, conservando el emparejamiento y el perfil.
+   2. Abre Monitorización → General y comprueba que los gráficos se conservan y que los valores usan los decimales de su unidad. En la prueba se vieron `TEMP CPU 43,5 °C`, `TEMP GPU 45 °C`, `USO GPU 24 %`, `TEMP C: 51,9 °C`, `TEMP D: 39,9 °C`, `LIBRE C: 384,49 GB` y `LIBRE D: 113,59 GB`.
+   3. Si comparas con HWiNFO, usa el mismo sensor; `GPU Core` de LHM puede venir entero (`45 °C`). `GPU Hot Spot` sí trae decimales.
+
+   El 2026-12-27 se ejecutaron `ktlintCheck`, `detekt`, `lintDebug`, `testDebugUnitTest` (236 pruebas JVM en 48 suites), `assembleDebug` y `assembleDebugAndroidTest`, todos en verde. El APK se instaló en el CPH2197 (Android 13) por ADB inalámbrico con `adb install -r`; la huella de `controlpc_monitoring.xml` y del emparejamiento fue idéntica antes y después, y el perfil General se conservó. La app conectó en vivo y mostró los valores. El perfil no tenía gráficos de tensión o potencia; esos decimales están cubiertos por las pruebas de formato. El usuario confirmó la tarea el 2026-12-27.
+5. **Fecha de creación:** 2026-12-27
