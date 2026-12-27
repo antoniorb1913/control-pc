@@ -32,7 +32,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import io.github.antoniorb1913.controlpc.R
-import io.github.antoniorb1913.controlpc.dashboard.formatDashboardNumber
+import io.github.antoniorb1913.controlpc.dashboard.formatSensorNumber
 import io.github.antoniorb1913.controlpc.monitoring.MonitoringResolvedRange
 import io.github.antoniorb1913.controlpc.monitoring.monitoringGaugeProgress
 import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
@@ -251,7 +251,7 @@ private fun circularValueText(
     unit: String,
 ): AnnotatedString =
     buildAnnotatedString {
-        append(currentValue?.let(::formatDashboardNumber) ?: CIRCULAR_DASH)
+        append(currentValue?.let { formatSensorNumber(it, unit) } ?: CIRCULAR_DASH)
         if (unit.isNotBlank()) {
             append(" ")
             withStyle(SpanStyle(color = ControlPcColors.TextSecondary)) { append(unit) }

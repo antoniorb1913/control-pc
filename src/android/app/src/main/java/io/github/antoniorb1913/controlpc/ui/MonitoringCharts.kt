@@ -38,7 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.antoniorb1913.controlpc.R
-import io.github.antoniorb1913.controlpc.dashboard.formatDashboardNumber
+import io.github.antoniorb1913.controlpc.dashboard.formatSensorNumber
 import io.github.antoniorb1913.controlpc.monitoring.MONITORING_HISTORY_WINDOW_MILLIS
 import io.github.antoniorb1913.controlpc.monitoring.MonitoringChart
 import io.github.antoniorb1913.controlpc.monitoring.MonitoringChartType
@@ -50,6 +50,7 @@ import io.github.antoniorb1913.controlpc.monitoring.resolveMonitoringRange
 import io.github.antoniorb1913.controlpc.protocol.v1.SensorDescriptor
 import io.github.antoniorb1913.controlpc.protocol.v1.SensorReading
 import io.github.antoniorb1913.controlpc.ui.theme.ControlPcColors
+import java.util.Locale
 import kotlin.math.abs
 
 @Composable
@@ -421,6 +422,7 @@ internal fun formatMonitoringValue(
     value: Double?,
     unit: String,
     rangeLabel: Boolean = false,
+    locale: Locale = Locale.getDefault(),
 ): String {
     if (value == null || !value.isFinite()) {
         return DASH
@@ -429,7 +431,7 @@ internal fun formatMonitoringValue(
     val toMegabytes = rangeLabel && normalizedUnit.equals("GB", ignoreCase = true) && abs(value) < 1.0
     val displayValue = if (toMegabytes) value * GIBIBYTES_TO_MEBIBYTES else value
     val displayUnit = if (toMegabytes) "MB" else unit
-    val number = formatDashboardNumber(displayValue)
+    val number = formatSensorNumber(displayValue, displayUnit, locale)
     return if (displayUnit.isBlank()) number else "$number $displayUnit"
 }
 
