@@ -1005,3 +1005,21 @@
 
    El 2027-01-01 se ejecutaron `ktlintCheck`, `detekt`, `lintDebug`, `testDebugUnitTest`, `assembleDebug` y `assembleDebugAndroidTest`, todos en verde. `DisplaySettingsStoreTest` (1/1) y `SettingsScreenTest` (8/8) pasaron en el CPH2197 con Android 13. La prueba manual se hizo sin cargador, bajando temporalmente el tiempo de pantalla a 15 segundos; a los 25 segundos sin tocar el móvil, la pantalla seguía encendida (`mScreenState=ON`). Después se restauró el tiempo a 30 minutos y el interruptor quedó activado. El usuario confirmó la tarea el 2027-01-01.
 5. **Fecha de creación:** 2027-01-01
+
+## T43 — Nombre del APK final · PR pendiente
+
+1. **Nombre:** Nombre del APK final
+2. **¿Qué hace y por qué?:** Hace que el build de release genere `MonitorPC.apk` en vez de `app-release.apk`, para que el archivo que se copia a otro móvil para instalar tenga el nombre acordado. No cambia la etiqueta visible de la app (sigue siendo MonitorPro), el paquete, la versión, la firma ni el APK de depuración (`app-debug.apk`). Actualiza la documentación de compilación e instalación y la nota de arquitectura.
+3. **Dónde verlo (archivo y líneas):**
+   - `src/android/app/build.gradle.kts` (líneas 118–124).
+   - `README.md` (líneas 146–149).
+   - `docs/android-app.md` (líneas 605–609 y 779–784).
+   - `docs/entorno.md` (línea 191).
+   - `AGENTS.md` (línea 109).
+4. **Cómo comprobar que funciona:**
+   1. Ejecuta `.\gradlew.bat :app:assembleRelease` desde `src\android`.
+   2. Comprueba que en `src\android\app\build\outputs\apk\release` solo está `MonitorPC.apk` y ya no `app-release.apk`.
+   3. Verifica la firma con `apksigner verify` o instala el archivo en otro móvil y comprueba que la app se muestra como MonitorPro.
+
+   El 2027-01-01 se ejecutaron `ktlintCheck`, `detekt`, `lintDebug`, `lintRelease`, `testDebugUnitTest`, `assembleDebug`, `assembleDebugAndroidTest` y `assembleRelease`, todos en verde. El APK resultante es `MonitorPC.apk`; `apksigner verify` lo da por válido con APK Signature Scheme v2 y RSA 4096, y el paquete y la etiqueta visible (`MonitorPro`) no cambian. No se instaló en el CPH2197 porque la app instalada es de depuración y la release requiere desinstalarla. El usuario confirmó la tarea el 2027-01-01.
+5. **Fecha de creación:** 2027-01-01

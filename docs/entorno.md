@@ -188,7 +188,7 @@ La firma se lee de `src/android/keystore.properties`, que está ignorado por Git
 fuera del repositorio; sin ese archivo el APK de release se genera sin firmar. Los detalles de la configuración
 de firma, R8 y la migración desde la build de depuración están en [android-app.md](android-app.md). El APK de
 desarrollo queda en `src/android/app/build/outputs/apk/debug/app-debug.apk` y el de release en
-`src/android/app/build/outputs/apk/release/app-release.apk`. La dirección y el puerto del PC
+`src/android/app/build/outputs/apk/release/MonitorPC.apk`. La dirección y el puerto del PC
 se guardan del QR; desde T30 la app los actualiza por mDNS cuando el PC cambia de IP o vuelve a aparecer, solo
 tras verificar el certificado fijado y el token con `/api/v1/me`. El descubrimiento se refresca al volver a
 primer plano y al fallar la reconexión de telemetría. La validación manual de

@@ -144,7 +144,8 @@ sesión: desde T34 se activa o desactiva en la pestaña Estado de la app. El det
 
 La app Android está en `src/android`. Se construye con `.\gradlew.bat :app:assembleDebug` y el APK
 queda en `src\android\app\build\outputs\apk\debug\app-debug.apk`. El APK de release, con R8 y firma local,
-se genera con `.\gradlew.bat :app:assembleRelease`; requiere un `keystore.properties` ignorado por Git y un
+queda en `src\android\app\build\outputs\apk\release\MonitorPC.apk` y se genera con
+`.\gradlew.bat :app:assembleRelease`; requiere un `keystore.properties` ignorado por Git y un
 keystore fuera del repositorio. En Android 17 hay que conceder el permiso
 de red local; la cámara se pide al escanear el QR. El detalle de la pantalla, permisos, seguridad, límites
 y pruebas está en [docs/android-app.md](docs/android-app.md).
