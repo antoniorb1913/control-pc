@@ -41,6 +41,7 @@ internal fun SettingsScreen(
     onAlertWatchToggle: (Boolean) -> Unit,
     onRequestNotifications: () -> Unit,
     onShowSystemBarsToggle: (Boolean) -> Unit,
+    onKeepScreenOnToggle: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
@@ -61,41 +62,130 @@ internal fun SettingsScreen(
                 accent = ControlPcColors.DashboardBlue,
             )
             PortraitHeaderSpacing()
-            Column(
+            SettingsEntries(
+                state = state,
+                onOpenConnection = onOpenConnection,
+                onOpenAndroidSettings = onOpenAndroidSettings,
+                onOpenBatterySettings = onOpenBatterySettings,
+                onAlertWatchToggle = onAlertWatchToggle,
+                onRequestNotifications = onRequestNotifications,
+                onShowSystemBarsToggle = onShowSystemBarsToggle,
+                onKeepScreenOnToggle = onKeepScreenOnToggle,
                 modifier =
                     Modifier
                         .fillMaxWidth()
                         .weight(1f)
                         .verticalScroll(rememberScrollState())
                         .padding(top = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SettingsEntries(
+    state: ControlPcUiState,
+    onOpenConnection: () -> Unit,
+    onOpenAndroidSettings: () -> Unit,
+    onOpenBatterySettings: () -> Unit,
+    onAlertWatchToggle: (Boolean) -> Unit,
+    onRequestNotifications: () -> Unit,
+    onShowSystemBarsToggle: (Boolean) -> Unit,
+    onKeepScreenOnToggle: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        SettingsEntry(
+            title = stringResource(R.string.settings_connection_title),
+            subtitle = settingsConnectionSubtitle(state),
+            accent = ControlPcColors.Teal,
+            onClick = onOpenConnection,
+            modifier = Modifier.fillMaxWidth().widthIn(max = 680.dp),
+        )
+        SettingsAlertsEntry(
+            state = state,
+            onAlertWatchToggle = onAlertWatchToggle,
+            onRequestNotifications = onRequestNotifications,
+            onOpenBatterySettings = onOpenBatterySettings,
+            modifier = Modifier.fillMaxWidth().widthIn(max = 680.dp),
+        )
+        SettingsDisplayEntry(
+            showSystemBars = state.showSystemBars,
+            onShowSystemBarsToggle = onShowSystemBarsToggle,
+            modifier = Modifier.fillMaxWidth().widthIn(max = 680.dp),
+        )
+        SettingsDashboardEntry(
+            keepScreenOn = state.keepScreenOn,
+            onKeepScreenOnToggle = onKeepScreenOnToggle,
+            modifier = Modifier.fillMaxWidth().widthIn(max = 680.dp),
+        )
+        SettingsEntry(
+            title = stringResource(R.string.settings_android_title),
+            subtitle = stringResource(R.string.settings_android_subtitle),
+            accent = ControlPcColors.Cyan,
+            onClick = onOpenAndroidSettings,
+            modifier = Modifier.fillMaxWidth().widthIn(max = 680.dp),
+        )
+    }
+}
+
+@Composable
+private fun SettingsDashboardEntry(
+    keepScreenOn: Boolean,
+    onKeepScreenOnToggle: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val switchLabel = stringResource(R.string.settings_dashboard_keep_screen_on)
+
+    Box(
+        modifier =
+            modifier
+                .interiorGlassPanel(
+                    accent = ControlPcColors.Warning,
+                    cornerRadius = SETTINGS_ITEM_RADIUS,
+                ).padding(SETTINGS_ITEM_PADDING),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                text = stringResource(R.string.settings_dashboard_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = ControlPcColors.TextPrimary,
+            )
+            Text(
+                text = stringResource(R.string.settings_dashboard_subtitle),
+                style = MaterialTheme.typography.bodySmall,
+                color = ControlPcColors.TextSecondary,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                SettingsEntry(
-                    title = stringResource(R.string.settings_connection_title),
-                    subtitle = settingsConnectionSubtitle(state),
-                    accent = ControlPcColors.Teal,
-                    onClick = onOpenConnection,
-                    modifier = Modifier.fillMaxWidth().widthIn(max = 680.dp),
+                Text(
+                    text = switchLabel,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = ControlPcColors.TextPrimary,
+                    modifier = Modifier.weight(1f),
                 )
-                SettingsAlertsEntry(
-                    state = state,
-                    onAlertWatchToggle = onAlertWatchToggle,
-                    onRequestNotifications = onRequestNotifications,
-                    onOpenBatterySettings = onOpenBatterySettings,
-                    modifier = Modifier.fillMaxWidth().widthIn(max = 680.dp),
-                )
-                SettingsDisplayEntry(
-                    showSystemBars = state.showSystemBars,
-                    onShowSystemBarsToggle = onShowSystemBarsToggle,
-                    modifier = Modifier.fillMaxWidth().widthIn(max = 680.dp),
-                )
-                SettingsEntry(
-                    title = stringResource(R.string.settings_android_title),
-                    subtitle = stringResource(R.string.settings_android_subtitle),
-                    accent = ControlPcColors.Cyan,
-                    onClick = onOpenAndroidSettings,
-                    modifier = Modifier.fillMaxWidth().widthIn(max = 680.dp),
+                Switch(
+                    checked = keepScreenOn,
+                    onCheckedChange = onKeepScreenOnToggle,
+                    colors =
+                        SwitchDefaults.colors(
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = ControlPcColors.Warning.copy(alpha = 0.78f),
+                            uncheckedThumbColor = ControlPcColors.TextSecondary,
+                            uncheckedTrackColor = ControlPcColors.SurfaceHigh,
+                            uncheckedBorderColor = ControlPcColors.Border,
+                        ),
+                    modifier =
+                        Modifier.semantics {
+                            contentDescription = switchLabel
+                        },
                 )
             }
         }

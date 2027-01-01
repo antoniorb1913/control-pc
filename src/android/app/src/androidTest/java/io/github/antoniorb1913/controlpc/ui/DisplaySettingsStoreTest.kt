@@ -27,14 +27,20 @@ class DisplaySettingsStoreTest {
     }
 
     @Test
-    fun persistsWhetherSystemBarsAreAlwaysShown() {
+    fun persistsDisplaySettings() {
         val store = DisplaySettingsStore(context, PREFERENCES_NAME)
 
         assertFalse(store.showSystemBars())
+        assertFalse(store.keepScreenOn())
         store.setShowSystemBars(true)
-        assertTrue(DisplaySettingsStore(context, PREFERENCES_NAME).showSystemBars())
+        store.setKeepScreenOn(true)
+        val reloaded = DisplaySettingsStore(context, PREFERENCES_NAME)
+        assertTrue(reloaded.showSystemBars())
+        assertTrue(reloaded.keepScreenOn())
         store.setShowSystemBars(false)
+        store.setKeepScreenOn(false)
         assertFalse(DisplaySettingsStore(context, PREFERENCES_NAME).showSystemBars())
+        assertFalse(DisplaySettingsStore(context, PREFERENCES_NAME).keepScreenOn())
     }
 
     private companion object {

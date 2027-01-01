@@ -982,3 +982,26 @@
 
    El 2026-12-27 se ejecutaron `ktlintCheck`, `detekt`, `lintDebug`, `testDebugUnitTest` (236 pruebas JVM en 48 suites), `assembleDebug` y `assembleDebugAndroidTest`, todos en verde. El APK se instaló en el CPH2197 (Android 13) por ADB inalámbrico con `adb install -r`; la huella de `controlpc_monitoring.xml` y del emparejamiento fue idéntica antes y después, y el perfil General se conservó. La app conectó en vivo y mostró los valores. El perfil no tenía gráficos de tensión o potencia; esos decimales están cubiertos por las pruebas de formato. El usuario confirmó la tarea el 2026-12-27.
 5. **Fecha de creación:** 2026-12-27
+
+## T42 — Modo tablero · PR pendiente
+
+1. **Nombre:** Modo tablero
+2. **¿Qué hace y por qué?:** Permite mantener la pantalla encendida sin cargador mientras MonitorPro está abierto, sin root ni apps externas, para evitar el límite de 30 minutos del OPPO CPH2197. Ajustes añade un interruptor opcional, desactivado por defecto y guardado en las preferencias de la app, que aplica `FLAG_KEEP_SCREEN_ON` a la ventana de `MainActivity` cuando la app está en primer plano. La tarjeta avisa del consumo de batería y del calentamiento. Al salir de la app o pulsar el botón de encendido, la pantalla se comporta como siempre; no mantiene el proceso despierto en segundo plano.
+3. **Dónde verlo (archivo y líneas):**
+   - `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/DisplaySettingsStore.kt` (líneas 20–24 y 37).
+   - `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/MainActivity.kt` (líneas 21–27 y 95–105).
+   - `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/MainViewModel.kt` (líneas 99 y 283–286).
+   - `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/ControlPcUiState.kt` (línea 45).
+   - `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/ControlPcApp.kt` (línea 189).
+   - `src/android/app/src/main/java/io/github/antoniorb1913/controlpc/ui/SettingsScreen.kt` (líneas 86–134 y 137–193).
+   - `src/android/app/src/main/res/values/strings_t42.xml` (líneas 3–5).
+   - `src/android/app/src/androidTest/java/io/github/antoniorb1913/controlpc/ui/DisplaySettingsStoreTest.kt` (líneas 30–44).
+   - `src/android/app/src/androidTest/java/io/github/antoniorb1913/controlpc/ui/SettingsScreenTest.kt` (líneas 250–286).
+   - `docs/android-app.md` (líneas 83–86 y 770–776).
+4. **Cómo comprobar que funciona:**
+   1. Abre MonitorPro → Ajustes → Modo tablero y activa «Mantener la pantalla encendida».
+   2. Desenchufa el móvil, deja MonitorPro abierto y sin tocarlo: la pantalla no debe apagarse aunque el tiempo de apagado siga en 30 minutos.
+   3. Al salir de la app o pulsar el botón de encendido, la pantalla puede apagarse con el comportamiento normal. La tarjeta avisa del consumo de batería y del calentamiento.
+
+   El 2027-01-01 se ejecutaron `ktlintCheck`, `detekt`, `lintDebug`, `testDebugUnitTest`, `assembleDebug` y `assembleDebugAndroidTest`, todos en verde. `DisplaySettingsStoreTest` (1/1) y `SettingsScreenTest` (8/8) pasaron en el CPH2197 con Android 13. La prueba manual se hizo sin cargador, bajando temporalmente el tiempo de pantalla a 15 segundos; a los 25 segundos sin tocar el móvil, la pantalla seguía encendida (`mScreenState=ON`). Después se restauró el tiempo a 30 minutos y el interruptor quedó activado. El usuario confirmó la tarea el 2027-01-01.
+5. **Fecha de creación:** 2027-01-01

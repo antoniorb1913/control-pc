@@ -17,6 +17,12 @@ internal class DisplaySettingsStore(
         preferences.edit { putBoolean(KEY_SHOW_SYSTEM_BARS, show) }
     }
 
+    fun keepScreenOn(): Boolean = preferences.getBoolean(KEY_KEEP_SCREEN_ON, false)
+
+    fun setKeepScreenOn(keep: Boolean) {
+        preferences.edit { putBoolean(KEY_KEEP_SCREEN_ON, keep) }
+    }
+
     fun registerListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
         preferences.registerOnSharedPreferenceChangeListener(listener)
     }
@@ -28,5 +34,6 @@ internal class DisplaySettingsStore(
     companion object {
         const val PREFERENCES_NAME = "controlpc_display"
         const val KEY_SHOW_SYSTEM_BARS = "show_system_bars"
+        const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
     }
 }
