@@ -983,7 +983,7 @@
    El 2026-12-27 se ejecutaron `ktlintCheck`, `detekt`, `lintDebug`, `testDebugUnitTest` (236 pruebas JVM en 48 suites), `assembleDebug` y `assembleDebugAndroidTest`, todos en verde. El APK se instaló en el CPH2197 (Android 13) por ADB inalámbrico con `adb install -r`; la huella de `controlpc_monitoring.xml` y del emparejamiento fue idéntica antes y después, y el perfil General se conservó. La app conectó en vivo y mostró los valores. El perfil no tenía gráficos de tensión o potencia; esos decimales están cubiertos por las pruebas de formato. El usuario confirmó la tarea el 2026-12-27.
 5. **Fecha de creación:** 2026-12-27
 
-## T42 — Modo tablero · PR pendiente
+## T42 — Modo tablero · PR #52
 
 1. **Nombre:** Modo tablero
 2. **¿Qué hace y por qué?:** Permite mantener la pantalla encendida sin cargador mientras MonitorPro está abierto, sin root ni apps externas, para evitar el límite de 30 minutos del OPPO CPH2197. Ajustes añade un interruptor opcional, desactivado por defecto y guardado en las preferencias de la app, que aplica `FLAG_KEEP_SCREEN_ON` a la ventana de `MainActivity` cuando la app está en primer plano. La tarjeta avisa del consumo de batería y del calentamiento. Al salir de la app o pulsar el botón de encendido, la pantalla se comporta como siempre; no mantiene el proceso despierto en segundo plano.
