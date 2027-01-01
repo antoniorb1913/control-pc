@@ -45,6 +45,7 @@ Listado ordenado de tareas del MVP. El flujo y los estados están definidos en `
 | T39 | Legibilidad del resumen del panel Android | Aumentar ligeramente el título, el subtítulo, la línea de frescura y las etiquetas CPU/RAM/Almacenamiento del bloque de salud del panel en vertical y horizontal. En vertical se reparte el ancho de las métricas para que «Almacenamiento» se lea completo. Sin cambiar la lógica ni los colores. | `✅ confirmada` | `feat/T39-texto-resumen-panel` |
 | T40 | Seguridad de la CI y dependencias | Fijar las acciones de GitHub a commits concretos, añadir Dependabot para Actions/NuGet/Gradle, CodeQL para C#, revisión de dependencias en las PR y la configuración de seguridad del repositorio. Kotlin queda cubierto por ktlint, detekt y Android Lint mientras CodeQL no soporte Kotlin 2.5.0. Sin cambiar el comportamiento de la app. | `✅ confirmada` | `chore/T40-seguridad-ci` |
 | T41 | Precisión y decimales de sensores | Revisar la cadena de lectura y la presentación de todos los sensores; conservar los valores en bruto y mostrar decimales según la magnitud (temperaturas y cargas con décimas; tensión, corriente y potencia con más precisión) sin inventar dígitos. Documentar las diferencias de fuente con HWiNFO. | `✅ confirmada` | `fix/T41-precision-sensores` |
+| T42 | Modo tablero | Añadir en Ajustes un interruptor opcional, desactivado por defecto, que mantenga la pantalla encendida mientras MonitorPro está en primer plano, también sin cargador, con aviso de batería y calor. No mantenerla encendida en segundo plano. | `✅ confirmada` | `feat/T42-modo-tablero` |
 
 El rediseño de Android se ejecutó antes de retomar T10: primero T20 y después T21. Las tareas T14–T17 ya incorporan el nuevo diseño. T23 se añadió después de T22 y se implementó antes de retomar T16. El resto de la tabla conserva su orden.
 
@@ -54,7 +55,6 @@ Estas ideas no forman parte del MVP y no tienen tarea asignada. Si el usuario de
 
 - Cliente iOS.
 - Widgets de Android.
-- Modo tablero con pantalla siempre encendida.
 - Subida de varios archivos a la vez desde el móvil.
 - Limpieza programada.
 - Varios PC.

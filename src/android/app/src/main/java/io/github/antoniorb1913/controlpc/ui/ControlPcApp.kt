@@ -186,6 +186,7 @@ private fun PairedNavigation(
                 onAlertWatchToggle = viewModel::setAlertWatchEnabled,
                 onRequestNotifications = requestNotifications,
                 onShowSystemBarsToggle = viewModel::setShowSystemBars,
+                onKeepScreenOnToggle = viewModel::setKeepScreenOn,
             )
         }
 

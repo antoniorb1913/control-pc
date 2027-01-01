@@ -20,8 +20,9 @@ class MainActivity : ComponentActivity() {
     private val accessibilityManager by lazy { getSystemService(AccessibilityManager::class.java) }
     private val displaySettingsListener =
         SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == DisplaySettingsStore.KEY_SHOW_SYSTEM_BARS) {
-                refreshSystemBars()
+            when (key) {
+                DisplaySettingsStore.KEY_SHOW_SYSTEM_BARS -> refreshSystemBars()
+                DisplaySettingsStore.KEY_KEEP_SCREEN_ON -> refreshKeepScreenOn()
             }
         }
     private val accessibilityStateListener =
@@ -36,6 +37,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         configureFullScreen()
+        applyKeepScreenOnSetting()
         registerSystemBarsListeners()
         setContent {
             ControlPcTheme {
@@ -47,6 +49,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         refreshSystemBars()
+        applyKeepScreenOnSetting()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -87,6 +90,18 @@ class MainActivity : ComponentActivity() {
 
     private fun refreshSystemBars() {
         runOnUiThread { applySystemBarsVisibility() }
+    }
+
+    private fun refreshKeepScreenOn() {
+        runOnUiThread { applyKeepScreenOnSetting() }
+    }
+
+    private fun applyKeepScreenOnSetting() {
+        if (displaySettings.keepScreenOn()) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
     }
 
     private fun applySystemBarsVisibility() {

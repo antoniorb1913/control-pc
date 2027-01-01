@@ -40,6 +40,7 @@ class SettingsScreenTest {
                     onAlertWatchToggle = {},
                     onRequestNotifications = {},
                     onShowSystemBarsToggle = {},
+                    onKeepScreenOnToggle = {},
                 )
             }
         }
@@ -67,6 +68,7 @@ class SettingsScreenTest {
                     onAlertWatchToggle = {},
                     onRequestNotifications = {},
                     onShowSystemBarsToggle = {},
+                    onKeepScreenOnToggle = {},
                 )
             }
         }
@@ -101,6 +103,7 @@ class SettingsScreenTest {
                     onAlertWatchToggle = { toggled = it },
                     onRequestNotifications = {},
                     onShowSystemBarsToggle = {},
+                    onKeepScreenOnToggle = {},
                 )
             }
         }
@@ -132,6 +135,7 @@ class SettingsScreenTest {
                     onAlertWatchToggle = {},
                     onRequestNotifications = { requested = true },
                     onShowSystemBarsToggle = {},
+                    onKeepScreenOnToggle = {},
                 )
             }
         }
@@ -162,6 +166,7 @@ class SettingsScreenTest {
                     onAlertWatchToggle = {},
                     onRequestNotifications = {},
                     onShowSystemBarsToggle = {},
+                    onKeepScreenOnToggle = {},
                 )
             }
         }
@@ -195,6 +200,7 @@ class SettingsScreenTest {
                     onAlertWatchToggle = {},
                     onRequestNotifications = {},
                     onShowSystemBarsToggle = {},
+                    onKeepScreenOnToggle = {},
                 )
             }
         }
@@ -231,6 +237,7 @@ class SettingsScreenTest {
                     onAlertWatchToggle = {},
                     onRequestNotifications = {},
                     onShowSystemBarsToggle = {},
+                    onKeepScreenOnToggle = {},
                 )
             }
         }
@@ -240,8 +247,9 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun togglesAlwaysShowSystemBars() {
-        var toggled: Boolean? = null
+    fun togglesDisplaySwitches() {
+        var showSystemBarsToggled: Boolean? = null
+        var keepScreenOnToggled: Boolean? = null
         val state = ControlPcUiState(loaded = true, pairing = pairingRecord())
 
         composeTestRule.setContent {
@@ -254,7 +262,8 @@ class SettingsScreenTest {
                     onOpenBatterySettings = {},
                     onAlertWatchToggle = {},
                     onRequestNotifications = {},
-                    onShowSystemBarsToggle = { toggled = it },
+                    onShowSystemBarsToggle = { showSystemBarsToggled = it },
+                    onKeepScreenOnToggle = { keepScreenOnToggled = it },
                 )
             }
         }
@@ -264,8 +273,16 @@ class SettingsScreenTest {
             .onNodeWithContentDescription("Mostrar siempre las barras")
             .performScrollTo()
             .performClick()
+        composeTestRule.onNodeWithText("Modo tablero").performScrollTo().assertIsDisplayed()
+        composeTestRule
+            .onNodeWithContentDescription("Mantener la pantalla encendida")
+            .performScrollTo()
+            .performClick()
 
-        composeTestRule.runOnIdle { assertTrue(toggled == true) }
+        composeTestRule.runOnIdle {
+            assertTrue(showSystemBarsToggled == true)
+            assertTrue(keepScreenOnToggled == true)
+        }
     }
 
     private fun pairingRecord(): PairingRecord =

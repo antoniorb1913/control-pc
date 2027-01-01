@@ -96,6 +96,7 @@ internal class MainViewModel(
                 alertWatchError = alertWatchStore.readError(),
                 batteryOptimizationIgnored = BatteryOptimizationAccess.isIgnoring(application),
                 showSystemBars = displaySettingsStore.showSystemBars(),
+                keepScreenOn = displaySettingsStore.keepScreenOn(),
             ),
         )
     private val monitoringProfileTransferStore: MonitoringProfileTransferStore =
@@ -277,6 +278,11 @@ internal class MainViewModel(
     fun setShowSystemBars(show: Boolean) {
         displaySettingsStore.setShowSystemBars(show)
         _uiState.update { it.copy(showSystemBars = show) }
+    }
+
+    fun setKeepScreenOn(keep: Boolean) {
+        displaySettingsStore.setKeepScreenOn(keep)
+        _uiState.update { it.copy(keepScreenOn = keep) }
     }
 
     fun ensureAlertWatchRunning() {

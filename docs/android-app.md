@@ -24,6 +24,7 @@ dispositivo con esa versión. La FASE 2 de T24, que adapta visualmente los menú
 implementada y validada manualmente el 22 de diciembre de 2026; el dibujo de los gráficos no cambia y su
 edición permite arrastrarlos desde cualquier punto.
 La disposición vertical de T33 está implementada y validada manualmente el 23 de diciembre de 2026.
+El modo tablero de T42 está implementado y confirmado por el usuario el 1 de enero de 2027.
 
 La app Android es el cliente Kotlin/Compose que se empareja con el agente de escritorio y recibe su
 telemetría por WebSocket. Cuando hay un PC emparejado, el panel principal es la pantalla de inicio; el botón
@@ -73,12 +74,16 @@ para usarse principalmente en horizontal; en vertical las tarjetas se apilan y s
   visualización de gráficos conserva exactamente su diseño, sus colores, escalas, ejes, leyendas, distribución
   e interacción.
 - **Ajustes** en la esquina superior derecha, con acceso a `Conexión y emparejamiento`, `Alertas locales`,
-  `Barras del sistema` y los ajustes de Android de la app.
+  `Barras del sistema`, `Modo tablero` y los ajustes de Android de la app.
 - **Barras del sistema y accesibilidad (T29)**: el modo inmersivo sigue activo por defecto y desde
   `Ajustes` → `Barras del sistema` se puede activar `Mostrar siempre las barras`. Con TalkBack o exploración
   táctil activos, las barras se muestran aunque la opción esté desactivada. El botón de Ajustes amplía su
   área táctil a 48 dp sin cambiar el engranaje visible de 30 dp; los interruptores llevan descripción de
   accesibilidad.
+- **Modo tablero (T42)**: `Ajustes` → `Modo tablero` permite mantener la pantalla encendida mientras MonitorPro está
+  en primer plano, también sin cargador. El interruptor está desactivado por defecto, se guarda en las
+  preferencias de la app y avisa del consumo de batería y del calentamiento. Al salir de la app o apagar la
+  pantalla con el botón de encendido, el comportamiento vuelve a ser el normal.
 - **Alertas locales T13** con notificaciones de eventos `raised`/`cleared`, respeto de las horas de silencio
   del PC y un `Modo vigilancia` con servicio en primer plano. El detalle está en
   [alertas-android.md](alertas-android.md).
@@ -656,8 +661,10 @@ En el repositorio hay 96 pruebas instrumentadas (17 suites):
   red y error, ejecución bloqueante, resultado y confirmación caducada.
 - `SettingsScreenTest` (8): PC vinculado, apertura de conexión, ajustes de Android, vuelta atrás, la
   tarjeta de alertas con el interruptor de vigilancia, el permiso de notificaciones, la falta de permiso de
-  monitorización, la guía de batería con y sin exención concedida y el interruptor de barras del sistema.
-- `DisplaySettingsStoreTest` (1): persistencia de la preferencia de mostrar siempre las barras.
+  monitorización, la guía de batería con y sin exención concedida, el interruptor de barras del sistema y el
+  de modo tablero.
+- `DisplaySettingsStoreTest` (1): persistencia de las preferencias de mostrar siempre las barras y del modo
+  tablero.
 - `AndroidAlertWatchStoreTest` (1): persistencia del estado de vigilancia, el cursor y el error.
 - `AlertNotificationsTest` (2): creación de los canales de alerta y vigilancia, y título y texto de las
   notificaciones para umbrales `Above` y `Below`.
@@ -759,6 +766,14 @@ CPU/RAM/Almacenamiento pasan de 9 a 10 sp. En vertical, las métricas reparten e
 los colores, las cadenas ni la lógica. No añade pruebas unitarias; `ktlintCheck`, `detekt`, `lintDebug`,
 `testDebugUnitTest`, `assembleDebug` y `assembleDebugAndroidTest` pasan. La comprobación visual se realizó en el
 CPH2197 (Android 13) en vertical y horizontal el 23 de diciembre de 2026; el usuario confirmó la tarea.
+
+T42 añade `Modo tablero` en Ajustes: un interruptor desactivado por defecto que mantiene la pantalla
+encendida mientras MonitorPro está en primer plano, también sin cargador. `DisplaySettingsStoreTest` (1) y
+`SettingsScreenTest` (8) se ampliaron sin añadir pruebas nuevas; el 1 de enero de 2027 pasaron en el CPH2197
+con Android 13, junto con `ktlintCheck`, `detekt`, `lintDebug`, `testDebugUnitTest`, `assembleDebug` y
+`assembleDebugAndroidTest`. En la prueba manual, con el modo activado y el móvil sin cargador, se bajó
+temporalmente el tiempo de apagado de pantalla a 15 segundos; MonitorPro siguió con la pantalla encendida
+tras 25 segundos sin tocarla. Después se restauró el tiempo a 30 minutos. El usuario confirmó la tarea el 2027-01-01.
 
 ```powershell
 . .\scripts\use-toolchain.ps1

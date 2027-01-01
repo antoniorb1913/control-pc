@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_dashboard_title">Modo tablero</string>
+    <string name="settings_dashboard_subtitle">Mantiene la pantalla encendida mientras MonitorPro está abierto. Consume más batería y puede calentar el móvil.</string>
+    <string name="settings_dashboard_keep_screen_on">Mantener la pantalla encendida</string>
+</resources>
