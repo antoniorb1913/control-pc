@@ -602,10 +602,11 @@ Push-Location .\src\android
 Pop-Location
 ```
 
-Queda en `src/android/app/build/outputs/apk/release/app-release.apk` y se firma con APK Signature Scheme v2
+Queda en `src/android/app/build/outputs/apk/release/MonitorPC.apk` y se firma con APK Signature Scheme v2
 (RSA 4096), compatible con `minSdk` 26. R8 necesita la regla de `proguard-rules.pro` que conserva los campos de
 los mensajes `protobuf-javalite`: la librería localiza por reflexión los campos oneof como `payload_`. Las
 reglas de Kotlin Serialization, Room, CameraX y el resto de dependencias las aportan sus propios artefactos.
+Desde T43 el archivo se llama `MonitorPC.apk`; la etiqueta visible de la app sigue siendo MonitorPro.
 
 La release usa una firma distinta de la build de depuración, así que Android no permite instalarla encima de
 la app de desarrollo. Para pasar a la release hay que exportar antes los perfiles con T31, desinstalar la app,
@@ -774,6 +775,13 @@ con Android 13, junto con `ktlintCheck`, `detekt`, `lintDebug`, `testDebugUnitTe
 `assembleDebugAndroidTest`. En la prueba manual, con el modo activado y el móvil sin cargador, se bajó
 temporalmente el tiempo de apagado de pantalla a 15 segundos; MonitorPro siguió con la pantalla encendida
 tras 25 segundos sin tocarla. Después se restauró el tiempo a 30 minutos. El usuario confirmó la tarea el 2027-01-01.
+
+T43 no añade pruebas: cambia solo el nombre del archivo de release. El 1 de enero de 2027 se ejecutaron
+`ktlintCheck`, `detekt`, `lintDebug`, `lintRelease`, `testDebugUnitTest`, `assembleDebug`,
+`assembleDebugAndroidTest` y `assembleRelease`; el resultado es
+`src/android/app/build/outputs/apk/release/MonitorPC.apk`. `apksigner verify` lo da por válido con APK
+Signature Scheme v2 y RSA 4096; el paquete y la etiqueta `MonitorPro` no cambian. El APK de depuración sigue
+en `src/android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ```powershell
 . .\scripts\use-toolchain.ps1
